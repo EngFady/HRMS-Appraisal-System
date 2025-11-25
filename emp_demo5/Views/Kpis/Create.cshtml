@@ -1,0 +1,308 @@
+﻿@model emp_demo5.Models.Kpi
+
+@{
+    ViewData["Title"] = "Create New KPI";
+}
+
+<style>
+    /* Using the same Green/Orange Color Palette from Create Question */
+    :root {
+        --primary-green: #28a745;
+        --dark-green: #1e7e34;
+        --light-green: #d4edda;
+        --primary-orange: #fd7e14;
+        --dark-orange: #e36407;
+        --light-orange: #ffe5d0;
+        --white: #FFFFFF;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #343a40;
+        --text-color: #212529;
+    }
+
+    .create-container {
+        background-color: var(--light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-orange) 100%);
+        border-radius: 0.5rem;
+        color: var(--white);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .form-card {
+        background-color: var(--white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .form-section-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--dark-green);
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--medium-gray);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 1rem;
+    }
+
+    @@media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .rating-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--medium-gray);
+        border-radius: 0.35rem;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background-color: var(--white);
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(253, 126, 20, 0.2);
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .btn-create {
+        background-color: var(--primary-green);
+        color: var(--white);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+        .btn-create:hover {
+            background-color: var(--dark-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 1rem;
+        color: var(--primary-orange);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--primary-orange);
+        border-radius: 0.35rem;
+    }
+
+        .back-link:hover {
+            color: var(--dark-orange);
+            background-color: var(--light-orange);
+            text-decoration: none;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .kpi-definition-field {
+        grid-column: 1 / -1;
+    }
+
+    .field-highlight {
+        background-color: var(--light-green);
+        padding: 1rem;
+        border-radius: 0.35rem;
+        border-left: 3px solid var(--primary-green);
+    }
+
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Create New KPI</h1>
+    <p class="page-subtitle">Define a new Key Performance Indicator and its rating scale</p>
+</div>
+
+<div class="create-container">
+    <div class="form-card">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-grid">
+                <div class="form-group kpi-definition-field">
+                    <label asp-for="Kbis" class="form-label">KPI Statement</label>
+                    <textarea asp-for="Kbis" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Kbis" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Title" class="form-label"></label>
+                    <select asp-for="Title" class="form-control">
+                        <option value="">-- Select Title --</option>
+                        @if (ViewBag.Titles != null)
+                        {
+                            foreach (var title in (List<string>)ViewBag.Titles)
+                            {
+                                <option value="@title">@title</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Department" class="form-label"></label>
+                    <select asp-for="Department" class="form-control">
+                        <option value="">-- Select Department --</option>
+                        @if (ViewBag.Departments != null)
+                        {
+                            foreach (var department in (List<string>)ViewBag.Departments)
+                            {
+                                <option value="@department">@department</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="Department" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Section" class="form-label"></label>
+                    <input asp-for="Section" class="form-control" />
+                    <span asp-validation-for="Section" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Tag" class="form-label"></label>
+                    <input asp-for="Tag" class="form-control" />
+                    <span asp-validation-for="Tag" class="text-danger"></span>
+                </div>
+
+                <div class="form-group field-highlight">
+                    <label asp-for="KpiId" class="form-label">KPI ID</label>
+                    <input asp-for="KpiId" class="form-control" />
+                    <span asp-validation-for="KpiId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <h3 class="form-section-header">Rating Scale</h3>
+            <div class="form-grid rating-grid">
+                <div class="form-group">
+                    <label asp-for="MinUnAcceptable" class="form-label"></label>
+                    <input asp-for="MinUnAcceptable" class="form-control" type="number" />
+                    <span asp-validation-for="MinUnAcceptable" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MaxUnAcceptable" class="form-label"></label>
+                    <input asp-for="MaxUnAcceptable" class="form-control" type="number" />
+                    <span asp-validation-for="MaxUnAcceptable" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MinAcceptable" class="form-label"></label>
+                    <input asp-for="MinAcceptable" class="form-control" type="number" />
+                    <span asp-validation-for="MinAcceptable" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MaxAcceptable" class="form-label"></label>
+                    <input asp-for="MaxAcceptable" class="form-control" type="number" />
+                    <span asp-validation-for="MaxAcceptable" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MinGood" class="form-label"></label>
+                    <input asp-for="MinGood" class="form-control" type="number" />
+                    <span asp-validation-for="MinGood" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MaxGood" class="form-label"></label>
+                    <input asp-for="MaxGood" class="form-control" type="number" />
+                    <span asp-validation-for="MaxGood" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MinVGood" class="form-label"></label>
+                    <input asp-for="MinVGood" class="form-control" type="number" />
+                    <span asp-validation-for="MinVGood" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MaxVGood" class="form-label"></label>
+                    <input asp-for="MaxVGood" class="form-control" type="number" />
+                    <span asp-validation-for="MaxVGood" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MinOutStanding" class="form-label"></label>
+                    <input asp-for="MinOutStanding" class="form-control" type="number" />
+                    <span asp-validation-for="MinOutStanding" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="MaxOutStanding" class="form-label"></label>
+                    <input asp-for="MaxOutStanding" class="form-control" type="number" />
+                    <span asp-validation-for="MaxOutStanding" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <input type="submit" value="Create KPI" class="btn-create" />
+                <a asp-action="Index" class="back-link">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,156 @@
+﻿@using emp_demo5.Controllers
+@model CompanyDashboardViewModel
+
+@{
+    ViewData["Title"] = "Company Competency Dashboard";
+}
+
+<div class="container-fluid">
+    <h2>@ViewData["Title"]</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-1">Unique Competencies</h6>
+                    <h3 class="card-text">@Model.TotalUniqueCompetencies</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-1">Total Questions Used</h6>
+                    <h3 class="card-text">@Model.TotalQuestionsUsed</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-action="DownloadAllWithForms" class="text-decoration-none">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1">Employees with Forms <i class="fas fa-download fa-xs"></i></h6>
+                        <h3 class="card-text">@Model.TotalEmployeesWithForms</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-action="DownloadAllWithoutForms" class="text-decoration-none">
+                <div class="card bg-warning">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1">Employees without Forms <i class="fas fa-download fa-xs"></i></h6>
+                        <h3 class="card-text">@Model.TotalEmployeesWithoutForms</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Company-Wide Form Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="companyFormsDonutChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Department Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Department</th>
+                            <th>Employees with Forms</th>
+                            <th>Employees without Forms</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dept in Model.DepartmentStats)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-action="Department" asp-route-departmentName="@dept.DepartmentName">
+                                        @dept.DepartmentName
+                                    </a>
+                                </td>
+                                <td>
+                                    <a asp-action="DownloadDepartmentWithForms" asp-route-departmentName="@dept.DepartmentName">
+                                        @dept.EmployeesWithForms
+                                    </a>
+                                </td>
+                                <td>
+                                    <a asp-action="DownloadDepartmentWithoutForms" asp-route-departmentName="@dept.DepartmentName">
+                                        @dept.EmployeesWithoutForms
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const ctx = document.getElementById('companyFormsDonutChart').getContext('2d');
+        const companyFormsDonutChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Created Forms', 'Uncreated Forms'],
+                datasets: [{
+                    label: 'Employee Forms',
+                    data: [@Model.TotalEmployeesWithForms, @Model.TotalEmployeesWithoutForms],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',  // Success Green
+                        'rgba(255, 193, 7, 0.8)'   // Warning Yellow
+                    ],
+                    borderColor: [
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(255, 193, 7, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    const total = @(Model.TotalEmployeesWithForms + Model.TotalEmployeesWithoutForms);
+                                    const value = context.raw;
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    label += value + ' (' + percentage + '%)';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

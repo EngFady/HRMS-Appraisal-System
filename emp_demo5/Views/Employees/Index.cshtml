@@ -1,0 +1,360 @@
+﻿@model IEnumerable<emp_demo5.Models.Employee>
+
+@{
+    ViewData["Title"] = "Employee Directory";
+}
+
+@section Styles {
+    <style>
+        .input-group .dropdown-toggle::after {
+            display: none;
+        }
+
+        .input-group .dropdown-menu {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+
+        .search-icon-btn {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            border: 1px solid #ced4da;
+            border-right: none;
+            background-color: #e9ecef;
+        }
+
+        #filterValue.form-control {
+            border-left: none;
+        }
+
+            #filterValue.form-control:focus {
+                box-shadow: none;
+                border-color: #ced4da;
+            }
+    </style>
+}
+
+<style>
+    :root {
+        --theme-dark-green: #004d40;
+        --theme-light-green: #00796b;
+        --theme-orange: #ff9800;
+        --theme-white: #FFFFFF;
+        --theme-light-gray: #F5F5F5;
+        --theme-medium-gray: #E0E0E0;
+        --theme-dark-gray: #333333;
+        --theme-success: #4caf50;
+        --theme-danger: #dc3545;
+    }
+
+    body {
+        background-color: var(--theme-light-gray);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--theme-dark-green) 0%, var(--theme-light-green) 100%);
+        border-radius: 0.75rem;
+        color: var(--theme-white);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.15rem;
+        opacity: 0.9;
+    }
+
+    .index-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .search-form {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-grow: 1;
+    }
+
+    .search-input, .search-select {
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--theme-medium-gray);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .search-input:focus, .search-select:focus {
+            border-color: var(--theme-orange);
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.25);
+            outline: none;
+        }
+
+    .employee-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .employee-card {
+        background-color: var(--theme-white);
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--theme-medium-gray);
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+    }
+
+        .employee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+    .card-header {
+        background-color: var(--theme-dark-green);
+        color: var(--theme-white);
+        padding: 1rem 1.5rem;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+    }
+
+    .employee-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .employee-title {
+        font-size: 0.95rem;
+        font-weight: 400;
+        opacity: 0.8;
+        margin: 0;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .info-item {
+        font-size: 0.9rem;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: var(--theme-dark-gray);
+        display: block;
+        font-size: 0.75rem;
+        margin-bottom: 2px;
+        text-transform: uppercase;
+    }
+
+    .card-footer {
+        padding: 1rem 1.5rem;
+        background-color: var(--theme-light-gray);
+        border-bottom-left-radius: 0.75rem;
+        border-bottom-right-radius: 0.75rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .btn {
+        display: inline-block;
+        font-weight: 500;
+        text-align: center;
+        vertical-align: middle;
+        cursor: pointer;
+        border: 1px solid transparent;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+        color: var(--theme-white);
+        background-color: var(--theme-dark-green);
+    }
+
+        .btn-primary:hover {
+            background-color: var(--theme-light-green);
+        }
+
+    .btn-secondary {
+        color: var(--theme-white);
+        background-color: var(--theme-orange);
+    }
+
+        .btn-secondary:hover {
+            background-color: #e68a00;
+        }
+
+    .btn-danger {
+        color: var(--theme-white);
+        background-color: var(--theme-danger);
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">👥 Employee Directory</h1>
+    <p class="page-subtitle">Browse and manage employee information</p>
+</div>
+
+<div class="index-header">
+    <form asp-action="Index" method="get" class="search-form">
+
+        <!-- New Input Group Design -->
+        <div class="input-group" style="max-width: 400px;">
+@*             <div class="btn-group">
+ *@                <div class="btn-group" id="filterDropdownContainer">
+                <button type="button" class="btn btn-light dropdown-toggle search-icon-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                    </svg> v
+                </button>
+                
+                <ul class="dropdown-menu">
+@*                     <li><a class="dropdown-item" href="#" data-value="All Columns">All Columns</a></li>
+ *@                    <li><a class="dropdown-item" href="#" data-value="Department">Department</a></li>
+                    <li><a class="dropdown-item" href="#" data-value="Title">Title</a></li>
+                    <li><a class="dropdown-item" href="#" data-value="Level">Level</a></li>
+                </ul>
+            </div>
+            <input type="hidden" name="filterBy" id="filterBy" value="@(ViewData["CurrentFilterBy"] as string ?? "All Columns")" />
+            <input type="text" id="filterValue" name="filterValue" value="@ViewData["CurrentFilterValue"]" class="form-control" placeholder="Search by Department, Title, or Level..." />
+        </div>
+
+        <span style="border-left: 1px solid #ccc; height: 38px; margin: 0 0.5rem;"></span>
+
+        <strong style="white-space: nowrap;">General Search:</strong>
+        <input type="text" name="searchString" value="@ViewData["CurrentSearchString"]" class="search-input" style="width: 220px;" placeholder="🔎 Find by name or code...">
+
+        <input type="submit" value="Search" class="btn btn-secondary">
+        <a asp-action="Index" class="btn btn-primary" style="background-color: var(--theme-light-green);">Clear</a>
+    </form>
+    <a asp-action="Create" class="btn btn-primary" style="padding: 0.65rem 1.25rem; white-space: nowrap; margin-left: 1rem;">+ Create New</a>
+</div>
+
+<div class="employee-grid">
+    @foreach (var item in Model)
+    {
+        <div class="employee-card">
+            <div class="card-header">
+                <h3 class="employee-name">@item.FullName</h3>
+                <p class="employee-title">@item.Title</p>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">HR Code</span>
+                        <span>@item.HrCode</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span>@item.Email</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Department</span>
+                        <span>@item.Department</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Unit</span>
+                        <span>@item.Unit</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Sector</span>
+                        <span>@item.Sector</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Level</span>
+                        <span>@item.Level</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Start Date</span>
+                        <span>@item.StartingDate.ToShortDateString()</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-secondary">Details</a>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary">Edit</a>
+                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script type="text/javascript">
+        $(function () {
+            // Autocomplete functionality (unchanged)
+            $("#filterValue").autocomplete({
+                source: function (request, response) {
+                    var filterByCategory = $("#filterBy").val();
+                    if (filterByCategory === "All Columns") {
+                        response([]);
+                        return;
+                    }
+                    $.ajax({
+                        url: '@Url.Action("GetFilterSuggestions", "Employees")',
+                        dataType: "json",
+                        data: {
+                            term: request.term,
+                            filterBy: filterByCategory
+                        },
+                        success: function (data) {
+                            response(data);
+                        }
+                    });
+                },
+                minLength: 1,
+                select: function (event, ui) {
+                    $("#filterValue").val(ui.item.value);
+                    $(this).closest("form").submit();
+                }
+            });
+
+            $('#filterDropdownContainer .dropdown-menu a').on('click', function(e) {
+                e.preventDefault();
+                var selectedValue = $(this).data('value');
+                var selectedText = $(this).text();
+
+                $('#filterBy').val(selectedValue);
+
+                if (selectedValue === "All Columns") {
+                     $('#filterValue').attr('placeholder', 'Search by Department, Title, or Level...');
+                     $('#filterValue').val(''); 
+                } else {
+                     $('#filterValue').attr('placeholder', 'Search in ' + selectedText + '...');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,148 @@
+﻿@{
+    ViewData["Title"] = "Bulk Insert Form Assignments";
+}
+
+<!-- Bootstrap & Font Awesome for styling -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: none;
+        border-radius: 1rem;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        font-weight: 600;
+        border-radius: 1rem 1rem 0 0;
+    }
+
+    .alert {
+        border-radius: 0.5rem;
+    }
+
+    table {
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title mb-0">@ViewData["Title"]</h3>
+        </div>
+        <div class="card-body p-4">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            @if (ViewBag.ErrorMessages != null && ViewBag.ErrorMessages.Count > 0)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <h5 class="alert-heading">Errors Found in File</h5>
+                    <p>The following issues must be corrected before the file can be processed:</p>
+                    <hr>
+                    <ul class="mb-0">
+                        @foreach (var error in ViewBag.ErrorMessages)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Upload File</h5>
+                            <p class="card-text">Select the Excel file with the assignment criteria.</p>
+
+                            <form asp-action="BulkInsert" method="post" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="file" class="form-label">Select Excel File</label>
+                                    <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                                    <div class="form-text">File format must be .xlsx.</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-upload me-2"></i>Upload and Process
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline-secondary ms-2">Back to List</a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Template & Instructions</h5>
+                            <div class="mb-3">
+                                <p><strong>File Format Requirements:</strong></p>
+                                <ul>
+                                    <li>The first row is the header: <code>Department</code>, <code>Title</code>, <code>Level</code>, <code>Score</code>.</li>
+                                    <li><b>Department & Title</b> are mandatory and must match existing records.</li>
+                                    <li><b>Level</b> is optional. If provided, it will be used to filter both employees and questions.</li>
+                                    <li><b>Score</b> applies only to Competency questions. It can be a number or left blank (defaults to 5).</li>
+                                </ul>
+                            </div>
+
+                            <a asp-action="DownloadSampleSheet" class="btn btn-success">
+                                <i class="fas fa-download me-2"></i>Download Template
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="alert alert-info">
+                    <h6 class="mb-2"><i class="fas fa-info-circle me-2"></i>usage alert !!!!!!!!!!!!!!!</h6>
+                    <ol class="mb-0">
+                        <li>if I specify question for employee the hiring date  > 10 - 07 - 2025 the system will ignore and rases an error but if I have 2 employees </br>
+                            employee (Hiring Date) > 10 - 7 and the other not the system will create the form for 1 employee who (hiring date) < 10 - 07
+                            </li>
+                        <li>if I have creates form for employee/s with specific conditional grouping "Dept - Title - Level" and then upload the sheet again the sheet </br>
+                        will then hy3mlha 2 times i.e Accountant have 7 questions with 2 employees in Junior hence If I enter the sheet twice it will instead of the number of rthe questions entered 7 * 2 it will be 7 * 2 + 7 * 2 = 28 not valid    
+                        </li>
+                        <li>if the title same but the level differ then we must split the row in the sheet into 3 first sheet for senior - second for Junior level and the third for all level if exist </br>
+                        otherwise it will create the same questions for senior junior -> other level if exist with the same title    
+                        </li>
+                       
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

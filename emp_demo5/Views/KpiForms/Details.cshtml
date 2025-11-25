@@ -1,0 +1,225 @@
+﻿@model emp_demo5.Models.KpiForm
+
+@{
+    ViewData["Title"] = "KPI Form Details";
+}
+
+<style>
+    /* Teal/Purple Color Palette for Details - Copied from Form Details */
+    :root {
+        --primary-teal: #20c997;
+        --dark-teal: #17a2b8;
+        --light-teal: #d4f8f0;
+        --primary-purple: #6f42c1;
+        --dark-purple: #5a32a3;
+        --light-purple: #e2d9f3;
+        --white: #FFFFFF;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #343a40;
+        --text-color: #212529;
+    }
+
+    .details-container {
+        background-color: var(--light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--primary-teal) 0%, var(--primary-purple) 100%);
+        border-radius: 0.5rem;
+        color: var(--white);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .details-card {
+        background-color: var(--white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--primary-teal);
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 1.5rem;
+    }
+
+    @@media (min-width: 768px) {
+        .details-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .detail-item {
+        padding: 1rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: 0.35rem;
+        background-color: #fafafa;
+    }
+
+    .detail-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        margin-bottom: 0.5rem;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+        font-size: 1.1rem;
+        color: var(--text-color);
+        word-wrap: break-word;
+    }
+
+    .full-width-field {
+        grid-column: 1 / -1;
+    }
+
+    .section-header {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark-purple);
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--light-purple);
+    }
+
+    .btn-edit {
+        background-color: var(--primary-purple);
+        color: var(--white);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-edit:hover {
+            background-color: var(--dark-purple);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            color: var(--white);
+        }
+
+    .back-link {
+        display: inline-block;
+        color: var(--primary-teal);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid var(--primary-teal);
+        border-radius: 0.35rem;
+    }
+
+        .back-link:hover {
+            color: var(--dark-teal);
+            background-color: var(--light-teal);
+            text-decoration: none;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--medium-gray);
+        padding-top: 1.5rem;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">KPI Form Details</h1>
+    <p class="page-subtitle">Viewing the complete information for a single KPI form</p>
+</div>
+
+<div class="details-container">
+    <div class="details-card">
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.FormName)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.FormName)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.DepartmentName)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.DepartmentName)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.Title)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Title)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.Section)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Section)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.Tag)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Tag)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.KpiFormIdentifier)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.KpiFormIdentifier)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.Employee)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Employee.Email)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.Evaluator)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Evaluator.Email)</span>
+            </div>
+            <div class="detail-item full-width-field">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.Kpi)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Kpi.Department)</span>
+            </div>
+            <div class="detail-item full-width-field">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.KpiText)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.KpiText)</span>
+            </div>
+        </div>
+
+        <h4 class="section-header">Performance Ranges</h4>
+        <div class="details-grid">
+            <div class="detail-item"><span class="detail-label">Min Unacceptable</span><span class="detail-value">@Html.DisplayFor(model => model.MinUnAcceptable)</span></div>
+            <div class="detail-item"><span class="detail-label">Max Unacceptable</span><span class="detail-value">@Html.DisplayFor(model => model.MaxUnAcceptable)</span></div>
+            <div class="detail-item"><span class="detail-label">Min Acceptable</span><span class="detail-value">@Html.DisplayFor(model => model.MinAcceptable)</span></div>
+            <div class="detail-item"><span class="detail-label">Max Acceptable</span><span class="detail-value">@Html.DisplayFor(model => model.MaxAcceptable)</span></div>
+            <div class="detail-item"><span class="detail-label">Min Good</span><span class="detail-value">@Html.DisplayFor(model => model.MinGood)</span></div>
+            <div class="detail-item"><span class="detail-label">Max Good</span><span class="detail-value">@Html.DisplayFor(model => model.MaxGood)</span></div>
+            <div class="detail-item"><span class="detail-label">Min Very Good</span><span class="detail-value">@Html.DisplayFor(model => model.MinVGood)</span></div>
+            <div class="detail-item"><span class="detail-label">Max Very Good</span><span class="detail-value">@Html.DisplayFor(model => model.MaxVGood)</span></div>
+            <div class="detail-item"><span class="detail-label">Min Outstanding</span><span class="detail-value">@Html.DisplayFor(model => model.MinOutStanding)</span></div>
+            <div class="detail-item"><span class="detail-label">Max Outstanding</span><span class="detail-value">@Html.DisplayFor(model => model.MaxOutStanding)</span></div>
+        </div>
+
+        <div class="action-buttons">
+            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-edit">Edit KPI Form</a>
+            <a asp-action="Index" class="back-link">Back to List</a>
+        </div>
+    </div>
+</div>

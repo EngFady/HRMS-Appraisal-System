@@ -1,0 +1,144 @@
+/* Base font size - much smaller across all screen sizes */
+html {
+    font-size: 11px; /* Much smaller base size */
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 12px; /* Still keeping it small on larger screens */
+    }
+}
+
+/* Focus styles - keeping your existing styles */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+/* Additional styles to make UI elements much more compact */
+.form-control {
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+/* Make tables much more compact */
+.table td, .table th {
+    padding: 3px 6px;
+    font-size: 0.7rem;
+    line-height: 1.1;
+}
+
+/* Reduce spacing in form groups significantly */
+.form-group {
+    margin-bottom: 8px;
+}
+
+/* Make navigation much more compact */
+.navbar-nav .nav-link {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+}
+
+/* Make labels smaller */
+label {
+    font-size: 0.75rem;
+    margin-bottom: 2px;
+}
+
+/* Compact cards and panels */
+.card-body, .panel-body {
+    padding: 8px;
+}
+
+.card-header, .panel-header {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+}
+
+/* Alternative: More aggressive global scale approach */
+/*
+body {
+    transform: scale(0.75);
+    transform-origin: top left;
+    width: 133.3%;
+    height: 133.3%;
+}
+*/
+
+
+
+/*adding this within the styling color-profile thead maagers dasboard */
+
+/* Additional CSS for Managers Dashboard */
+./*card {
+    transition: all 0.3s ease;
+}
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58, 59, 69, 0.2) !important;
+    }
+
+.border-start-primary {
+    border-left-color: #4e73df !important;
+}
+
+.border-start-success {
+    border-left-color: #1cc88a !important;
+}
+
+.border-start-warning {
+    border-left-color: #f6c23e !important;
+}
+
+.border-start-info {
+    border-left-color: #36b9cc !important;
+}
+
+.border-start-danger {
+    border-left-color: #e74a3b !important;
+}
+
+.table-responsive {
+    border-radius: 0.35rem;
+}
+
+.table thead th {
+    border-top: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.badge {
+    font-size: 0.75em;
+}*/
+
+/* Chart container responsiveness */
+/*.chart-container {
+    position: relative;
+    height: 200px;
+    width: 100%;
+}*/
+
+/* Card header styling */
+/*.card-header {
+    background: linear-gradient(180deg, #f8f9fc 0%, #e3e6f0 100%);
+    font-weight: 600;
+}*/

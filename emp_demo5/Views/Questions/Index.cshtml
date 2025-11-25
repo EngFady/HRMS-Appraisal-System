@@ -1,0 +1,421 @@
+﻿@model IEnumerable<emp_demo5.Models.Question>
+
+@{
+    ViewData["Title"] = "Questions Bank";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <style>
+        /* General Styles */
+        body {
+            background-color: #f8f9fa;
+        }
+
+        /* Container */
+        .questions-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+                margin: 0;
+                color: #2e7d32;
+                font-weight: 600;
+            }
+
+        .btn-create {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-create:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Filter and Search Bar Styles */
+        .filter-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group .dropdown-toggle::after {
+            display: none;
+        }
+
+        .search-icon-btn {
+            border: 1px solid #ced4da;
+            border-right: none;
+            background-color: #e9ecef;
+        }
+
+        #filterValue.form-control {
+            border-left: none;
+        }
+
+        .search-input, .form-control {
+            height: 40px;
+        }
+
+        .btn-filter {
+            height: 40px;
+            padding: 0 20px;
+        }
+
+        /* Question Card Styles */
+        .question-card {
+            background: white;
+            border: 1px solid #e8f5e8;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            animation: slideIn 0.4s ease-out;
+        }
+
+            .question-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+                border-color: #a5d6a7;
+            }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 15px;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1b5e20;
+            margin: 0;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-edit {
+            background-color: #fff3e0;
+            color: #f57c00;
+            border: 1px solid #ffe0b2;
+        }
+
+            .btn-edit:hover {
+                background-color: #f57c00;
+                color: white;
+                text-decoration: none;
+            }
+
+        .btn-details {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+
+            .btn-details:hover {
+                background-color: #1976d2;
+                color: white;
+                text-decoration: none;
+            }
+
+        .btn-delete {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #ffcdd2;
+        }
+
+            .btn-delete:hover {
+                background-color: #d32f2f;
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Metadata Grid */
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .metadata-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #388e3c;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metadata-value {
+            font-size: 0.9rem;
+            color: #424242;
+            font-weight: 500;
+        }
+
+        /* Definition Section */
+        .definition-section {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e8f5e8;
+        }
+
+        .definition-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #388e3c;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .definition-text {
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.5;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #4caf50;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .empty-state-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #4caf50;
+        }
+
+        /* Keyframes */
+        @@keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+    </style>
+}
+
+<div class="questions-container">
+    <div class="page-header">
+        <h1>Competency Question Bank</h1>
+        <a asp-action="Create" class="btn-create">
+            <i class="fas fa-plus"></i> Add Question
+        </a>
+    </div>
+
+    <!-- Filter/Search Form integrated into the new design -->
+    <div class="filter-card">
+        <form asp-action="Index" method="get" class="filter-form">
+            <div class="input-group" style="flex: 2; min-width: 250px;">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-light dropdown-toggle search-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Select Filter Category">
+                      @*  <i class="fas fa-filter"></i> *@
+                        @*<i class="fa-brands fa-searchengin"></i> *@
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" data-value="Department">Department</a></li>
+                        <li><a class="dropdown-item" href="#" data-value="Title">Title</a></li>
+                        <li><a class="dropdown-item" href="#" data-value="Level">Level</a></li>
+                        <li><a class="dropdown-item" href="#" data-value="Competency">Competency</a></li>
+                    </ul>
+                </div>
+                <!-- Note: The name is "filterValue" to match the Employees controller for consistency in JS -->
+                <input type="hidden" name="filterBy" id="filterBy" value="@(ViewData["CurrentFilterBy"] as string ?? "Department")" />
+                <input type="text" id="filterValue" name="filterValue" value="@ViewData["CurrentFilterValue"]" class="form-control" placeholder="Filter by Department..." />
+            </div>
+
+            <div class="input-group" style="flex: 2; min-width: 250px;">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" name="searchString" value="@ViewData["CurrentSearchString"]" class="form-control" placeholder="Search definition, title, tag...">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-filter">Search</button>
+            <a asp-action="Index" class="btn btn-secondary btn-filter">Clear</a>
+        </form>
+    </div>
+
+    @if (Model.Any())
+    {
+        @foreach (var item in Model)
+        {
+            <div class="question-card">
+                <div class="card-header-flex">
+                    <h4 class="question-title">@Html.DisplayFor(modelItem => item.Title)</h4>
+                    <div class="actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit">Edit</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="action-btn btn-details">View</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn btn-delete">Del</a>
+                    </div>
+                </div>
+
+                <div class="metadata-grid">
+                    <div class="metadata-item">
+                        <span class="metadata-label">Department</span>
+                        <span class="metadata-value">@Html.DisplayFor(modelItem => item.Department)</span>
+                    </div>
+                    <div class="metadata-item">
+                        <span class="metadata-label">Level</span>
+                        <span class="metadata-value">@Html.DisplayFor(modelItem => item.Level)</span>
+                    </div>
+                    <div class="metadata-item">
+                        <span class="metadata-label">Competency</span>
+                        <span class="metadata-value">@Html.DisplayFor(modelItem => item.Competency)</span>
+                    </div>
+                    <div class="metadata-item">
+                        <span class="metadata-label">Section</span>
+                        <span class="metadata-value">@Html.DisplayFor(modelItem => item.Section)</span>
+                    </div>
+                    <div class="metadata-item">
+                        <span class="metadata-label">Tag</span>
+                        <span class="metadata-value">@(item.Tag ?? "N/A")</span>
+                    </div>
+                    <div class="metadata-item">
+                        <span class="metadata-label">Def. ID</span>
+                        <span class="metadata-value">#@Html.DisplayFor(modelItem => item.DefinitionId)</span>
+                    </div>
+                </div>
+
+                <div class="definition-section">
+                    <div class="definition-label">Question Definition</div>
+                    <p class="definition-text">
+                        @Html.DisplayFor(modelItem => item.Definition)
+                    </p>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📝</div>
+            <h3>No Matching Questions Found</h3>
+            <p>Try adjusting your filters or search terms, or add a new question to the bank.</p>
+            <a asp-action="Index" class="btn btn-secondary" style="margin-top: 15px;">Clear Filters</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <script type="text/javascript">
+        $(function () {
+            // Autocomplete functionality for the filter value input
+            $("#filterValue").autocomplete({
+                source: function (request, response) {
+                    var filterByCategory = $("#filterBy").val();
+                    $.ajax({
+                        // IMPORTANT: Point to the Questions controller's 
+                        url: '@Url.Action("GetFilterSuggestions", "Questions")',
+                        dataType: "json",
+                        data: {
+                            term: request.term,
+                            filterBy: filterByCategory
+                        },
+                        success: function (data) {
+                            response(data);
+                        }
+                    });
+                },
+                minLength: 1,
+                select: function (event, ui) {
+                    $("#filterValue").val(ui.item.value);
+                   
+                    $(this).closest("form").submit();
+                }
+            });
+
+
+            $('.filter-card .dropdown-menu a').on('click', function(e) {
+                e.preventDefault();
+                var selectedValue = $(this).data('value');
+                var selectedText = $(this).text();
+
+                
+                $('#filterBy').val(selectedValue);
+
+                
+                $('#filterValue').attr('placeholder', 'Filter by ' + selectedText + '...');
+                $('#filterValue').val(''); 
+            });
+        });
+    </script>
+}
+

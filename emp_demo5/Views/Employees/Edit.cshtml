@@ -1,0 +1,427 @@
+﻿@model emp_demo5.Models.Employee
+
+@{
+    ViewData["Title"] = "Edit Employee";
+}
+
+<style>
+    /* Your existing AMC styles remain here */
+    :root {
+        --amc-dark-blue: #003087;
+        --amc-light-blue: #0070BA;
+        --amc-gold: #FFB81C;
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-dark-gray: #333333;
+        --amc-success: #28a745;
+    }
+
+    .edit-container {
+        background-color: var(--amc-light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--amc-dark-blue) 0%, var(--amc-light-blue) 100%);
+        border-radius: 0.5rem;
+        color: var(--amc-white);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .form-card {
+        background-color: var(--amc-white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+    }
+
+    .form-section {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--amc-medium-gray);
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--amc-gold);
+        display: inline-block;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 1rem;
+    }
+
+    @@media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background-color: var(--amc-white);
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--amc-light-blue);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.2);
+        }
+
+    /* Styles for jQuery UI Autocomplete */
+    .ui-autocomplete {
+        max-height: 200px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background-color: var(--amc-white);
+        border: 1px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        z-index: 1000;
+    }
+
+    .ui-menu-item {
+        padding: 0.5rem 0.75rem;
+        cursor: pointer;
+    }
+
+    .ui-menu-item-wrapper.ui-state-active {
+        background-color: var(--amc-light-blue);
+        color: var(--amc-white);
+        border: none;
+        border-radius: 0.25rem;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .btn-primary {
+        background-color: var(--amc-dark-blue);
+        color: var(--amc-white);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+        .btn-primary:hover {
+            background-color: var(--amc-light-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 1rem;
+        color: var(--amc-dark-blue);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+        .back-link:hover {
+            color: var(--amc-light-blue);
+            text-decoration: underline;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Edit Employee</h1>
+    <p class="page-subtitle">Update the details for @Model.FullName</p>
+</div>
+
+<div class="edit-container">
+    <div class="form-card">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-section">
+                <h3 class="section-title">Basic Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="HrCode" class="form-label"></label>
+                        <input asp-for="HrCode" class="form-control" />
+                        <span asp-validation-for="HrCode" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="StartingDate" class="form-label"></label>
+                        <input asp-for="StartingDate" type="date" class="form-control" asp-format="{0:yyyy-MM-dd}" />
+                        <span asp-validation-for="StartingDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">Organizational Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="Sector" class="form-label"></label>
+                        <input asp-for="Sector" class="form-control" />
+                        <span asp-validation-for="Sector" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="CompanyName" class="form-label"></label>
+                        <select asp-for="CompanyName" class="form-control" asp-items="@(ViewBag.CompanyOptions as SelectList)">
+                            <option value="">-- Select Company --</option>
+                        </select>
+                        <span asp-validation-for="CompanyName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Department" class="form-label"></label>
+                        <select asp-for="Department" class="form-control">
+                            <option value="">-- Select Department--</option>
+                            @if (ViewBag.Departments != null)
+                            {
+                                @foreach (var department in ViewBag.Departments as List<string>)
+                                {
+                                    <option value="@department">@department</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Unit" class="form-label"></label>
+                        <select asp-for="Unit" class="form-control">
+                            <option value="">-- Select Unit --</option>
+                            @if (ViewBag.Units != null)
+                            {
+                                @foreach (var unit in ViewBag.Units as List<string>)
+                                {
+                                    <option value="@unit">@unit</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="Unit" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Title" class="form-label"></label>
+                        <select asp-for="Title" class="form-control">
+                            <option value="">-- Select Title --</option>
+                            @if (ViewBag.Titles != null)
+                            {
+                                @foreach (var title in ViewBag.Titles as List<string>)
+                                {
+                                    <option value="@title">@title</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Level" class="form-label"></label>
+                        <select asp-for="Level" class="form-control">
+                            <option value="">-- Select Level --</option>
+                            @if (ViewBag.Levels != null)
+                            {
+                                @foreach (var level in ViewBag.Levels as List<string>)
+                                {
+                                    <option value="@level">@level</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="Level" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">Management Hierarchy</h3>
+                <div class="form-grid">
+                    <!-- Department Manager -->
+                    <div class="form-group">
+                        <label asp-for="DepartmentManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="DepartmentManagerHrCode" />
+                        <input id="departmentManagerSearch" type="text" class="form-control"
+                               value="@(Model.DepartmentManager != null ? $"{Model.DepartmentManager.FullName} ({Model.DepartmentManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="DepartmentManagerHrCode" class="text-danger"></span>
+                    </div>
+                    <!-- Unit Manager -->
+                    <div class="form-group">
+                        <label asp-for="UnitManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="UnitManagerHrCode" />
+                        <input id="unitManagerSearch" type="text" class="form-control"
+                               value="@(Model.UnitManager != null ? $"{Model.UnitManager.FullName} ({Model.UnitManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="UnitManagerHrCode" class="text-danger"></span>
+                    </div>
+                    <!-- Sub Unit Manager -->
+                    <div class="form-group">
+                        <label asp-for="SubUnitManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="SubUnitManagerHrCode" />
+                        <input id="subUnitManagerSearch" type="text" class="form-control"
+                               value="@(Model.SubUnitManager != null ? $"{Model.SubUnitManager.FullName} ({Model.SubUnitManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="SubUnitManagerHrCode" class="text-danger"></span>
+                    </div>
+                    <!-- Top Level Manager -->
+                    <div class="form-group">
+                        <label asp-for="TopLevelManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="TopLevelManagerHrCode" />
+                        <input id="topLevelManagerSearch" type="text" class="form-control"
+                               value="@(Model.TopLevelManager != null ? $"{Model.TopLevelManager.FullName} ({Model.TopLevelManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="TopLevelManagerHrCode" class="text-danger"></span>
+                    </div>
+
+
+
+
+@*                     <!-- Top Level Manager -->
+                    <div class="form-group">
+                        <label asp-for="SecondTopLevelManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="SecondTopLevelManagerHrCode" />
+                        <input id="topLevelManagerSearch" type="text" class="form-control"
+                               value="@(Model.SecondTopLevelManager != null ? $"{Model.SecondTopLevelManager.FullName} ({Model.SecondTopLevelManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="SecondTopLevelManagerHrCode" class="text-danger"></span>
+                    </div> *@
+
+
+@*                     promotionAndAdjustementManager
+ *@
+
+                    <div class="form-group">
+                        <label asp-for="AdjustmentPromotionManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="AdjustmentPromotionManagerHrCode" />
+                        <input id="adjustmentPromotionManagerSearch" type="text" class="form-control"
+                               value="@(Model.AdjustmentPromotionManager != null ? $"{Model.AdjustmentPromotionManager.FullName} ({Model.AdjustmentPromotionManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="AdjustmentPromotionManagerHrCode" class="text-danger"></span>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label asp-for="SecondTopLevelManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="SecondTopLevelManagerHrCode" />
+                        <input id="secondTopLevelManagerSearch" type="text" class="form-control"
+                               value="@(Model.SecondTopLevelManager != null ? $"{Model.SecondTopLevelManager.FullName} ({Model.SecondTopLevelManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="SecondTopLevelManagerHrCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="SecondAdjustmentPromotionManagerHrCode" class="form-label"></label>
+                        <input type="hidden" asp-for="SecondAdjustmentPromotionManagerHrCode" />
+                        <input id="secondAdjustmentPromotionManagerSearch" type="text" class="form-control"
+                               value="@(Model.SecondAdjustmentPromotionManager != null ? $"{Model.SecondAdjustmentPromotionManager.FullName} ({Model.SecondAdjustmentPromotionManager.HrCode})" : "")"
+                               placeholder="Type to search for a manager..." />
+                        <span asp-validation-for="SecondAdjustmentPromotionManagerHrCode" class="text-danger"></span>
+                    </div>
+                
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <input type="submit" value="Save Changes" class="btn-primary" />
+                <a asp-action="Index" class="back-link">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+    <script>
+        $(function () {
+            function initializeManagerAutocomplete(searchInputId, hiddenInputId) {
+                $("#" + searchInputId).autocomplete({
+                    source: '@Url.Action("SearchManagers", "Employees")',
+                    minLength: 2,
+                    select: function (event, ui) {
+                        $("#" + hiddenInputId).val(ui.item.value);
+                        $(this).val(ui.item.label);
+                        return false;
+                    },
+                    change: function (event, ui) {
+                        if (!ui.item) {
+                            $(this).val('');
+                            $("#" + hiddenInputId).val('');
+                        }
+                    }
+                });
+            }
+
+            initializeManagerAutocomplete("departmentManagerSearch", "DepartmentManagerHrCode");
+            initializeManagerAutocomplete("unitManagerSearch", "UnitManagerHrCode");
+            initializeManagerAutocomplete("subUnitManagerSearch", "SubUnitManagerHrCode");
+            initializeManagerAutocomplete("topLevelManagerSearch", "TopLevelManagerHrCode");
+            initializeManagerAutocomplete("adjustmentPromotionManagerSearch", "AdjustmentPromotionManagerHrCode");
+            initializeManagerAutocomplete("secondTopLevelManagerSearch", "SecondTopLevelManagerHrCode");
+            initializeManagerAutocomplete("secondAdjustmentPromotionManagerSearch", "SecondAdjustmentPromotionManagerHrCode");
+
+        });
+    </script>
+}

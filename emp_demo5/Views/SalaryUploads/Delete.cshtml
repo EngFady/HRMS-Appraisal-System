@@ -1,0 +1,200 @@
+﻿@model emp_demo5.Models.SalaryUpload
+
+@{
+    ViewData["Title"] = "Delete Salary Record";
+}
+
+<style>
+    /* Styles consistent with other pages, with a 'danger' theme */
+    :root {
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-dark-gray: #333333;
+        --amc-green: #1abc9c;
+        --amc-orange: #f39c12;
+        --amc-dark-green: #16a085;
+        --amc-danger: #e74c3c;
+        --amc-danger-dark: #c0392b;
+    }
+
+    .delete-container {
+        background-color: var(--amc-light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--amc-danger) 0%, var(--amc-orange) 100%);
+        border-radius: 0.5rem;
+        color: var(--amc-white);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .delete-card {
+        background-color: var(--amc-white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--amc-danger-dark);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--amc-danger);
+        display: inline-block;
+    }
+
+    .warning-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--amc-danger-dark);
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .details-list {
+        font-size: 1.1rem;
+    }
+
+        .details-list dt {
+            font-weight: 600;
+            color: var(--amc-dark-gray);
+            padding-bottom: 1.25rem;
+        }
+
+        .details-list dd {
+            margin-bottom: 1.25rem;
+            color: #555;
+            border-left: 3px solid var(--amc-medium-gray);
+            padding-left: 1rem;
+            font-weight: 500;
+        }
+
+    .btn-danger {
+        display: inline-block;
+        color: var(--amc-white);
+        background-color: var(--amc-danger-dark);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        border: none;
+        cursor: pointer;
+    }
+
+        .btn-danger:hover {
+            background-color: var(--amc-danger);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    .back-link {
+        display: inline-block;
+        color: var(--amc-dark-gray);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        background-color: var(--amc-medium-gray);
+        transition: all 0.2s ease;
+    }
+
+        .back-link:hover {
+            background-color: #c8c8c8;
+            text-decoration: none;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--amc-medium-gray);
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Delete Salary Record</h1>
+    <p class="page-subtitle">This action cannot be undone.</p>
+</div>
+
+<div class="delete-container">
+    <div class="delete-card">
+
+        <h3 class="warning-text">Are you sure you want to delete this record?</h3>
+
+        <h3 class="section-title">Record Details</h3>
+        <dl class="row details-list">
+            <dt class="col-sm-4">
+                Employee
+            </dt>
+            <dd class="col-sm-8">
+                @(Model.Employee?.FullName ?? "N/A")
+            </dd>
+
+            <dt class="col-sm-4">
+                HR Code
+            </dt>
+            <dd class="col-sm-8">
+                @Html.DisplayFor(model => model.HrCode)
+            </dd>
+
+            <dt class="col-sm-4">
+                Net Salary (EGP)
+            </dt>
+            <dd class="col-sm-8" style="color: var(--amc-orange); font-weight: 700; font-size: 1.2rem;">
+                @Model.Salary.ToString("N2")
+            </dd>
+            <dt class="col-sm-4">
+                Allowance (EGP)
+            </dt>
+            <dd class="col-sm-8" style="color: var(--amc-orange); font-weight: 700; font-size: 1.2rem;">
+                @(Model.Allowance.HasValue? Model.Allowance.Value.ToString("N2") : "N/A")
+            </dd>
+
+            <dt class="col-sm-4">
+                Department
+            </dt>
+            <dd class="col-sm-8">
+                @(Model.Employee?.Department ?? "N/A")
+            </dd>
+
+            <dt class="col-sm-4">
+                Unit
+            </dt>
+            <dd class="col-sm-8">
+                @(Model.Employee?.Unit ?? "N/A")
+            </dd>
+        </dl>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <div class="action-buttons">
+                <input type="submit" value="Delete" class="btn-danger" />
+                <a asp-action="Index" class="back-link">Cancel (Back to List)</a>
+            </div>
+        </form>
+    </div>
+</div>

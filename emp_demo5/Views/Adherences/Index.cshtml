@@ -1,0 +1,259 @@
+﻿@model IEnumerable<emp_demo5.Models.Adherence>
+
+@{
+    ViewData["Title"] = "Adherence Question";
+}
+
+@section Styles {
+    <style>
+        /* A green theme to differentiate from the blue KPI page */
+        .container-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            margin: 0;
+            color: #2e7d32; /* Green Theme */
+            font-weight: 600;
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, #4CAF50, #2e7d32); /* Green Theme */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Adherence card */
+        .item-card {
+            background: white;
+            border: 1px solid #e8f5e9; /* Green Theme */
+            border-radius: 8px;
+            margin-bottom: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            border-color: #a5d6a7; /* Green Theme */
+        }
+
+        /* Card header with title and actions */
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 15px;
+        }
+
+        .item-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1b5e20; /* Green Theme */
+            margin: 0;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        /* Compact action buttons */
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-edit { background-color: #fff3e0; color: #f57c00; border: 1px solid #ffe0b2; }
+        .btn-edit:hover { background-color: #f57c00; color: white; text-decoration: none; }
+        .btn-details { background-color: #e3f2fd; color: #1976d2; border: 1px solid #90caf9; }
+        .btn-details:hover { background-color: #1976d2; color: white; text-decoration: none; }
+        .btn-delete { background-color: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2; }
+        .btn-delete:hover { background-color: #d32f2f; color: white; text-decoration: none; }
+
+        /* Metadata */
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 15px;
+        }
+
+        .metadata-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #388e3c; /* Green Theme */
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metadata-value {
+            font-size: 0.9rem;
+            color: #424242;
+            font-weight: 500;
+        }
+
+        /* Performance Ranges section */
+        .ranges-section {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e8f5e9; /* Green Theme */
+        }
+
+        .ranges-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #388e3c; /* Green Theme */
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .ranges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .range-item {
+            background-color: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .range-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #555;
+            display: block;
+        }
+
+        .range-value {
+            font-size: 0.9rem;
+            color: #111;
+            font-weight: 500;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .empty-state .empty-state-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #4CAF50; /* Green Theme */
+        }
+    </style>
+}
+
+<div class="container-main">
+    <div class="page-header">
+        <h1>Adherence Question</h1>
+        @if (!Model.Any())
+        {
+            <a asp-action="Create" class="btn-create">
+                <i class="fas fa-plus"></i> Add Question
+            </a>
+        }
+    </div>
+
+    @if (Model.Any())
+    {
+        var item = Model.First(); // Get the single question from the model
+                                  <div class="item-card">
+                                      <div class="card-header-flex">
+                                          <h4 class="item-title">@Html.DisplayFor(modelItem => item.QuestionText)</h4>
+                                          <div class="actions">
+                                              <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit">Edit</a>
+                                              <a asp-action="Details" asp-route-id="@item.Id" class="action-btn btn-details">View</a>
+                                              <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn btn-delete">Del</a>
+                                          </div>
+                                      </div>
+
+            <div class="metadata-item">
+                <span class="metadata-label">Section</span>
+                <span class="metadata-value">@Html.DisplayFor(modelItem => item.Section)</span>
+            </div>
+
+            <div class="ranges-section">
+                <div class="ranges-label">Performance Levels</div>
+                <div class="ranges-grid">
+                    <div class="range-item">
+                        <span class="range-label">Unacceptable</span>
+                        <span class="range-value">@item.MinUnAcceptable - @item.MaxUnAcceptable</span>
+                    </div>
+                    <div class="range-item">
+                        <span class="range-label">Acceptable</span>
+                        <span class="range-value">@item.MinAcceptable - @item.MaxAcceptable</span>
+                    </div>
+                    <div class="range-item">
+                        <span class="range-label">Good</span>
+                        <span class="range-value">@item.MinGood - @item.MaxGood</span>
+                    </div>
+                    <div class="range-item">
+                        <span class="range-label">Very Good</span>
+                        <span class="range-value">@item.MinVGood - @item.MaxVGood</span>
+                    </div>
+                    <div class="range-item">
+                        <span class="range-label">Outstanding</span>
+                        <span class="range-value">@item.MinOutStanding - @item.MaxOutStanding</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">❓</div>
+            <h3>No Adherence Question Found</h3>
+            <p>Please add the adherence question to view its details here.</p>
+        </div>
+    }
+</div>

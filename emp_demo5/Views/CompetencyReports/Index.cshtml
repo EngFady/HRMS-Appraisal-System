@@ -1,0 +1,30 @@
+﻿@model IEnumerable<emp_demo5.ViewModels.DepartmentReportViewModel>
+
+@{
+    ViewData["Title"] = "Competency Question Analytical Report";
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">@item.DepartmentName Department</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Questions:</strong> @item.QuestionCount</p>
+                    <p><strong>Unique Competencies:</strong> @item.UniqueCompetencyCount</p>
+                    <p><strong>Unique Job Titles:</strong> @item.UniqueTitleCount</p>
+                    <p><strong>Unique Levels:</strong> @item.UniqueLevelCount</p>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-action="Dashboard" asp-route-department="@item.DepartmentName" class="btn btn-primary">View Dashboard</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

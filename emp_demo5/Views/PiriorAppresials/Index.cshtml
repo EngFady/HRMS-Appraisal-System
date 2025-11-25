@@ -1,0 +1,312 @@
+﻿@model IEnumerable<emp_demo5.Models.PiriorAppresial>
+
+@{
+    ViewData["Title"] = "Prior Appraisal Records";
+    int currentYear = DateTime.Now.Year;
+}
+
+@section Styles {
+    <style>
+        /* General Styles */
+        body {
+            background-color: #f8f9fa;
+        }
+
+        /* Container */
+        .appraisal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+                margin: 0;
+                color: #16a085; /* Dark Green */
+                font-weight: 600;
+            }
+
+        .btn-create {
+            background: linear-gradient(135deg, #1abc9c, #f39c12); /* Green/Orange Gradient */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-create:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(26, 188, 156, 0.4);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Filter and Search Bar Styles */
+        .filter-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Card Styles */
+        .appraisal-card {
+            background: white;
+            border: 1px solid #e0f2f1;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+            .appraisal-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+                border-color: #f39c12;
+            }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .employee-info h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #16a085;
+            margin: 0;
+        }
+
+        .employee-info span {
+            font-size: 0.9rem;
+            color: #757575;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-edit {
+            background-color: #fff3e0;
+            color: #f57c00;
+            border: 1px solid #ffe0b2;
+        }
+
+        .btn-details {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+
+        .btn-delete {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #ffcdd2;
+        }
+
+        /* Percentage Grid */
+        .percentage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .percentage-item {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #1abc9c;
+        }
+
+        .percentage-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .percentage-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #16a085;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .empty-state-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #1abc9c;
+        }
+
+        /* Keyframes */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+    </style>
+}
+
+<div class="appraisal-container">
+    <div class="page-header">
+        <h1>Prior Appraisal Records</h1>
+        <a asp-action="Create" class="btn-create">
+            <i class="fas fa-plus"></i> Create New Record
+        </a>
+    </div>
+
+    <div class="filter-card">
+        <div class="input-group" style="flex: 2; min-width: 250px;">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" id="appraisalSearchInput" class="form-control" placeholder="Search by Employee Name or HR Code...">
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <div class="appraisal-card">
+                <div class="card-header-flex">
+                    <div class="employee-info">
+                        <h4>@(item.Employee?.FullName ?? "N/A")</h4>
+                        <span>HR Code: @Html.DisplayFor(modelItem => item.HrCode)</span>
+                    </div>
+                    <div class="actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit">Edit</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="action-btn btn-details">Details</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn btn-delete">Delete</a>
+                    </div>
+                </div>
+
+                <div class="percentage-grid">
+                    <div class="percentage-item">
+                        <span class="percentage-label">@(currentYear - 5) Score</span>
+                        <span class="percentage-value">@(item.FirstYear?.ToString("0.##'%'") ?? "N/A")</span>
+                    </div>
+                    <div class="percentage-item">
+                        <span class="percentage-label">@(currentYear - 4) Score</span>
+                        <span class="percentage-value">@(item.SecondYear?.ToString("0.##'%'") ?? "N/A")</span>
+                    </div>
+                    <div class="percentage-item">
+                        <span class="percentage-label">@(currentYear - 3) Score</span>
+                        <span class="percentage-value">@(item.ThirdYear?.ToString("0.##'%'") ?? "N/A")</span>
+                    </div>
+                    <div class="percentage-item">
+                        <span class="percentage-label">@(currentYear - 2) Score</span>
+                        <span class="percentage-value">@(item.FourthYear?.ToString("0.##'%'") ?? "N/A")</span>
+                    </div>
+                    <div class="percentage-item">
+                        <span class="percentage-label">@(currentYear - 1) Score</span>
+                        <span class="percentage-value">@(item.FifthYear?.ToString("0.##'%'") ?? "N/A")</span>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <h3>No Matching Appraisal Records Found</h3>
+            <p>Try adjusting your search terms, or create a new appraisal record.</p>
+            <a asp-action="Index" class="btn btn-secondary" style="margin-top: 15px;">Clear Search</a>
+        </div>
+    }
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Get references to the search input and all the cards
+            const searchInput = document.getElementById('appraisalSearchInput');
+            const appraisalCards = document.querySelectorAll('.appraisal-card');
+
+            // 2. Listen for any key being pressed in the search box
+            searchInput.addEventListener('keyup', function(event) {
+                // 3. Get the search term, convert to lowercase, and trim whitespace
+                const searchTerm = event.target.value.toLowerCase().trim();
+
+                // 4. Loop through every card on the page
+                appraisalCards.forEach(card => {
+                    // 5. Find the employee name and HR code text within this card
+                    const employeeNameElement = card.querySelector('.employee-info h4');
+                    const hrCodeElement = card.querySelector('.employee-info span');
+
+                    if (employeeNameElement && hrCodeElement) {
+                        const employeeName = employeeNameElement.textContent.toLowerCase().trim();
+                        // Extracts the number from "HR Code: 1234"
+                        const hrCode = hrCodeElement.textContent.toLowerCase().split(':')[1].trim();
+
+                        // 6. Check if the name OR the HR code includes the search term
+                        if (employeeName.includes(searchTerm) || hrCode.includes(searchTerm)) {
+                            card.style.display = ''; // Show the card
+                        } else {
+                            card.style.display = 'none'; // Hide the card
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

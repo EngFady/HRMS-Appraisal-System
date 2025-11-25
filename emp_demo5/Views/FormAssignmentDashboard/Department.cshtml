@@ -1,0 +1,181 @@
+﻿@using emp_demo5.Controllers
+@model FormAssignmentDepartmentDetailViewModel
+
+@{
+    ViewData["Title"] = $"Department Dashboard - {Model.DepartmentName}";
+}
+
+<div class="container-fluid">
+    <h2>@ViewData["Title"]</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-1">Unique Forms Assigned</h6>
+                    <h3 class="card-text">@Model.UniqueFormsAssignedCount</h3>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-3 mb-3">
+            <a asp-action="DownloadDepartmentWithAssignments" asp-route-departmentName="@Model.DepartmentName" class="text-decoration-none">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1">Employees with Assignments <i class="fas fa-download fa-xs"></i></h6>
+                        <h3 class="card-text">@Model.EmployeesWithAssignments</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+
+        <div class="col-md-3 mb-3">
+            <a asp-action="DownloadDepartmentWithoutAssignments" asp-route-departmentName="@Model.DepartmentName" class="text-decoration-none">
+                <div class="card bg-warning">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1">Employees without Assignments <i class="fas fa-download fa-xs"></i></h6>
+                        <h3 class="card-text">@Model.EmployeesWithoutAssignments</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-1">Total Employees</h6>
+                    <h3 class="card-text">@Model.TotalEmployees</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Employee Assignment Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="assignmentsPieChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Unit Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Total Employees</th>
+                                    <th>With Assignments</th>
+                                    <th>Without Assignments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var unit in Model.UnitStats)
+                                {
+                                    <tr>
+                                        <td>@unit.UnitName</td>
+                                        <td>@unit.TotalEmployees</td>
+                                        <td>@unit.EmployeesWithAssignments</td>
+                                        <td>@unit.EmployeesWithoutAssignments</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Employees with Assignments (Grouped by Unit)</h5>
+        </div>
+        <div class="card-body">
+            @foreach (var unitGroup in Model.Employees.GroupBy(e => e.Unit ?? "No Unit Assigned"))
+            {
+                <h5 class="mt-4 mb-3" style="border-bottom: 2px solid #eee; padding-bottom: 5px;">
+                    Unit: @unitGroup.Key
+                </h5>
+                <div class="row">
+                    @foreach (var employee in unitGroup)
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="card employee-card" data-hr-code="@employee.HrCode">
+                                <div class="card-header bg-light">
+                                    <h6 class="card-title mb-0">@employee.FullName</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text mb-1"><strong>Title:</strong> @employee.Title</p>
+                                    <p class="card-text mb-1"><strong>Level:</strong> @employee.Level</p>
+                                    <p class="card-text mb-1"><strong>Assignments:</strong> @employee.AssignmentsCount</p>
+                                </div>
+                                <div class="card-footer">
+                                    <a asp-action="DownloadEmployeeAssignments" asp-route-hrCode="@employee.HrCode" class="btn btn-sm btn-success">Download Assignments</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Pie chart for assignments distribution
+                  var ctx = document.getElementById('assignmentsPieChart').getContext('2d');
+                  var assignmentsPieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Employees with Assignments', 'Employees without Assignments'],
+                    datasets: [{
+                        data: [@Model.EmployeesWithAssignments, @Model.EmployeesWithoutAssignments],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.8)',
+                            'rgba(255, 193, 7, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(255, 193, 7, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    var label = context.label || '';
+                                    var value = context.raw || 0;
+                                    var total = @Model.TotalEmployees;
+                                    var percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return label + ': ' + value + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

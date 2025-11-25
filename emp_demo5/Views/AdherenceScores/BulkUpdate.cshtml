@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Bulk Update Adherence Scores";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    @if (ViewBag.ErrorMessages != null && ViewBag.ErrorMessages.Count > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <h5 class="alert-heading">Errors Found in File</h5>
+                            <p>The following issues must be corrected before the file can be processed:</p>
+                            <hr>
+                            <ul class="mb-0">
+                                @foreach (var error in ViewBag.ErrorMessages)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Upload File</h5>
+                                    <p class="card-text">Select the Excel file with the scores you wish to update.</p>
+
+                                    <form asp-controller="AdherenceScores" asp-action="BulkUpdate" method="post" enctype="multipart/form-data">
+                                        <div class="mb-3">
+                                            <label for="file" class="form-label">Select Excel File</label>
+                                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                                            <div class="form-text">File format must be .xlsx.</div>
+                                        </div>
+                                        <button type="submit" class="btn btn-warning">
+                                            <i class="fas fa-upload"></i> Upload and Update
+                                        </button>
+                                        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Template & Instructions</h5>
+                                    <div class="mb-3">
+                                        <p><strong>File Format Requirements:</strong></p>
+                                        <ul>
+                                            <li>The <strong>EmployeeHrCode</strong> column is required to identify which record to update.</li>
+                                            <li>To update a value, fill in the cell in the <strong>Score</strong> or <strong>Comment</strong> column.</li>
+                                            <li>To keep an existing value, simply leave the cell for that field <strong>blank</strong>.</li>
+                                        </ul>
+                                    </div>
+
+                                    <a asp-controller="AdherenceScores" asp-action="DownloadUpdateSampleSheet"
+                                       class="btn btn-success">
+                                        <i class="fas fa-download"></i> Download Update Template
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

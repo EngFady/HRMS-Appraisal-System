@@ -1,0 +1,202 @@
+﻿@using emp_demo5.Controllers
+@model FormAssignmentCompanyDashboardViewModel
+
+@{
+    ViewData["Title"] = "Company Form Assignment Dashboard";
+}
+
+<div class="container-fluid">
+    <h2>@ViewData["Title"]</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-1">Unique Forms Assigned</h6>
+                    <h3 class="card-text">@Model.TotalUniqueFormsAssigned</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-1">Total Assignment Entries</h6>
+                    <h3 class="card-text">@Model.TotalAssignmentEntries</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-action="DownloadAllWithAssignments" class="text-decoration-none">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1">Employees with Assignments <i class="fas fa-download fa-xs"></i></h6>
+                        <h3 class="card-text">@Model.TotalEmployeesWithAssignments</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a asp-action="DownloadAllWithoutAssignments" class="text-decoration-none">
+                <div class="card bg-warning">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1">Employees without Assignments <i class="fas fa-download fa-xs"></i></h6>
+                        <h3 class="card-text">@Model.TotalEmployeesWithoutAssignments</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+
+
+    <div class="row mb-4 align-items-center">
+
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Company-Wide Assignment Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="companyAssignmentsDonutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="row">
+                <div class="col-6">
+                    <a asp-action="DownloadAllValidFormsReport" class="text-decoration-none">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-subtitle mb-1" style="font-size: 0.8rem;">Total Valid Forms <i class="fas fa-download fa-xs"></i></h6>
+                                <h3 class="card-text">@Model.TotalValidForms</h3>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a asp-action="DownloadAllInvalidFormsReport" class="text-decoration-none">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-subtitle mb-1" style="font-size: 0.8rem;">Total Invalid Forms <i class="fas fa-download fa-xs"></i></h6>
+                                <h3 class="card-text">@Model.TotalInvalidForms</h3>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+
+<div class="card">
+    <div class="card-header">
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Department Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Employees with Assignments</th>
+                                    <th>Employees without Assignments</th>
+                                    <th>Valid Groups</th>
+                                    <th>Invalid Groups</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dept in Model.DepartmentStats)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-action="Department" asp-route-departmentName="@dept.DepartmentName">
+                                                @dept.DepartmentName
+                                            </a>
+                                        </td>
+                                        <td>
+                                            @dept.EmployeesWithAssignments
+                                        </td>
+                                        <td>
+                                            @dept.EmployeesWithoutAssignments
+                                        </td>
+                                        <td>
+                                            <a asp-action="DepartmentValidGroups" asp-route-departmentName="@dept.DepartmentName">
+                                                @dept.ValidGroupsCount
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a asp-action="DownloadDepartmentInvalidGroups" asp-route-departmentName="@dept.DepartmentName">
+                                                @dept.InvalidGroupsCount
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Wait for the DOM to be fully loaded before running the script
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('companyAssignmentsDonutChart').getContext('2d');
+            const companyAssignmentsDonutChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['With Assignments', 'Without Assignments'],
+                    datasets: [{
+                        label: 'Employee Assignments',
+                        data: [@Model.TotalEmployeesWithAssignments, @Model.TotalEmployeesWithoutAssignments],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.8)',  // Success Green
+                            'rgba(255, 193, 7, 0.8)'   // Warning Yellow
+                        ],
+                        borderColor: [
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(255, 193, 7, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        const total = @(Model.TotalEmployeesWithAssignments + Model.TotalEmployeesWithoutAssignments);
+                                        const value = context.raw;
+                                        const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                        label += value + ' (' + percentage + '%)';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
+}

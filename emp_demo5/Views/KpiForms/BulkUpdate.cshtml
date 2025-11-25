@@ -1,0 +1,52 @@
+﻿@{
+    ViewData["Title"] = "Bulk Update KPI Forms";
+}
+
+<h1>Bulk Update KPI Forms</h1>
+
+@if (ViewBag.ErrorMessages != null)
+{
+    <div class="alert alert-danger">
+        <h4>Errors occurred during processing:</h4>
+        <ul>
+            @foreach (var error in ViewBag.ErrorMessages)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="BulkUpdate" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="control-label">Select Excel File</label>
+                <input type="file" name="file" class="form-control" accept=".xlsx" required />
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Upload and Update" class="btn btn-primary" />
+                <a asp-action="DownloadUpdateSampleSheet" class="btn btn-secondary">Download Sample Template</a>
+                <a asp-action="Index" class="btn btn-info">Back to List</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Instructions</h5>
+            </div>
+            <div class="card-body">
+                <p>1. KPI Form Identifier is required for all updates</p>
+                <p>2. Leave cells empty to preserve current values</p>
+                <p>3. You can update KPIs in three ways:</p>
+                <ul>
+                    <li>By KPI ID (column 5)</li>
+                    <li>By Tag (column 6)</li>
+                    <li>By Group Conditions (columns 3,4,7 - Department, Title, Section)</li>
+                </ul>
+                <p>4. Empty cells will preserve existing data in the database</p>
+            </div>
+        </div>
+    </div>
+</div>

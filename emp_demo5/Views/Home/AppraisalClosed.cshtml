@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Appraisal Period Closed";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mt-5 text-center">
+            <div class="card-header bg-info text-white">
+                <h3 class="mb-0">Process Closed</h3>
+            </div>
+            <div class="card-body p-4">
+                <i class="fas fa-calendar-times fa-5x text-info mb-3"></i>
+                <h4 class="card-title">The appraisal process is currently closed.</h4>
+                <p class="card-text fs-5">
+                    Access to evaluation forms is disabled until the next appraisal period.
+                </p>
+                <p>Please contact the HR department if you have any questions.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Return to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+}

@@ -1,0 +1,109 @@
+﻿@model emp_demo5.Models.Question
+
+@{
+    ViewData["Title"] = "Update Questions by Content";
+}
+
+<h2>Update Questions by Content</h2>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="searchTerm">Search Questions by Definition:</label>
+            <input type="text" class="form-control" id="searchTerm" placeholder="Start typing to search...">
+        </div>
+    </div>
+</div>
+
+<div id="editFormContainer" class="mt-4" style="display: none;">
+    <h4>Edit Shared Content</h4>
+    <p class="text-muted">
+        Your changes will apply to all <strong id="questionCount" class="badge bg-info">0</strong> variations of this question.
+        <br />
+        <small>Unique fields like `Title`, `Level`, and `Department` will not be affected.</small>
+    </p>
+
+    <form asp-action="UpdateByContent" method="post">
+        <input type="hidden" id="originalDefinition" name="originalDefinition" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group">
+            <label asp-for="Section" class="control-label"></label>
+            <input asp-for="Section" class="form-control" />
+            <span asp-validation-for="Section" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Competency" class="control-label"></label>
+            <input asp-for="Competency" class="form-control" />
+            <span asp-validation-for="Competency" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Definition" class="control-label"></label>
+            <textarea asp-for="Definition" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Definition" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Tag" class="control-label"></label>
+            <input asp-for="Tag" class="form-control" />
+            <span asp-validation-for="Tag" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mt-3">
+            <input type="submit" value="Update All Variations" class="btn btn-primary" />
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#searchTerm').autocomplete({
+                source: function(request, response) {
+                    $.getJSON('@Url.Action("SearchQuestions")', { term: request.term }, function(data) {
+                        response($.map(data, function(item) {
+                          
+                            var labelText = item.definition.length > 100 ? item.definition.substring(0, 100) + '...' : item.definition;
+                            return {
+                                label: labelText + " (" + item.count + " variations)",
+                                value: item.definition,
+                            
+                                section: item.section,
+                                competency: item.competency,
+                                definition: item.definition,
+                                tag: item.tag,
+                                count: item.count
+                            };
+                        }));
+                    });
+                },
+                minLength: 3,
+                select: function(event, ui) {
+                    event.preventDefault();
+                    loadQuestionDetails(ui.item);
+                }
+            });
+
+            function loadQuestionDetails(item) {
+               
+                $('#Section').val(item.section);
+                $('#Competency').val(item.competency);
+                $('#Definition').val(item.definition);
+                $('#Tag').val(item.tag);
+
+                
+
+              
+                $('#originalDefinition').val(item.definition);
+
+               
+                $('#questionCount').text(item.count);
+                $('#editFormContainer').slideDown();
+            }
+        });
+    </script>
+}

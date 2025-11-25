@@ -1,0 +1,688 @@
+﻿@* emp_demo5/Views/Home/Index.cshtml *@
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<style>
+    /*
+                         * We remove the 'body' selector styling from the original HTML file
+                         * because the _Layout.cshtml already handles the main page structure.
+                 * We'll apply a custom background to the main content area instead.
+                 */
+    .home-page-wrapper {
+        background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 25%, #ff8c42 75%, #ff6b35 100%);
+        margin: 0;
+        border-radius: 0;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        position: relative;
+        /* --- NEW/MODIFIED PROPERTIES --- */
+        /* 1. Set the minimum height to 100% of the viewport height */
+        min-height: 100vh;
+        /* 2. Use flexbox to center the content vertically */
+        display: flex;
+        align-items: center;
+        /* 3. Add padding to ensure content doesn't touch edges on smaller screens */
+        padding: 2rem;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .container-custom {
+        text-align: center;
+        padding: 2rem;
+        max-width: 800px;
+        width: 90%;
+        margin: 0 auto; /* Center the container */
+    }
+
+    .logo-section {
+        margin-bottom: 2rem;
+        animation: fadeInDown 1s ease-out;
+    }
+
+    .company-logo {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: pulse 2s infinite;
+        overflow: hidden; /* Ensures the image stays within the circle boundaries */
+        padding: 5px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+        .company-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* This will cover the area, cropping if necessary */
+            border-radius: 50%;
+        }
+
+
+    .welcome-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        animation: slideInUp 1s ease-out 0.3s both;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .main-title {
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #2d5a27, #ff6b35);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: textGlow 3s ease-in-out infinite alternate;
+    }
+
+    .subtitle {
+        font-size: 1.5rem;
+        color: #2d5a27;
+        margin-bottom: 2rem;
+        font-weight: 300;
+    }
+
+    .description {
+        font-size: 1.1rem;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .btn-custom {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #2d5a27, #4a7c59);
+        color: white;
+    }
+
+    .btn-secondary-custom {
+        background: linear-gradient(135deg, #ff8c42, #ff6b35);
+        color: white;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-custom::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-custom:hover::before {
+        left: 100%;
+    }
+
+    .floating-elements {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+    }
+
+    .floating-circle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .circle-1 {
+        width: 60px;
+        height: 60px;
+        top: 20%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .circle-2 {
+        width: 80px;
+        height: 80px;
+        top: 60%;
+        right: 15%;
+        animation-delay: 2s;
+    }
+
+    .circle-3 {
+        width: 40px;
+        height: 40px;
+        bottom: 20%;
+        left: 20%;
+        animation-delay: 4s;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+        animation: fadeIn 1s ease-out 0.8s both;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.8);
+        padding: 1.5rem;
+        border-radius: 15px;
+        transition: transform 0.3s ease;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .feature-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+
+    /* Add to existing CSS */
+    .countdown-section {
+        box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+
+        .countdown-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.4);
+        }
+
+    .countdown-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.5rem;
+        border-radius: 10px;
+        min-width: 80px;
+        backdrop-filter: blur(10px);
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    @@keyframes textGlow {
+        0% {
+            text-shadow: 0 0 10px rgba(45, 90, 39, 0.3);
+        }
+
+        100% {
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        33% {
+            transform: translateY(-20px) rotate(120deg);
+        }
+
+        66% {
+            transform: translateY(10px) rotate(240deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .main-title {
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+        }
+
+        .cta-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-custom {
+            width: 200px;
+        }
+    }
+</style>
+
+<div class="home-page-wrapper">
+    <div class="floating-elements">
+        <div class="floating-circle circle-1"></div>
+        <div class="floating-circle circle-2"></div>
+        <div class="floating-circle circle-3"></div>
+    </div>
+
+    <div class="container-custom">
+        <div class="logo-section">
+            <div class="company-logo">
+                <img src="https://www.ahlymedical.com/wp-content/uploads/2024/11/420271233_869063681686334_6261812832024410999_n-300x300.jpg" alt="Ahly Medical Company Logo" />
+            </div>
+        </div>
+
+        <div class="welcome-card">
+
+            @if (ViewBag.IsManager == true)
+            {
+                @* This content will be shown ONLY to managers *@
+                @* <h1 class="main-title">the system will be locked in 31-12-2025</h1>
+ *@
+                <h2 class="subtitle">Manager Home</h2>
+                <p class="description">
+                    You have access to manager-specific tools and reports.
+                </p>
+            }
+            else
+            {
+                @* --- MODIFIED SECTION --- *@
+                @* This content now dynamically displays the company name from the controller. *@
+                <h1 class="main-title">Home</h1>
+                <h2 class="subtitle">@ViewBag.CompanyName HRMS Appraisal System</h2>
+                <p class="description">
+                    The system designed to Manage the HRMS Evaluation
+                </p>
+            }
+
+            @* <div class="cta-buttons">
+                <a href="#" class="btn-custom btn-primary-custom">Get Started</a>
+                <a href="#" class="btn-custom btn-secondary-custom">Learn More</a>
+            </div> *@
+
+            @* <div class="features-grid">
+                <div class="feature-card">
+   
+                    <div class="feature-icon">📊</div>
+                    <h3>Performance Tracking</h3>
+                    <p>Monitor and evaluate employee performance effectively</p>
+                </div>
+                <div class="feature-card">
+   
+                    <div class="feature-icon">🎯</div>
+                    <h3>Goal Management</h3>
+                    <p>Set, track, and achieve organizational objectives</p>
+                </div>
+                <div class="feature-card">
+   
+                    <div class="feature-icon">📈</div>
+                    <h3>Analytics & Reports</h3>
+                    <p>Generate insightful reports and analytics</p>
+                </div>
+            </div> *@
+
+            @* --- ADD COUNTDOWN TIMER SECTION --- *@
+            @if (ViewBag.AppraisalDeadline != null)
+            {
+                <div class="countdown-section" style="margin: 2rem 0; padding: 1.5rem; background: linear-gradient(135deg, #ff6b35, #ff8c42); border-radius: 15px; color: white; text-align: center;">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.3rem;">Appraisal System Closes In:</h3>
+                    <div id="countdown-timer" class="countdown-timer" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="days" style="font-size: 2rem; font-weight: bold;">00</div>
+                            <div class="countdown-label" style="font-size: 0.9rem;">Days</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="hours" style="font-size: 2rem; font-weight: bold;">00</div>
+                            <div class="countdown-label" style="font-size: 0.9rem;">Hours</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="minutes" style="font-size: 2rem; font-weight: bold;">00</div>
+                            <div class="countdown-label" style="font-size: 0.9rem;">Minutes</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="seconds" style="font-size: 2rem; font-weight: bold;">00</div>
+                            <div class="countdown-label" style="font-size: 0.9rem;">Seconds</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;">
+                        Complete your appraisal before the deadline!
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* --- START: Special Popup for Eng Nadaaa --- *@
+@if (ViewBag.ShowSpecialWelcome == true)
+{
+    <style>
+        /* Overlay: Covers the whole screen with a dark blur */
+        .special-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px); /* Blurs the background behind the popup */
+            z-index: 9999; /* Ensures it sits on top of everything */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* The Card: The actual white box */
+        .special-popup-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            max-width: 450px;
+            width: 90%;
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+            /* Text Styling: Matches your existing Green/Orange theme */
+            .special-popup-card h2 {
+                background: linear-gradient(135deg, #2d5a27, #ff6b35);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                font-size: 2.5rem;
+                margin-bottom: 0.5rem;
+                font-weight: 800;
+                line-height: 1.2;
+            }
+
+        /* Bouncing Emoji Animation */
+        .emoji-bounce {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        /* Button Styling: Matches your existing buttons */
+        .close-popup-btn {
+            margin-top: 2rem;
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(45, 90, 39, 0.2);
+        }
+
+            .close-popup-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 15px 30px rgba(45, 90, 39, 0.3);
+            }
+
+        /* Keyframes for Animations */
+        @@keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+    </style>
+
+    <!-- The Popup HTML Structure -->
+    <div class="special-popup-overlay" id="nadaPopup">
+        <div class="special-popup-card">
+            <span class="emoji-bounce">✨👋✨</span>
+            <h2>Welcome<br>Eng Nadaaa!</h2>
+            <p style="color: #666; font-size: 1.1rem; margin-top: 10px;">
+                
+            </p>
+            <button class="close-popup-btn" onclick="closeSpecialPopup()">Let's Go!</button>
+        </div>
+    </div>
+
+    <!-- The Script to Close it -->
+    <script>
+        function closeSpecialPopup() {
+            const popup = document.getElementById('nadaPopup');
+            popup.style.transition = 'opacity 0.5s ease';
+            popup.style.opacity = '0';
+            setTimeout(() => {
+                popup.remove();
+            }, 500);
+        }
+    </script>
+}
+@* --- END: Special Popup --- *@
+
+
+@section Scripts {
+    <script>
+        // Add interactive animations on scroll and hover
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add click animation to buttons
+            const buttons = document.querySelectorAll('.btn-custom');
+            buttons.forEach(button => {
+                button.addEventListener('click', function (e) {
+                    // Create ripple element
+                    let ripple = document.createElement('span');
+                    ripple.classList.add('ripple');
+
+                    this.appendChild(ripple);
+
+                    let x = e.clientX - e.target.offsetLeft;
+                    let y = e.clientY - e.target.offsetTop;
+
+                    ripple.style.left = x + 'px';
+
+                    ripple.style.top = y + 'px';
+
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+
+            // --- COUNTDOWN TIMER FUNCTIONALITY ---
+            const appraisalDeadline = '@ViewBag.AppraisalDeadline';
+            if (appraisalDeadline) {
+                function updateCountdown() {
+                    const now = new Date().getTime();
+                    const deadline = new Date(appraisalDeadline).getTime();
+                    const timeLeft = deadline - now;
+
+                    if (timeLeft < 0) {
+                        // Deadline has passed
+                        document.getElementById('countdown-timer').innerHTML =
+                            '<div style="font-size: 1.5rem; font-weight: bold;">Appraisal System is Closed</div>';
+                        return;
+                    }
+
+                    // Calculate time units
+                    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+                    // Update display
+                    document.getElementById('days').textContent = days.toString().padStart(2, '0');
+                    document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+                    document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+                    document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+
+                    // Add pulsing animation when time is running low
+                    if (days === 0 && hours < 24) {
+                        document.querySelector('.countdown-section').style.animation = 'pulse 1s infinite';
+                    }
+                }
+
+                // Update countdown every second
+                updateCountdown();
+                setInterval(updateCountdown, 1000);
+            }
+
+            // Existing floating elements functionality
+            document.addEventListener('mousemove', function (e) {
+                const circles = document.querySelectorAll('.floating-circle');
+
+                const wrapper = document.querySelector('.home-page-wrapper');
+                if (!wrapper) return;
+
+                const rect = wrapper.getBoundingClientRect();
+
+                const x = (e.clientX - rect.left) / rect.width;
+                const y = (e.clientY - rect.top) / rect.height;
+
+                circles.forEach((circle, index) => {
+                    const speed = (index + 1) * 0.5;
+
+                    const existingTransform = getComputedStyle(circle).transform;
+                    circle.style.transform = `translate(${x * speed * 10}px, ${y * speed * 10}px)`;
+                });
+            });
+
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach((card, index) => {
+                card.style.animationDelay = `${1 + index * 0.2}s`;
+                card.style.animation = 'slideInUp 0.6s ease-out both';
+            });
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `
+            .ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.6);
+                transform: scale(0);
+                animation: ripple-animation 0.6s linear;
+                pointer-events: none;
+                z-index: 10;
+            }
+
+            .countdown-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                min-width: 70px;
+            }
+
+            .countdown-value {
+                transition: all 0.3s ease;
+            }
+
+            .countdown-value.changing {
+                transform: scale(1.1);
+                color: #ffeb3b;
+            }
+
+            @@keyframes ripple-animation {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+
+            @@keyframes pulse {
+                0%, 100% {
+                    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+                }
+                50% {
+                    background: linear-gradient(135deg, #e55a2e, #ff7b35);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+}

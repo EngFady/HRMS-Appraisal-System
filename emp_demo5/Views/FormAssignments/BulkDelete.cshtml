@@ -1,0 +1,140 @@
+﻿@{
+    ViewData["Title"] = "Bulk Delete Form Assignments";
+}
+
+<!-- External Styles -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+<style>
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        margin-bottom: 1rem;
+        border-radius: 0.75rem;
+    }
+
+    .card-header {
+        background-color: #dc3545;
+        color: white;
+        font-weight: 600;
+        border-bottom: 0;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+    }
+
+    .alert {
+        border-radius: 0.5rem;
+    }
+
+    table {
+        font-size: 0.875rem;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .btn-success {
+        background-color: #198754;
+        border-color: #198754;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    @if (ViewBag.ErrorMessages != null && ViewBag.ErrorMessages.Count > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <h5 class="alert-heading">Errors Found in File</h5>
+                            <p>The following issues were found and the operation was cancelled:</p>
+                            <hr>
+                            <ul class="mb-0">
+                                @foreach (var error in ViewBag.ErrorMessages)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Upload Deletion File</h5>
+                                    <p class="card-text">
+                                        Select the Excel file containing the `FormIdentifier`s of the assignment groups you wish to delete.
+                                    </p>
+                                    <form asp-controller="FormAssignments" asp-action="BulkDelete" method="post" enctype="multipart/form-data">
+                                        <div class="mb-3">
+                                            <label for="file" class="form-label">Select Excel File</label>
+                                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                                            <div class="form-text">File format must be .xlsx.</div>
+                                        </div>
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="fas fa-trash-alt me-2"></i>Delete Assignments
+                                        </button>
+                                        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Template & Instructions</h5>
+                                    <div class="mb-3">
+                                        <p><strong>File Format:</strong></p>
+                                        <ul>
+                                            <li>The file must contain a single column with the header: <strong>FormIdentifier</strong>.</li>
+                                            <li>List the unique `FormIdentifier` for each assignment group you want to remove.</li>
+                                        </ul>
+                                    </div>
+                                    <a asp-controller="FormAssignments" asp-action="DownloadDeleteSampleSheet" class="btn btn-success">
+                                        <i class="fas fa-download me-2"></i>Download Deletion Template
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i><strong>WARNING:</strong> This action is permanent.</h6>
+                            <ul class="mb-0">
+                                <li>All assignment records matching the provided `FormIdentifier`s will be permanently deleted.</li>
+                                <li>Any submitted evaluations associated with these assignments will also be permanently deleted.</li>
+                                <li>This action cannot be undone.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

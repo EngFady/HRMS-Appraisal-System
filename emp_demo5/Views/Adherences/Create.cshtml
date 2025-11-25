@@ -1,0 +1,88 @@
+﻿@model emp_demo5.Models.Adherence
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Adherence</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Section" class="control-label"></label>
+                <input asp-for="Section" class="form-control" />
+                <span asp-validation-for="Section" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="QuestionText" class="control-label"></label>
+                <input asp-for="QuestionText" class="form-control" />
+                <span asp-validation-for="QuestionText" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MinUnAcceptable" class="control-label"></label>
+                <input asp-for="MinUnAcceptable" class="form-control" />
+                <span asp-validation-for="MinUnAcceptable" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxUnAcceptable" class="control-label"></label>
+                <input asp-for="MaxUnAcceptable" class="form-control" />
+                <span asp-validation-for="MaxUnAcceptable" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MinAcceptable" class="control-label"></label>
+                <input asp-for="MinAcceptable" class="form-control" />
+                <span asp-validation-for="MinAcceptable" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxAcceptable" class="control-label"></label>
+                <input asp-for="MaxAcceptable" class="form-control" />
+                <span asp-validation-for="MaxAcceptable" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MinGood" class="control-label"></label>
+                <input asp-for="MinGood" class="form-control" />
+                <span asp-validation-for="MinGood" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxGood" class="control-label"></label>
+                <input asp-for="MaxGood" class="form-control" />
+                <span asp-validation-for="MaxGood" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MinVGood" class="control-label"></label>
+                <input asp-for="MinVGood" class="form-control" />
+                <span asp-validation-for="MinVGood" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxVGood" class="control-label"></label>
+                <input asp-for="MaxVGood" class="form-control" />
+                <span asp-validation-for="MaxVGood" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MinOutStanding" class="control-label"></label>
+                <input asp-for="MinOutStanding" class="form-control" />
+                <span asp-validation-for="MinOutStanding" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxOutStanding" class="control-label"></label>
+                <input asp-for="MaxOutStanding" class="form-control" />
+                <span asp-validation-for="MaxOutStanding" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

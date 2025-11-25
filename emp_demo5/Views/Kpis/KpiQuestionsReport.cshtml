@@ -1,0 +1,99 @@
+﻿@model emp_demo5.Models.Kpi
+
+@{
+    ViewData["Title"] = "KPI Questions Report";
+}
+
+<div class="container mt-4">
+    <h2>KPI Questions Report</h2>
+    <p>Generate a report of KPI questions filtered by Department and Title. The report will be downloaded as an Excel file.</p>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="KpiQuestionsReport" method="post" id="reportForm">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Filter Options</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="departmentFilter">Department</label>
+                                    <select class="form-control" id="departmentFilter" name="departmentFilter">
+                                        <option value="All">All Departments</option>
+                                        @foreach (var department in ViewBag.Departments as List<string>)
+                                        {
+                                            <option value="@department">@department</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="titleFilter">Title</label>
+                                    <select class="form-control" id="titleFilter" name="titleFilter">
+                                        <option value="All">All Titles</option>
+                                        @foreach (var title in ViewBag.Titles as List<string>)
+                                        {
+                                            <option value="@title">@title</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-file-excel"></i> Generate Report
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Report Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>This report will generate an Excel spreadsheet containing all KPI questions that match your selected filters.</p>
+                    <p>If no filters are selected, the report will include all KPI questions in the database.</p>
+                    <p class="text-muted">The Excel file will include the following columns:</p>
+                    <ul class="small">
+                        <li>Department</li>
+                        <li>Title</li>
+                        <li>Kpi Question (Kbis)</li>
+                        <li>Kpi Id</li>
+                        <li>Min/Max UnAcceptable</li>
+                        <li>Min/Max Acceptable</li>
+                        <li>Min/Max Good</li>
+                        <li>Min/Max V.Good</li>
+                        <li>Min/Max OutStanding</li>
+                    </ul>
+                </div>
+            </div>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#reportForm').on('submit', function() {
+                // Show a loading indicator on the submit button to provide user feedback
+                $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin"></i> Generating...').prop('disabled', true);
+            });
+        });
+    </script>
+}

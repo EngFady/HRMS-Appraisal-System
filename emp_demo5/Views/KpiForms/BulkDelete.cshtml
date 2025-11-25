@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Bulk Delete KPI Forms";
+}
+
+<style>
+    /* Using a consistent style for the page */
+    :root {
+        --amc-dark-blue: #003087;
+        --amc-light-blue: #0070BA;
+        --amc-white: #FFFFFF;
+        --amc-danger: #dc3545;
+        --amc-danger-hover: #c82333;
+    }
+
+    .delete-container {
+        max-width: 60rem;
+        margin: 2rem auto;
+        padding: 2rem;
+        background-color: var(--amc-white);
+        border-radius: 0.5rem;
+        border: 1px solid var(--amc-danger);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .delete-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: var(--amc-danger);
+    }
+
+    .delete-button {
+        background-color: var(--amc-danger);
+        color: var(--amc-white);
+        font-weight: 600;
+        padding: 0.75rem 2rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+        .delete-button:hover {
+            background-color: var(--amc-danger-hover);
+        }
+
+    .template-link {
+        color: var(--amc-light-blue);
+        text-decoration: none;
+    }
+
+        .template-link:hover {
+            text-decoration: underline;
+        }
+
+    .alert-container ul {
+        margin-bottom: 0;
+    }
+
+    .warning-text {
+        font-weight: bold;
+        color: var(--amc-danger);
+    }
+</style>
+
+<div class="delete-container">
+    <div class="delete-header">
+        <h2><i class="fas fa-exclamation-triangle"></i> Bulk Delete KPI Forms</h2>
+        <p class="text-muted">Upload an Excel file to permanently delete KPI form records by their identifier.</p>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>Warning!</strong> This action is irreversible. All KPI form records matching the provided identifiers, along with any submitted evaluations for those forms, will be <span class="warning-text">permanently deleted</span>.
+    </div>
+
+    @if (ViewBag.ErrorMessages != null && ViewBag.ErrorMessages.Count > 0)
+    {
+        <div class="alert alert-danger alert-container">
+            <strong>The following errors occurred:</strong>
+            <ul>
+                @foreach (var error in ViewBag.ErrorMessages)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form asp-action="BulkDelete" asp-controller="KpiForms" method="post" enctype="multipart/form-data" onsubmit="return confirm('Are you sure you want to proceed? This will permanently delete all specified records and their evaluations.');">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label for="file" class="form-label">Select Excel File</label>
+            <input type="file" name="file" id="file" class="form-control" required accept=".xlsx, .xls" />
+            <div class="form-text">
+                The file must contain a single column of KPI Form Identifiers.
+                <a asp-action="DownloadKpiDeleteSampleSheet" class="template-link">Download the template here.</a>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+            <a asp-action="Index" class="btn btn-secondary me-md-2">Cancel</a>
+            <button type="submit" class="delete-button">Delete Records</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

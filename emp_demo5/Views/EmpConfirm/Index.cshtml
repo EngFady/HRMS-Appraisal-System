@@ -1,0 +1,1103 @@
+﻿@using emp_demo5.ViewModels
+@model EmpConfirmationViewModel
+
+@{
+    ViewData["Title"] = "Confirm Employee Evaluation";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+    :root {
+        --amc-dark-blue: #003087;
+        --amc-light-blue: #0070BA;
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-orange: #fca311;
+        --amc-dark-green: #00584c;
+        --amc-success: #2a9d8f;
+        --amc-danger: #e76f51;
+    }
+
+    .evaluation-container {
+        max-width: 90rem;
+        margin: 1.5rem auto;
+        padding: 1.5rem;
+    }
+
+    .evaluation-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .evaluation-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: var(--amc-dark-blue);
+    }
+
+    .card {
+        background-color: var(--amc-white);
+        padding: 1.75rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+        margin-bottom: 1.5rem;
+    }
+
+    /* Styles for Pending Message */
+    .pending-card {
+        text-align: center;
+        padding: 3rem 2rem;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInSlideUp 0.6s ease-out forwards;
+    }
+
+    .pending-icon {
+        font-size: 4rem;
+        color: var(--amc-light-blue);
+        margin-bottom: 1.5rem;
+        animation: pulseIcon 2s infinite ease-in-out;
+    }
+
+    .pending-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .pending-text {
+        font-size: 1.1rem;
+        color: #555;
+    }
+
+    @@keyframes fadeInSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulseIcon {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    /* Styles for Evaluation Details */
+    .card-header {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: #003087;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #E0E0E0;
+    }
+
+    .question-card, .kpi-card {
+        background-color: #FFFFFF;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid #E0E0E0;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .question-header, .kpi-header {
+        background-color: rgba(0, 112, 186, 0.1);
+        padding: 1rem 1.5rem;
+    }
+
+    .question-text, .kpi-text {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #003087;
+    }
+
+    .answer-section, .kpi-evaluation {
+        padding: 1.5rem;
+    }
+
+    .answer-grid, .kpi-evaluation-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .kpi-bands-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 1rem 1.5rem;
+        background-color: rgba(0, 112, 186, 0.05);
+    }
+
+    .kpi-band {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.75rem;
+        background-color: #FFFFFF;
+        border-radius: 0.25rem;
+        border: 1px solid #E0E0E0;
+    }
+
+    .readonly-field {
+        background-color: #f8f9fa;
+        padding: 0.75rem;
+        border-radius: 0.35rem;
+        border: 1px solid #dee2e6;
+        min-height: 45px;
+        display: flex;
+        align-items: center;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .readonly-label {
+        font-weight: 600;
+        color: #003087;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .kpi-rank-box {
+        padding: 0.75rem;
+        border-radius: 0.35rem;
+        font-weight: bold;
+        text-align: center;
+        color: #FFFFFF;
+    }
+
+    .action-button {
+        background-color: #003087;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 1.1rem;
+        padding: 0.875rem 2.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .action-button:hover {
+            background-color: #0070BA;
+        }
+
+    .form-actions {
+        text-align: right;
+        margin-top: 2rem;
+    }
+
+    /* Enhanced Promotion Section Styles for Read-Only Display */
+    .promotion-display-section {
+        background: linear-gradient(135deg, var(--amc-orange) 0%, #ffb347 100%);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 3px solid var(--amc-dark-blue);
+        box-shadow: 0 8px 25px rgba(252, 163, 17, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .promotion-display-section::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 60px;
+            height: 60px;
+            background: var(--amc-dark-blue);
+            transform: rotate(45deg);
+            opacity: 0.1;
+        }
+
+    .promotion-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .promotion-title {
+        color: var(--amc-dark-blue);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .promotion-subtitle {
+        color: var(--amc-dark-blue);
+        font-size: 1rem;
+        margin: 0.5rem 0 0 0;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+
+    .promotion-content {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .promotion-status-box {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        border: 2px solid var(--amc-dark-blue);
+        text-align: center;
+    }
+
+    .promotion-status-label {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .promotion-status-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        padding: 0.5rem;
+        border-radius: 0.35rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .promotion-yes {
+        background-color: var(--amc-success);
+        color: white;
+    }
+
+    .promotion-no {
+        background-color: var(--amc-danger);
+        color: white;
+    }
+
+    .promotion-justification-box {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        border: 2px solid var(--amc-dark-blue);
+    }
+
+    .promotion-justification-label {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 0.75rem;
+        text-align: center;
+    }
+
+    .promotion-justification-text {
+        background: rgba(248, 249, 250, 0.8);
+        border: 2px solid #ddd;
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        font-size: 0.95rem;
+        min-height: 120px;
+        line-height: 1.5;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+    }
+
+    .development-plans-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .development-plan-box {
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+    }
+
+    .plans-achieved-box {
+        background: rgba(42, 157, 143, 0.05);
+        border-left: 4px solid var(--amc-success);
+    }
+
+    .plans-improvement-box {
+        background: rgba(231, 111, 81, 0.05);
+        border-left: 4px solid var(--amc-danger);
+    }
+
+    .recommendations-box {
+        background: rgba(0, 88, 76, 0.05);
+        border-left: 4px solid var(--amc-dark-green);
+    }
+
+    .development-plan-label {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .plans-achieved-label {
+        color: var(--amc-success);
+    }
+
+    .plans-improvement-label {
+        color: var(--amc-danger);
+    }
+
+    .recommendations-label {
+        color: var(--amc-dark-green);
+    }
+
+    .development-plan-text {
+        background: rgba(248, 249, 250, 0.8);
+        border: 1px solid #dee2e6;
+        border-radius: 0.35rem;
+        padding: 0.75rem;
+        min-height: 80px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    @@media (min-width: 1024px) {
+        .answer-grid {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        .kpi-evaluation-grid {
+            grid-template-columns: 1fr 1fr 2fr;
+        }
+    }
+
+    @@media (max-width: 1024px) {
+        .promotion-content {
+            grid-template-columns: 1fr;
+        }
+
+        .development-plans-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="evaluation-container">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @switch (Model.Status)
+    {
+        case ConfirmationStatus.SelectEvaluation:
+            <div class="evaluation-header">
+                <h1 class="evaluation-title">Confirm Employee Evaluation</h1>
+            </div>
+            <div class="card">
+                <div class="mb-3">
+                    <label for="evaluationSelector" class="form-label">Select an Employee Evaluation to Confirm</label>
+                    <select asp-for="SelectedSubmissionId" asp-items="@Model.PendingEvaluations" id="evaluationSelector" style="width: 100%;">
+                        <option value="">-- Please select an evaluation --</option>
+                    </select>
+                </div>
+            </div>
+            @if (Model.EvaluationDetails != null)
+            {
+                var evaluationDetails = Model.EvaluationDetails;
+                var competencyItems = evaluationDetails.EvaluationItems?.OfType<CompetencyItemViewModel>().ToList() ?? new List<CompetencyItemViewModel>();
+                var kpiItems = evaluationDetails.EvaluationItems?.OfType<KpiItemViewModel>().ToList() ?? new List<KpiItemViewModel>();
+                var groupedCompetencies = competencyItems.GroupBy(c => c.Competency ?? "Uncategorized");
+                char sectionChar = 'A';
+                int totalScore = competencyItems.Sum(c => c.Rating ?? 0) + kpiItems.Sum(k => k.ActualScore ?? 0);
+
+                <div class="card">
+                    <h3 class="card-header">Employee Information</h3>
+                    <div class="employee-info-table-container" style="padding: 1rem;">
+                        <table class="table table-bordered table-striped" style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 20%;">Employee Code</th>
+                                    <td style="width: 30%;">@evaluationDetails.EmployeeDetails.EmployeeCode</td>
+                                    <th style="width: 20%;">Employee Name</th>
+                                    <td style="width: 30%;">@evaluationDetails.EmployeeDetails.Name</td>
+                                </tr>
+                                <tr>
+                                    <th>Starting Date</th>
+                                    <td>@evaluationDetails.EmployeeDetails.StartingDate?.ToString("dd-MMM-yyyy")</td>
+                                    <th>Sector</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Sector</td>
+                                </tr>
+                                <tr>
+                                    <th>Department</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Department</td>
+                                    <th>Unit</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Unit</td>
+                                </tr>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Title</td>
+                                    <th>Level</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Level</td>
+                                </tr>
+                                <tr>
+                                    <th>Direct Manager</th>
+                                    <td>@evaluationDetails.EmployeeDetails.DirectManager</td>
+                                    <th>Department Manager</th>
+                                    <td>@evaluationDetails.EmployeeDetails.DepartmentManager</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @if (evaluationDetails.BioData != null)
+                {
+                    <div class="card">
+                        <h3 class="card-header">Employee Work Pattern (%)</h3>
+                        <div style="padding: 1.5rem; max-width: 25rem; margin: auto;">
+                            <canvas id="bioDataPieChartAdmin"></canvas>
+                        </div>
+                    </div>
+                }
+
+                @if (evaluationDetails.PriorAppraisal != null)
+                {
+                    <div class="card">
+                        <h3 class="card-header">Prior 5 Years Appraisal Trend</h3>
+                        <div style="padding: 1.5rem;">
+                            <canvas id="priorAppraisalChartAdmin"></canvas>
+                        </div>
+                    </div>
+                }
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.5rem; color: var(--amc-dark-blue);">Evaluation Items</h3>
+
+                @foreach (var group in groupedCompetencies)
+                {
+                    <h4 class="card-header" style="background-color: transparent; border-bottom: 2px solid var(--amc-dark-blue); margin-bottom: 1.5rem; padding-left:0;">Section @(sectionChar++): @group.Key</h4>
+                    @foreach (var competency in group)
+                    {
+                        <div class="question-card">
+                            <div class="question-header"><p class="question-text">@competency.QuestionText</p></div>
+                            <div class="answer-section">
+                                <div class="answer-grid">
+                                    <div><label class="readonly-label">Manager's Comment</label><div class="readonly-field" style="min-height: 80px;">@competency.Comment</div></div>
+                                    <div><label class="readonly-label">Rating</label><div class="readonly-field">@competency.Rating</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+
+                @if (kpiItems.Any())
+                {
+                    <h4 class="card-header" style="background-color: transparent; border-bottom: 2px solid var(--amc-dark-blue); margin-bottom: 1.5rem; padding-left:0;">Section @(sectionChar): Key Performance Indicators (KPIs)</h4>
+                    @foreach (var kpi in kpiItems)
+                    {
+                        <div class="kpi-card"
+                             data-record-id="@kpi.RecordId"
+                             data-min-unacceptable="@kpi.MinUnAcceptable" data-max-unacceptable="@kpi.MaxUnAcceptable"
+                             data-min-acceptable="@kpi.MinAcceptable" data-max-acceptable="@kpi.MaxAcceptable"
+                             data-min-good="@kpi.MinGood" data-max-good="@kpi.MaxGood"
+                             data-min-vgood="@kpi.MinVGood" data-max-vgood="@kpi.MaxVGood"
+                             data-min-outstanding="@kpi.MinOutStanding" data-max-outstanding="@kpi.MaxOutStanding">
+                            <div class="kpi-header"><p class="kpi-text">@kpi.KpiText</p></div>
+                            <div class="kpi-bands-container">
+                                <span class="kpi-band"><strong>Unacceptable:</strong> @kpi.MinUnAcceptable-@kpi.MaxUnAcceptable</span>
+                                <span class="kpi-band"><strong>Acceptable:</strong> @kpi.MinAcceptable-@kpi.MaxAcceptable</span>
+                                <span class="kpi-band"><strong>Good:</strong> @kpi.MinGood-@kpi.MaxGood</span>
+                                <span class="kpi-band"><strong>V.Good:</strong> @kpi.MinVGood-@kpi.MaxVGood</span>
+                                <span class="kpi-band"><strong>Outstanding:</strong> @kpi.MinOutStanding-@kpi.MaxOutStanding</span>
+                            </div>
+                            <div class="kpi-evaluation">
+                                <div class="kpi-evaluation-grid">
+                                    <div><label class="readonly-label">Actual Score</label><div class="readonly-field kpi-actual-score">@kpi.ActualScore</div></div>
+                                    <div><label class="readonly-label">Rank</label><div id="rank-box-@kpi.RecordId" class="kpi-rank-box readonly-field">-</div></div>
+                                    <div><label class="readonly-label">Comment</label><div class="readonly-field">@kpi.Comment</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+
+                <h4 class="card-header" style="background-color: transparent; border-bottom: 2px solid var(--amc-dark-blue); margin-bottom: 1.5rem; padding-left:0;">Section @(++sectionChar): Final Evaluation &amp; Development Plans</h4>
+
+                <div class="promotion-display-section">
+                    <div class="promotion-header">
+                        <h4 class="promotion-title">
+                            <span style="font-size: 1.8rem;">🏆</span>
+                            PROMOTION RECOMMENDATION
+                            <span style="font-size: 1.8rem;">🏆</span>
+                        </h4>
+                        <p class="promotion-subtitle">This is a critical evaluation decision that impacts the employee's career progression</p>
+                    </div>
+
+                    <div class="promotion-content">
+                        <div class="promotion-status-box">
+                            <div class="promotion-status-label">
+                                Recommend Employee for<br>
+                                <strong>Higher Position Promotion</strong>
+                            </div>
+                            <div class="promotion-status-value @(evaluationDetails.RecommendToPromote == 1 ? "promotion-yes" : "promotion-no")">
+                                @(evaluationDetails.RecommendToPromote == 1 ? "YES" : "NO")
+                            </div>
+                            <p style="font-size: 0.9rem; color: #666; margin: 0; font-style: italic;">
+                                @(evaluationDetails.RecommendToPromote == 1 ? "Employee demonstrates readiness for advancement" : "Employee needs more development before promotion")
+                            </p>
+                        </div>
+
+                        <div class="promotion-justification-box">
+                            <label class="promotion-justification-label">Promotion Justification & Reasoning</label>
+                            <div class="promotion-justification-text">
+                                @(string.IsNullOrEmpty(evaluationDetails.PromotionJustification) ? "No justification provided." : evaluationDetails.PromotionJustification)
+                            </div>
+                            <p style="font-size: 0.85rem; color: #666; margin: 0.5rem 0 0 0; font-style: italic;">
+                                This field provides detailed reasoning for the promotion recommendation and will be reviewed by HR and senior management.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+@*                 <div class="development-plans-grid">
+ *@
+                <div class="development-plans-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="development-plan-box plans-achieved-box">
+                        <label class="development-plan-label plans-achieved-label">What plans have you and the employee developed to build on present strengths?</label>
+                        <div class="development-plan-text">
+                            @(string.IsNullOrEmpty(evaluationDetails.PlansAchieved) ? "No plans specified." : evaluationDetails.PlansAchieved)
+                        </div>
+                    </div>
+                    <div class="development-plan-box plans-improvement-box">
+                        <label class="development-plan-label plans-improvement-label">What plans have you and the employee established to work on areas requiring improvement?</label>
+                        <div class="development-plan-text">
+                            @(string.IsNullOrEmpty(evaluationDetails.PlansImprovement) ? "No improvement plans specified." : evaluationDetails.PlansImprovement)
+                        </div>
+                    </div>
+                    <div class="development-plan-box recommendations-box">
+                        <label class="development-plan-label recommendations-label">Training & Course Recommendations</label>
+                        <div class="development-plan-text">
+                            @(string.IsNullOrEmpty(evaluationDetails.Recommomendations) ? "No recommendations provided." : evaluationDetails.Recommomendations)
+                        </div>
+                        <p style="font-size: 0.85rem; color: #666; margin: 0.5rem 0 0 0; font-style: italic;">
+                            Suggested courses, workshops, certifications, or skills training
+                        </p>
+                    </div>
+
+                    
+
+                    <div class="development-plan-box recommendations-box">
+                        <label class="development-plan-label recommendations-label">Salary Adjustment Recommendation</label>
+                        <div class="development-plan-text">
+                            @switch (evaluationDetails.SalaryAdjustment)
+                            {
+                                case emp_demo5.Models.SalaryAdjustmentOption.FivePercent:
+                                    <span>5%</span>
+                                    break;
+                                case emp_demo5.Models.SalaryAdjustmentOption.TenPercent:
+                                    <span>10%</span>
+                                    break;
+                                default:
+                                    <span>Nothing</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 2rem;"><div style="padding: 1.5rem; font-size: 1.5rem; font-weight: 600; text-align: right; color: var(--amc-dark-blue);">Total Score: <span>@totalScore</span></div></div>
+
+                @if (!evaluationDetails.IsConfirmed)
+                {
+                    <div class="card">
+                        <p>Please review your evaluation carefully. If you are satisfied, press the button below to confirm. If you have any objections, please contact your manager directly before confirming.</p>
+                        <div class="form-actions">
+                            <form asp-action="Confirm" asp-controller="EmpConfirm" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="submissionIdentifier" value="@evaluationDetails.SubmissionIdentifier" />
+                                <button type="submit" class="action-button">Confirm Evaluation</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="alert alert-info mb-0">This evaluation has already been confirmed.</div>
+                    </div>
+                }
+            }
+            break;
+
+        case ConfirmationStatus.EvaluationReady:
+            <div class="evaluation-header">
+                <h1 class="evaluation-title">Confirm Your Performance Appraisal</h1>
+            </div>
+            @if (Model.EvaluationDetails != null)
+            {
+                var evaluationDetails = Model.EvaluationDetails;
+                var competencyItems = evaluationDetails.EvaluationItems?.OfType<CompetencyItemViewModel>().ToList() ?? new List<CompetencyItemViewModel>();
+                var kpiItems = evaluationDetails.EvaluationItems?.OfType<KpiItemViewModel>().ToList() ?? new List<KpiItemViewModel>();
+                var groupedCompetencies = competencyItems.GroupBy(c => c.Competency ?? "Uncategorized");
+                char sectionChar = 'A';
+                int totalScore = competencyItems.Sum(c => c.Rating ?? 0) + kpiItems.Sum(k => k.ActualScore ?? 0);
+
+                <div class="card">
+                    <h3 class="card-header">Employee Information</h3>
+                    <div class="employee-info-table-container" style="padding: 1rem;">
+                        <table class="table table-bordered table-striped" style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 20%;">Employee Code</th>
+                                    <td style="width: 30%;">@evaluationDetails.EmployeeDetails.EmployeeCode</td>
+                                    <th style="width: 20%;">Employee Name</th>
+                                    <td style="width: 30%;">@evaluationDetails.EmployeeDetails.Name</td>
+                                </tr>
+                                <tr>
+                                    <th>Starting Date</th>
+                                    <td>@evaluationDetails.EmployeeDetails.StartingDate?.ToString("dd-MMM-yyyy")</td>
+                                    <th>Sector</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Sector</td>
+                                </tr>
+                                <tr>
+                                    <th>Department</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Department</td>
+                                    <th>Unit</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Unit</td>
+                                </tr>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Title</td>
+                                    <th>Level</th>
+                                    <td>@evaluationDetails.EmployeeDetails.Level</td>
+                                </tr>
+                                <tr>
+                                    <th>Direct Manager</th>
+                                    <td>@evaluationDetails.EmployeeDetails.DirectManager</td>
+                                    <th>Department Manager</th>
+                                    <td>@evaluationDetails.EmployeeDetails.DepartmentManager</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @if (evaluationDetails.BioData != null)
+                {
+                    <div class="card">
+                        <h3 class="card-header">Employee Work Pattern (%)</h3>
+                        <div style="padding: 1.5rem; max-width: 25rem; margin: auto;">
+                            <canvas id="bioDataPieChartEmp"></canvas>
+                        </div>
+                    </div>
+                }
+
+                @if (evaluationDetails.PriorAppraisal != null)
+                {
+                    <div class="card">
+                        <h3 class="card-header">Prior 5 Years Appraisal Trend</h3>
+                        <div style="padding: 1.5rem;">
+                            <canvas id="priorAppraisalChartEmp"></canvas>
+                        </div>
+                    </div>
+                }
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.5rem; color: var(--amc-dark-blue);">Evaluation Items</h3>
+
+                @foreach (var group in groupedCompetencies)
+                {
+                    <h4 class="card-header" style="background-color: transparent; border-bottom: 2px solid var(--amc-dark-blue); margin-bottom: 1.5rem; padding-left:0;">Section @(sectionChar++): @group.Key</h4>
+                    @foreach (var competency in group)
+                    {
+                        <div class="question-card">
+                            <div class="question-header"><p class="question-text">@competency.QuestionText</p></div>
+                            <div class="answer-section">
+                                <div class="answer-grid">
+                                    <div><label class="readonly-label">Manager's Comment</label><div class="readonly-field" style="min-height: 80px;">@competency.Comment</div></div>
+                                    <div><label class="readonly-label">Rating</label><div class="readonly-field">@competency.Rating</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+
+                @if (kpiItems.Any())
+                {
+                    <h4 class="card-header" style="background-color: transparent; border-bottom: 2px solid var(--amc-dark-blue); margin-bottom: 1.5rem; padding-left:0;">Section @(sectionChar): Key Performance Indicators (KPIs)</h4>
+                    @foreach (var kpi in kpiItems)
+                    {
+                        <div class="kpi-card"
+                             data-record-id="@kpi.RecordId"
+                             data-min-unacceptable="@kpi.MinUnAcceptable" data-max-unacceptable="@kpi.MaxUnAcceptable"
+                             data-min-acceptable="@kpi.MinAcceptable" data-max-acceptable="@kpi.MaxAcceptable"
+                             data-min-good="@kpi.MinGood" data-max-good="@kpi.MaxGood"
+                             data-min-vgood="@kpi.MinVGood" data-max-vgood="@kpi.MaxVGood"
+                             data-min-outstanding="@kpi.MinOutStanding" data-max-outstanding="@kpi.MaxOutStanding">
+                            <div class="kpi-header"><p class="kpi-text">@kpi.KpiText</p></div>
+                            <div class="kpi-bands-container">
+                                <span class="kpi-band"><strong>Unacceptable:</strong> @kpi.MinUnAcceptable-@kpi.MaxUnAcceptable</span>
+                                <span class="kpi-band"><strong>Acceptable:</strong> @kpi.MinAcceptable-@kpi.MaxAcceptable</span>
+                                <span class="kpi-band"><strong>Good:</strong> @kpi.MinGood-@kpi.MaxGood</span>
+                                <span class="kpi-band"><strong>V.Good:</strong> @kpi.MinVGood-@kpi.MaxVGood</span>
+                                <span class="kpi-band"><strong>Outstanding:</strong> @kpi.MinOutStanding-@kpi.MaxOutStanding</span>
+                            </div>
+                            <div class="kpi-evaluation">
+                                <div class="kpi-evaluation-grid">
+                                    <div><label class="readonly-label">Actual Score</label><div class="readonly-field kpi-actual-score">@kpi.ActualScore</div></div>
+                                    <div><label class="readonly-label">Rank</label><div id="rank-box-@kpi.RecordId" class="kpi-rank-box readonly-field">-</div></div>
+                                    <div><label class="readonly-label">Comment</label><div class="readonly-field">@kpi.Comment</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+
+                <h4 class="card-header" style="background-color: transparent; border-bottom: 2px solid var(--amc-dark-blue); margin-bottom: 1.5rem; padding-left:0;">Section @(++sectionChar): Final Evaluation &amp; Development Plans</h4>
+
+                <div class="promotion-display-section">
+                    <div class="promotion-header">
+                        <h4 class="promotion-title">
+                            <span style="font-size: 1.8rem;">🏆</span>
+                            PROMOTION RECOMMENDATION
+                            <span style="font-size: 1.8rem;">🏆</span>
+                        </h4>
+                        <p class="promotion-subtitle">This is a critical evaluation decision that impacts the employee's career progression</p>
+                    </div>
+
+                    <div class="promotion-content">
+                        <div class="promotion-status-box">
+                            <div class="promotion-status-label">
+                                Recommend Employee for<br>
+                                <strong>Higher Position Promotion</strong>
+                            </div>
+                            <div class="promotion-status-value @(evaluationDetails.RecommendToPromote == 1 ? "promotion-yes" : "promotion-no")">
+                                @(evaluationDetails.RecommendToPromote == 1 ? "YES" : "NO")
+                            </div>
+                            <p style="font-size: 0.9rem; color: #666; margin: 0; font-style: italic;">
+                                @(evaluationDetails.RecommendToPromote == 1 ? "Employee demonstrates readiness for advancement" : "Employee needs more development before promotion")
+                            </p>
+                        </div>
+
+                        <div class="promotion-justification-box">
+                            <label class="promotion-justification-label">Promotion Justification & Reasoning</label>
+                            <div class="promotion-justification-text">
+                                @(string.IsNullOrEmpty(evaluationDetails.PromotionJustification) ? "No justification provided." : evaluationDetails.PromotionJustification)
+                            </div>
+                            <p style="font-size: 0.85rem; color: #666; margin: 0.5rem 0 0 0; font-style: italic;">
+                                This field provides detailed reasoning for the promotion recommendation and will be reviewed by HR and senior management.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+@*                 <div class="development-plans-grid">
+ *@                    <div class="development-plans-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="development-plan-box plans-achieved-box">
+                        <label class="development-plan-label plans-achieved-label">What plans have you and the employee developed to build on present strengths?</label>
+                        <div class="development-plan-text">
+                            @(string.IsNullOrEmpty(evaluationDetails.PlansAchieved) ? "No plans specified." : evaluationDetails.PlansAchieved)
+                        </div>
+                    </div>
+                    <div class="development-plan-box plans-improvement-box">
+                        <label class="development-plan-label plans-improvement-label">What plans have you and the employee established to work on areas requiring improvement?</label>
+                        <div class="development-plan-text">
+                            @(string.IsNullOrEmpty(evaluationDetails.PlansImprovement) ? "No improvement plans specified." : evaluationDetails.PlansImprovement)
+                        </div>
+                    </div>
+                    <div class="development-plan-box recommendations-box">
+                        <label class="development-plan-label recommendations-label">Training & Course Recommendations</label>
+                        <div class="development-plan-text">
+                            @(string.IsNullOrEmpty(evaluationDetails.Recommomendations) ? "No recommendations provided." : evaluationDetails.Recommomendations)
+                        </div>
+                        <p style="font-size: 0.85rem; color: #666; margin: 0.5rem 0 0 0; font-style: italic;">
+                            Suggested courses, workshops, certifications, or skills training
+                        </p>
+                    </div>
+
+                    @*... This is the end of the Recommomendations block*@
+                
+
+                @* ADD THE NEW SECTION BELOW *@
+                    <div class="development-plan-box recommendations-box">
+                        <label class="development-plan-label recommendations-label">Salary Adjustment Recommendation</label>
+                        <div class="development-plan-text">
+                            @switch (evaluationDetails.SalaryAdjustment)
+                            {
+                                case emp_demo5.Models.SalaryAdjustmentOption.FivePercent:
+                                    <span>5%</span>
+                                    break;
+                                case emp_demo5.Models.SalaryAdjustmentOption.TenPercent:
+                                    <span>10%</span>
+                                    break;
+                                default:
+                                    <span>Nothing</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                    </div>
+
+                <div class="card" style="margin-top: 2rem;"><div style="padding: 1.5rem; font-size: 1.5rem; font-weight: 600; text-align: right; color: var(--amc-dark-blue);">Total Score: <span>@totalScore</span></div></div>
+
+                @if (!evaluationDetails.IsConfirmed)
+                {
+                    <div class="card">
+                        <p>Please review your evaluation carefully. If you are satisfied, press the button below to confirm. If you have any objections, please contact your manager directly before confirming.</p>
+                        <div class="form-actions">
+                            <form asp-action="Confirm" asp-controller="EmpConfirm" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="submissionIdentifier" value="@evaluationDetails.SubmissionIdentifier" />
+                                <button type="submit" class="action-button">Confirm Evaluation</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="alert alert-info mb-0">This evaluation has already been confirmed.</div>
+                    </div>
+                }
+            }
+            break;
+
+        case ConfirmationStatus.NoEvaluationPending:
+            <div class="card pending-card">
+                <div class="pending-icon">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <h2 class="pending-title">Hi @Model.EmployeeName,</h2>
+                <p class="pending-text">
+                    Your performance appraisal has not been submitted by your manager yet.
+                    <br>
+                    Please check back later.
+                </p>
+            </div>
+            break;
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function () {
+            if ($('#evaluationSelector').length) {
+                $('#evaluationSelector').select2({
+                    placeholder: "-- Please select an evaluation --",
+                    allowClear: true
+                });
+
+                $('#evaluationSelector').on('select2:select', function (e) {
+                    var data = e.params.data;
+                    var selectedId = data.id;
+                    if (selectedId) {
+                        window.location.href = '@Url.Action("Index", "EmpConfirm")?submissionIdentifier=' + selectedId;
+                    }
+                });
+
+                $('#evaluationSelector').on('select2:unselect', function (e) {
+                    window.location.href = '@Url.Action("Index", "EmpConfirm")';
+                });
+            }
+
+            function getKpiRank(score, card) {
+                if (score >= card.data('min-unacceptable') && score <= card.data('max-unacceptable')) return { rank: 'Unacceptable', color: '#dc3545' };
+                if (score >= card.data('min-acceptable') && score <= card.data('max-acceptable')) return { rank: 'Acceptable', color: '#fd7e14' };
+                if (score >= card.data('min-good') && score <= card.data('max-good')) return { rank: 'Good', color: '#ffc107' };
+                if (score >= card.data('min-vgood') && score <= card.data('max-vgood')) return { rank: 'V.Good', color: '#20c997' };
+                if (score >= card.data('min-outstanding') && score <= card.data('max-outstanding')) return { rank: 'Outstanding', color: '#28a745' };
+                return { rank: '-', color: '#6c757d' };
+            }
+
+            $('.kpi-card').each(function() {
+                const card = $(this);
+                const scoreText = card.find('.kpi-actual-score').text();
+                const score = parseInt(scoreText, 10);
+                const recordId = card.data('record-id');
+                const rankBox = $('#rank-box-' + recordId);
+
+                if (!isNaN(score)) {
+                    const result = getKpiRank(score, card);
+                    rankBox.text(result.rank).css('background-color', result.color);
+                } else {
+                    rankBox.text('-').css('background-color', '#6c757d');
+                }
+            });
+
+            @if (Model.EvaluationDetails?.BioData != null)
+            {
+                    <text>
+                    var canvasId = '';
+                    if(@((Model.Status == ConfirmationStatus.SelectEvaluation).ToString().ToLower())) {
+                        canvasId = 'bioDataPieChartAdmin';
+                    } else if (@((Model.Status == ConfirmationStatus.EvaluationReady).ToString().ToLower())) {
+                        canvasId = 'bioDataPieChartEmp';
+                    }
+
+                    if (canvasId && document.getElementById(canvasId)) {
+                        const ctx = document.getElementById(canvasId);
+                        const bioData = @Json.Serialize(Model.EvaluationDetails.BioData);
+
+                        new Chart(ctx, {
+                            type: 'pie',
+                            data: {
+                                labels: ['Working From Home', 'Working From Office', 'Sick Leave', 'Annual/Casual Leave', 'Other'],
+                                datasets: [{
+                                    label: 'Work Pattern %',
+                                    data: [
+                                        bioData.workingFromHome,
+                                        bioData.workingFromOffice,
+                                        bioData.sickLeave,
+                                        bioData.annualCasualLeave,
+                                        bioData.other
+                                    ],
+                                    backgroundColor: [
+                                        'rgba(0, 112, 186, 0.8)',
+                                        'rgba(0, 48, 135, 0.8)',
+                                        'rgba(220, 53, 69, 0.8)',
+                                        'rgba(40, 167, 69, 0.8)',
+                                        'rgba(108, 117, 125, 0.8)'
+                                    ],
+                                    borderColor: ['rgba(255, 255, 255, 1)'],
+                                    borderWidth: 2
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: {
+                                    legend: { position: 'top' },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                let label = context.label || '';
+                                                if (label) { label += ': '; }
+                                                if (context.parsed !== null) {
+                                                    label += context.parsed.toFixed(2) + '%';
+                                                }
+                                                return label;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    </text>
+            }
+
+                    @if (Model.EvaluationDetails?.PriorAppraisal != null)
+        {
+                // --- START: C# LOGIC TO PREPARE DYNAMIC CHART DATA ---
+                var chartLabels = new List<string>();
+                var chartData = new List<string>();
+                int currentYear = DateTime.Now.Year;
+                var appraisal = Model.EvaluationDetails.PriorAppraisal;
+
+                // Check each year and add it to the lists if it has a value
+                if (appraisal.FirstYear.HasValue)
+                {
+                        chartLabels.Add((currentYear - 5).ToString());
+                        chartData.Add(appraisal.FirstYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if (appraisal.SecondYear.HasValue)
+                {
+                        chartLabels.Add((currentYear - 4).ToString());
+                        chartData.Add(appraisal.SecondYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if (appraisal.ThirdYear.HasValue)
+                {
+                        chartLabels.Add((currentYear - 3).ToString());
+                        chartData.Add(appraisal.ThirdYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if (appraisal.FourthYear.HasValue)
+                {
+                        chartLabels.Add((currentYear - 2).ToString());
+                        chartData.Add(appraisal.FourthYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if (appraisal.FifthYear.HasValue)
+                {
+                        chartLabels.Add((currentYear - 1).ToString());
+                        chartData.Add(appraisal.FifthYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                // --- END: C# LOGIC ---
+
+                if (chartData.Any())
+                {
+                        <text>
+                            var appraisalCanvasId = '';
+                            if(@((Model.Status == ConfirmationStatus.SelectEvaluation).ToString().ToLower())) {
+                                appraisalCanvasId = 'priorAppraisalChartAdmin';
+                            } else if (@((Model.Status == ConfirmationStatus.EvaluationReady).ToString().ToLower())) {
+                                appraisalCanvasId = 'priorAppraisalChartEmp';
+                            }
+
+                            if (appraisalCanvasId && document.getElementById(appraisalCanvasId)) {
+                                const appraisalCtx = document.getElementById(appraisalCanvasId);
+                                new Chart(appraisalCtx, {
+                                    type: 'line',
+                                    data: {
+                                        labels: [@Html.Raw("'" + string.Join("','", chartLabels) + "'")],
+                                        datasets: [{
+                                            label: 'Appraisal Score',
+                                            data: [@Html.Raw(string.Join(",", chartData))],
+                                            fill: false,
+                                            borderColor: 'rgb(0, 48, 135)', // AMC Dark Blue
+                                            tension: 0.1,
+                                            pointRadius: 5,
+                                            pointBackgroundColor: 'rgb(252, 163, 17)' // AMC Orange
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        plugins: {
+                                            legend: { display: false },
+                                            tooltip: {
+                                                callbacks: {
+                                                    label: function(context) {
+                                                        let label = context.dataset.label || '';
+                                                        if (label) { label += ': '; }
+                                                        if (context.parsed.y !== null) {
+                                                            label += context.parsed.y.toFixed(2) + '%';
+                                                        }
+                                                        return label;
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        scales: {
+                                            y: {
+                                                beginAtZero: true,
+                                                suggestedMax: 100,
+                                                ticks: {
+                                                    callback: function(value, index, ticks) {
+                                                        return value + '%';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+                            }
+                        </text>
+                }
+             }
+        });
+    </script>
+}

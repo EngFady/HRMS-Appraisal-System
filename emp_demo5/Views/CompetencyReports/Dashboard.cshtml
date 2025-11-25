@@ -1,0 +1,483 @@
+﻿@using System.Text.Json
+@using System.Linq
+@model emp_demo5.ViewModels.DepartmentDashboardViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+        }
+
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--info-color) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 1.5rem;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            border-radius: 8px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.5rem 2rem 0 rgba(58, 59, 69, 0.2);
+            }
+
+            .stat-card .card-header {
+                font-weight: 700;
+                color: var(--dark-color);
+                background-color: white;
+                border-bottom: 1px solid #e3e6f0;
+            }
+
+        .total-questions-card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2a3c93 100%);
+            color: white;
+            border: none;
+        }
+
+            .total-questions-card .card-header {
+                background: transparent;
+                color: white;
+                border: none;
+            }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .back-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+        }
+
+            .back-link:hover {
+                color: white;
+                text-decoration: underline;
+            }
+
+        .table thead th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        @@media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+                <a href="#" class="back-link"><i class="fas fa-arrow-left me-1"></i> Back to All Departments</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card total-questions-card card">
+                    <div class="card-body py-4">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <div class="text-xs font-weight-bold text-uppercase mb-1">Total Questions</div>
+                                <div class="h2 mb-0">@Model.TotalQuestions</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-question-circle fa-2x text-white-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Job Titles</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.QuestionsPerTitleChart.Data.Count</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-user-tie fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Competency Areas</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.QuestionsPerCompetencyChart.Data.Count</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-brain fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Experience Levels</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.QuestionsPerLevelChart.Data.Count</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-layer-group fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-6 mb-4">
+                <div class="stat-card card">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Questions per Job Title</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="questionsPerTitleChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="stat-card card">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Questions per Level</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="questionsPerLevelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="stat-card card">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Questions per Competency</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="questionsPerCompetencyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="stat-card card">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Top 10 Frequent Questions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="top10QuestionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="stat-card card">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Most Frequent Question per Job Title</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Most Frequent Question</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.MostFrequentQuestionPerTitle)
+                                    {
+                                        <tr>
+                                            <td><strong>@item.Key</strong></td>
+                                            <td>@item.Value</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4 mb-5">
+            <div class="col-12">
+                <div class="stat-card card">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">All Competency Questions</h6>
+                        <div class="dropdown no-arrow">
+                            <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                               data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
+                                 aria-labelledby="dropdownMenuLink">
+                                <div class="dropdown-header">Options:</div>
+                                <a class="dropdown-item" href="#">Export to CSV</a>
+                                <a class="dropdown-item" href="#">Print</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Level</th>
+                                        <th>Definition (Question Text)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.AllDepartmentQuestions)
+                                    {
+                                        <tr>
+                                            <td>@item.Title</td>
+                                            <td><span class="badge bg-primary">@item.Level</span></td>
+                                            <td>@item.Definition</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Color arrays for charts
+            const barColors = [
+                'rgba(78, 115, 223, 0.7)',
+                'rgba(54, 185, 204, 0.7)',
+                'rgba(31, 200, 138, 0.7)',
+                'rgba(246, 194, 62, 0.7)',
+                'rgba(231, 74, 59, 0.7)',
+                'rgba(133, 135, 150, 0.7)',
+                'rgba(69, 179, 157, 0.7)',
+                'rgba(220, 118, 51, 0.7)',
+                'rgba(142, 94, 162, 0.7)',
+                'rgba(123, 180, 70, 0.7)'
+            ];
+
+            const doughnutColors = [
+                'rgba(78, 115, 223, 0.7)',
+                'rgba(54, 185, 204, 0.7)',
+                'rgba(31, 200, 138, 0.7)',
+                'rgba(246, 194, 62, 0.7)',
+                'rgba(231, 74, 59, 0.7)',
+                'rgba(133, 135, 150, 0.7)'
+            ];
+
+            // 1. Questions per Title Chart (Bar)
+            new Chart(document.getElementById('questionsPerTitleChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.QuestionsPerTitleChart.Labels)),
+                    datasets: [{
+                        label: '# of Questions',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.QuestionsPerTitleChart.Data)),
+                        backgroundColor: barColors,
+                        borderColor: 'rgba(78, 115, 223, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Questions per Job Title',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Questions per Level Chart (Bar)
+            new Chart(document.getElementById('questionsPerLevelChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.QuestionsPerLevelChart.Labels)),
+                    datasets: [{
+                        label: '# of Questions',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.QuestionsPerLevelChart.Data)),
+                        backgroundColor: barColors.slice(0, @Model.QuestionsPerLevelChart.Data.Count),
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Questions per Level',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. Questions per Competency Chart (Doughnut)
+            new Chart(document.getElementById('questionsPerCompetencyChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.QuestionsPerCompetencyChart.Labels)),
+                    datasets: [{
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.QuestionsPerCompetencyChart.Data)),
+                        backgroundColor: doughnutColors,
+                        borderWidth: 1,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        title: {
+                            display: true,
+                            text: '',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+
+            
+            new Chart(document.getElementById('top10QuestionsChart'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.Top10FrequentQuestions.Select(q => q.Key.Length > 50 ? q.Key.Substring(0, 50) + "..." : q.Key))),
+                    datasets: [{
+                        label: 'Frequency',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.Top10FrequentQuestions.Select(q => q.Value))),
+                        backgroundColor: barColors,
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Top 10 Most Frequent Questions',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+﻿@model emp_demo5.ViewModels.ApprovalRequestsViewModel
+@using emp_demo5.Models
+
+@{
+    ViewData["Title"] = "Approval Requests";
+}
+
+<style>
+    .approval-table {
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    }
+
+        .approval-table thead th {
+            background: linear-gradient(180deg, #f8f9fc 0%, #e3e6f0 100%);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            border-top: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    .score-badge {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
+    }
+
+    .clickable-name {
+        color: #4e73df;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
+        .clickable-name:hover {
+            color: #224abe;
+        }
+
+    .checkbox-cell {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .action-buttons {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 1rem;
+        border-top: 2px solid #e3e6f0;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .cancel-checkbox-label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #e74a3b; /* Red color to indicate cancellation */
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-tasks me-2"></i>Approval Requests
+        </h1>
+        <a href="@Url.Action("Index", "ManagersDashboard")" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.PendingApprovals.Any())
+    {
+        <div class="card approval-table">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    Pending Evaluations (@Model.PendingApprovals.Count)
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <form id="approvalForm" method="post" asp-action="ProcessApprovals">
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-cell">
+                                        <input type="checkbox" id="selectAllApprove" class="form-check-input" title="Select All for Approval">
+                                        <br><small class="text-muted">Approve</small>
+                                    </th>
+                                    <th class="checkbox-cell">
+                                        <input type="checkbox" id="selectAllRollback" class="form-check-input" title="Select All for Rollback">
+                                        <br><small class="text-muted">Rollback</small>
+                                    </th>
+                                    <th>HR Code</th>
+                                    <th>Employee Name</th>
+                                    <th>Department</th>
+                                    <th>Unit</th>
+                                    <th>Title</th>
+                                    <th>Level</th>
+                                    <th>Evaluator</th>
+                                    <th class="text-center">Competency</th>
+                                    <th class="text-center">KPI</th>
+                                    <th class="text-center">Adherence</th>
+                                    <th class="text-center">Total</th>
+                                    <th class="text-center">Promotion</th>
+                                    <th class="text-center">Salary Adj.</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var approval in Model.PendingApprovals)
+                                {
+                                    <tr>
+                                        <td class="checkbox-cell">
+                                            <input type="checkbox"
+                                                   name="approvedIds"
+                                                   value="@approval.SubmissionIdentifier"
+                                                   class="form-check-input approve-checkbox">
+                                        </td>
+                                        <td class="checkbox-cell">
+                                            <input type="checkbox"
+                                                   name="rollbackIds"
+                                                   value="@approval.SubmissionIdentifier"
+                                                   class="form-check-input rollback-checkbox">
+                                        </td>
+                                        <td>@approval.EmployeeHrCode</td>
+                                        <td>
+                                            <a href="@Url.Action("DownloadEvaluationReport", new { submissionIdentifier = approval.SubmissionIdentifier })"
+                                               class="clickable-name"
+                                               title="Download Evaluation Report">
+                                                @approval.EmployeeFullName
+                                                <i class="fas fa-download ms-1"></i>
+                                            </a>
+                                        </td>
+                                        <td>@approval.Department</td>
+                                        <td>@approval.Unit</td>
+                                        <td>@approval.Title</td>
+                                        <td>@approval.Level</td>
+                                        <td>@approval.EvaluatorName</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary score-badge">@approval.CompetencyScore</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info score-badge">@approval.KpiScore</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-warning score-badge">@approval.AdherenceScore</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success score-badge">@approval.TotalScore</span>
+                                        </td>
+
+                                        <td class="text-center">
+                                            @if (approval.RecommendToPromote == 1)
+                                            {
+                                                <div>
+                                                    <span class="badge bg-warning" title="Recommended for Promotion">
+                                                        <i class="fas fa-arrow-up me-1"></i> Promo
+                                                    </span>
+                                                </div>
+                                                <div class="form-check mt-1">
+                                                    <input type="checkbox" class="form-check-input cancel-promo-checkbox"
+                                                           name="cancelPromotionIds" value="@approval.SubmissionIdentifier"
+                                                           title="Cancel this promotion recommendation"
+                                                           id="cancel-promo-@approval.SubmissionIdentifier">
+                                                    <label class="form-check-label cancel-checkbox-label" for="cancel-promo-@approval.SubmissionIdentifier">
+                                                        Cancel
+                                                    </label>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (approval.SalaryAdjustment != SalaryAdjustmentOption.Nothing)
+                                            {
+                                                string text = approval.SalaryAdjustment == SalaryAdjustmentOption.FivePercent ? "5%" : "10%";
+                                                string title = $"Recommended {text} Salary Adjustment";
+                                                <div>
+                                                    <span class="badge bg-info" title="@title">
+                                                        <i class="fas fa-dollar-sign me-1"></i> @text
+                                                    </span>
+                                                </div>
+                                                <div class="form-check mt-1">
+                                                    <input type="checkbox" class="form-check-input cancel-salary-checkbox"
+                                                           name="cancelSalaryIds" value="@approval.SubmissionIdentifier"
+                                                           title="Cancel this salary adjustment recommendation"
+                                                           id="cancel-salary-@approval.SubmissionIdentifier">
+                                                    <label class="form-check-label cancel-checkbox-label" for="cancel-salary-@approval.SubmissionIdentifier">
+                                                        Cancel
+                                                    </label>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>@approval.EvaluationDate.ToString("yyyy-MM-dd")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="action-buttons">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Select evaluations to approve, rollback, or cancel, then click Submit
+                                </span>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-outline-secondary me-2" onclick="clearSelections()">
+                                    <i class="fas fa-times me-1"></i>Clear All
+                                </button>
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <i class="fas fa-paper-plane me-1"></i>Submit Selected
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Pending Approvals</h4>
+                <p class="text-muted">There are no evaluations waiting for your approval at this time.</p>
+                <a href="@Url.Action("Index", "ManagersDashboard")" class="btn btn-primary mt-3">
+                    <i class="fas fa-arrow-left me-1"></i>Return to Dashboard
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // --- Helper function to get all checkboxes in a row ---
+        function getCheckboxesInRow(el) {
+            const row = el.closest('tr');
+            return {
+                approve: row.querySelector('.approve-checkbox'),
+                rollback: row.querySelector('.rollback-checkbox')
+                // We don't need cancel boxes here, as they are independent
+            };
+        }
+
+        // --- Select All Approve (MODIFIED) ---
+        document.getElementById('selectAllApprove')?.addEventListener('change', function() {
+            const isChecked = this.checked;
+            document.querySelectorAll('.approve-checkbox').forEach(cb => cb.checked = isChecked);
+
+            if (isChecked) {
+                // Uncheck only Rollback
+                document.getElementById('selectAllRollback').checked = false;
+                document.querySelectorAll('.rollback-checkbox').forEach(cb => cb.checked = false);
+            }
+            // "Cancel" checkboxes are independent and not affected
+        });
+
+        // --- Select All Rollback (MODIFIED) ---
+        document.getElementById('selectAllRollback')?.addEventListener('change', function() {
+            const isChecked = this.checked;
+            document.querySelectorAll('.rollback-checkbox').forEach(cb => cb.checked = isChecked);
+
+            if (isChecked) {
+                // Uncheck only Approve
+                document.getElementById('selectAllApprove').checked = false;
+                document.querySelectorAll('.approve-checkbox').forEach(cb => cb.checked = false);
+            }
+            // "Cancel" checkboxes are independent and not affected
+        });
+
+        // --- Individual Checkbox Logic (MODIFIED) ---
+
+        // Approve Checkbox
+        document.querySelectorAll('.approve-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    // Only uncheck rollback
+                    const { rollback } = getCheckboxesInRow(this);
+                    if (rollback) rollback.checked = false;
+                }
+                // Does not affect "Cancel" checkboxes
+            });
+        });
+
+        // Rollback Checkbox
+        document.querySelectorAll('.rollback-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    // Only uncheck approve
+                    const { approve } = getCheckboxesInRow(this);
+                    if (approve) approve.checked = false;
+                }
+                // Does not affect "Cancel" checkboxes
+            });
+        });
+
+        // --- Cancel Checkbox Logic (MODIFIED) ---
+        // "Cancel" checkboxes are now independent.
+        // No logic is needed when they are checked or unchecked.
+        // They are simply submitted with the form.
+
+        // --- Clear all selections ---
+        function clearSelections() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        }
+
+        // --- Form validation (MODIFIED) ---
+        document.getElementById('approvalForm')?.addEventListener('submit', function(e) {
+            const approveChecked = document.querySelectorAll('.approve-checkbox:checked').length;
+            const rollbackChecked = document.querySelectorAll('.rollback-checkbox:checked').length;
+            const cancelPromoChecked = document.querySelectorAll('.cancel-promo-checkbox:checked').length;
+            const cancelSalaryChecked = document.querySelectorAll('.cancel-salary-checkbox:checked').length;
+
+            // Check if ANY action is selected
+            if (approveChecked === 0 && rollbackChecked === 0 && cancelPromoChecked === 0 && cancelSalaryChecked === 0) {
+                e.preventDefault();
+                alert('Please select at least one action to process (Approve, Rollback, or Cancel).');
+                return false;
+            }
+
+            // Build a dynamic confirmation message
+            let message = 'You are about to process:\n';
+            if (approveChecked > 0) message += `- ${approveChecked} Approval(s)\n`;
+            if (rollbackChecked > 0) message += `- ${rollbackChecked} Rollback(s)\n`;
+            if (cancelPromoChecked > 0) message += `- ${cancelPromoChecked} Promotion Cancellation(s)\n`;
+            if (cancelSalaryChecked > 0) message += `- ${cancelSalaryChecked} Salary Cancellation(s)\n`;
+            message += '\nContinue?';
+
+            const confirmed = confirm(message);
+            if (!confirmed) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+}

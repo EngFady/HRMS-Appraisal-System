@@ -1,0 +1,435 @@
+﻿@model emp_demo5.ViewModels.DeleteEvaluationViewModel
+
+@{
+    ViewData["Title"] = "Delete Employee Evaluations";
+    
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-green: #059669;
+            --primary-orange: #f97316;
+            --dark-green: #047857;
+            --light-green: #d1fae5;
+            --dark-orange: #ea580c;
+            --light-orange: #fed7aa;
+            --text-dark: #1f2937;
+            --text-medium: #4b5563;
+            --text-light: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #fff7ed 100%);
+            height: 100%;
+            color: var(--text-dark);
+        }
+
+        #deletePageWrapper {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fb-header {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-orange) 100%);
+            color: var(--white);
+            padding: 2rem 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .fb-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+                pointer-events: none;
+            }
+
+            .fb-header i {
+                font-size: 2rem;
+                z-index: 1;
+                filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+            }
+
+            .fb-header h2 {
+                margin: 0;
+                font-size: 1.875rem;
+                font-weight: 700;
+                z-index: 1;
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+        .fb-panel {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .fb-panel-header {
+            background: linear-gradient(135deg, var(--dark-green) 0%, var(--primary-green) 100%);
+            color: var(--white);
+            padding: 1.25rem 1.75rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: var(--shadow-md);
+        }
+
+            .fb-panel-header i {
+                font-size: 1.25rem;
+            }
+
+        .fb-panel-content {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            border-top: none;
+        }
+
+        .fb-form-group {
+            margin-bottom: 1.75rem;
+        }
+
+            .fb-form-group label {
+                display: block;
+                margin-bottom: 0.625rem;
+                font-weight: 600;
+                font-size: 0.9375rem;
+                color: var(--text-dark);
+                background: linear-gradient(135deg, var(--primary-green), var(--primary-orange));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+        .fb-form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+            .fb-form-control:focus {
+                outline: none;
+                border-color: var(--primary-green);
+                box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+            }
+
+        .fb-btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 1rem;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .fb-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .fb-btn:hover::before {
+                opacity: 1;
+            }
+
+        .fb-btn-danger {
+            background: linear-gradient(135deg, var(--primary-orange) 0%, var(--dark-orange) 100%);
+            color: var(--white);
+        }
+
+            .fb-btn-danger:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 20px -5px rgba(234, 88, 12, 0.4);
+            }
+
+        .fb-btn-add {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+            color: var(--white);
+            padding: 0.875rem 1.5rem; /* Slightly smaller padding for add button */
+        }
+
+            .fb-btn-add:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 20px -5px rgba(4, 120, 87, 0.4);
+            }
+
+        .fb-static-alert {
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border: 2px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 1rem;
+            align-items: stretch;
+            margin-bottom: 1.5rem;
+        }
+
+        #hrCodeInput {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        #hrCodeListContainer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 1rem;
+            background-color: var(--bg-light);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            min-height: 120px;
+            margin-top: 1rem;
+        }
+
+        .hr-code-tag {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            font-weight: 500;
+            box-shadow: var(--shadow-sm);
+            animation: popIn 0.3s ease;
+        }
+
+            .hr-code-tag i {
+                margin-left: 0.75rem;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+
+                .hr-code-tag i:hover {
+                    transform: scale(1.2);
+                }
+
+        .hr-code-placeholder {
+            color: var(--text-light);
+            font-style: italic;
+            align-self: center;
+            margin: auto;
+        }
+
+        @@keyframes popIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .fb-temp-alert {
+            padding: 1.125rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.75rem;
+            font-weight: 500;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            animation: slideIn 0.4s ease;
+        }
+
+        .text-danger {
+            color: var(--primary-orange);
+            font-size: 0.875rem;
+            margin-top: 0.375rem;
+            display: block;
+            font-weight: 500;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="deletePageWrapper">
+        <div class="fb-header">
+            <i class="fas fa-user-slash fa-fw"></i>
+            <h2>Delete Employee Evaluations</h2>
+        </div>
+        <main class="fb-panel">
+            <div class="fb-panel-header">
+                <i class="fas fa-exclamation-triangle fa-fw"></i>
+                <span>Bulk Deletion Tool</span>
+            </div>
+            <div class="fb-panel-content">
+                @* TempData messages here *@
+
+                <div class="fb-form-group">
+                    <label>Add Employee HR Code</label>
+                    <div class="input-area">
+                        <input type="number" id="hrCodeInput" class="fb-form-control" placeholder="Enter a single HR Code..." />
+                        <button type="button" id="addHrCodeBtn" class="fb-btn fb-btn-add">
+                            <i class="fas fa-plus-circle"></i> Add to List
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fb-form-group">
+                    <label>Employees to Delete</label>
+                    <div id="hrCodeListContainer">
+                        <span class="hr-code-placeholder">HR codes will appear here...</span>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" method="post" id="deleteForm">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    @* Hidden textarea to hold the final list of codes for submission *@
+                    <textarea asp-for="EmployeeHrCodes" id="EmployeeHrCodes" class="fb-form-control" style="display:none;"></textarea>
+                    <span asp-validation-for="EmployeeHrCodes" class="text-danger"></span>
+
+                    <div class="form-group mt-3">
+                        <button type="submit" id="submitBtn" class="fb-btn fb-btn-danger" disabled>
+                            <i class="fas fa-trash-alt fa-fw"></i>
+                            Delete Evaluations Permanently
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const hrCodes = new Set();
+            const input = document.getElementById('hrCodeInput');
+            const addButton = document.getElementById('addHrCodeBtn');
+            const listContainer = document.getElementById('hrCodeListContainer');
+            const hiddenTextarea = document.getElementById('EmployeeHrCodes');
+            const submitButton = document.getElementById('submitBtn');
+            const placeholder = listContainer.querySelector('.hr-code-placeholder');
+
+            function renderList() {
+                listContainer.innerHTML = '';
+                if (hrCodes.size === 0) {
+                    listContainer.appendChild(placeholder);
+                } else {
+                    hrCodes.forEach(code => {
+                        const tag = document.createElement('span');
+                        tag.className = 'hr-code-tag';
+                        tag.innerHTML = `${code} <i class="fas fa-times-circle" data-code="${code}"></i>`;
+                        listContainer.appendChild(tag);
+                    });
+                }
+                updateHiddenTextarea();
+            }
+
+            function updateHiddenTextarea() {
+                hiddenTextarea.value = Array.from(hrCodes).join(',');
+                // Enable/disable submit button based on whether there are codes in the list
+                submitButton.disabled = hrCodes.size === 0;
+            }
+
+            function addCode() {
+                const codeValue = input.value.trim();
+                if (codeValue && !isNaN(codeValue)) {
+                    hrCodes.add(parseInt(codeValue));
+                    input.value = '';
+                    renderList();
+                    input.focus();
+                }
+            }
+
+            addButton.addEventListener('click', addCode);
+
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addCode();
+                }
+            });
+
+            listContainer.addEventListener('click', function (event) {
+                if (event.target.matches('.fa-times-circle')) {
+                    const codeToRemove = parseInt(event.target.dataset.code);
+                    hrCodes.delete(codeToRemove);
+                    renderList();
+                }
+            });
+
+            document.getElementById('deleteForm').addEventListener('submit', function (event) {
+                if (hrCodes.size === 0) {
+                     alert('Please add at least one HR code to the list before deleting.');
+                     event.preventDefault();
+                     return;
+                }
+                const confirmation = confirm(`Are you absolutely sure you want to permanently delete all evaluations for ${hrCodes.size} employee(s)? This action CANNOT be undone.`);
+                if (!confirmation) {
+                    event.preventDefault();
+                }
+            });
+
+            // Initial render
+            renderList();
+        });
+    </script>
+</body>
+</html>
+

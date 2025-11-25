@@ -1,0 +1,130 @@
+﻿@using emp_demo5.Models;
+@{
+    ViewData["Title"] = "Dashboard";
+    var totalEmployees = ViewBag.TotalEmployees;
+    var byDepartment = ViewBag.ByDepartment;
+    var byLevel = ViewBag.ByLevel;
+    var byYear = ViewBag.ByYear;
+}
+
+<h2 class="mb-4">📊 HR Dashboard</h2>
+
+<!-- عدد الموظفين -->
+<div class="card text-white bg-primary mb-4" style="max-width: 20rem;">
+    <div class="card-body">
+        <h5 class="card-title">Total Employees</h5>
+        <h2>@totalEmployees</h2>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row">
+    <!-- Column Chart -->
+    <div class="col-md-6 mb-5">
+        <h4>Employees per Department</h4>
+        <canvas id="departmentChart" height="100"></canvas>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="col-md-6 mb-5">
+        <h4>Employees per Level</h4>
+        <canvas id="levelChart" height="100"></canvas>
+    </div>
+
+    <!-- Area Chart -->
+    <div class="col-md-6 mb-5">
+        <h4>Employees Hired per Year</h4>
+        <canvas id="yearChart" height="100"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+                // Data from ViewBag
+                var departmentLabels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                                    ((IEnumerable<dynamic>)byDepartment).Select(d => d.Department)));
+            var departmentCounts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                                ((IEnumerable<dynamic>)byDepartment).Select(d => d.Count)));
+
+            var levelLabels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                                ((IEnumerable<dynamic>)byLevel).Select(d => d.Level)));
+            var levelCounts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                                ((IEnumerable<dynamic>)byLevel).Select(d => d.Count)));
+
+            var yearLabels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                                ((IEnumerable<dynamic>)byYear).Select(d => d.Year)));
+            var yearCounts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                                ((IEnumerable<dynamic>)byYear).Select(d => d.Count)));
+
+            // Department Column Chart
+            new Chart(document.getElementById("departmentChart"), {
+                type: 'pie',
+                data: {
+                    labels: departmentLabels,
+                    datasets: [{
+                        label: 'Employees',
+                        data: departmentCounts,
+                          backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8']
+
+                        }]
+                    },
+                    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                });
+        // Level Column Chart
+        new Chart(document.getElementById("levelChart"), {
+            type: 'bar',
+            data: {
+                labels: levelLabels,
+                datasets: [{
+                    label: 'Employees per Level',
+                    data: levelCounts,
+                    backgroundColor: [
+                        'rgba(0, 123, 255, 0.6)',
+                        'rgba(40, 167, 69, 0.6)',
+                        'rgba(255, 193, 7, 0.6)',
+                        'rgba(220, 53, 69, 0.6)',
+                        'rgba(23, 162, 184, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(0, 123, 255, 1)',
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)',
+                        'rgba(23, 162, 184, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+
+                // Year Area Chart
+                new Chart(document.getElementById("yearChart"), {
+                    type: 'line',
+                    data: {
+                        labels: yearLabels,
+                        datasets: [{
+                            label: 'Employees Hired',
+                            data: yearCounts,
+                            fill: true,
+                            backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                });
+    </script>
+}

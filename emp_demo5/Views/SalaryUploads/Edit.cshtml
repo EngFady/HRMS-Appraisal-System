@@ -1,0 +1,209 @@
+﻿@model emp_demo5.Models.SalaryUpload
+
+@{
+    ViewData["Title"] = "Edit Salary Record";
+}
+
+<style>
+    /* AMC Color Palette */
+    :root {
+        --amc-dark-blue: #003087;
+        --amc-light-blue: #0070BA;
+        --amc-gold: #FFB81C;
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-dark-gray: #333333;
+        --amc-success: #28a745;
+        --amc-danger: #dc3545;
+        /* New Gradient Colors */
+        --amc-green: #1abc9c;
+        --amc-orange: #f39c12;
+        --amc-dark-green: #16a085;
+    }
+
+    .create-container {
+        background-color: var(--amc-light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--amc-green) 0%, var(--amc-orange) 100%);
+        border-radius: 0.5rem;
+        color: var(--amc-white);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .form-card {
+        background-color: var(--amc-white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+    }
+
+    .form-section {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--amc-medium-gray);
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--amc-dark-green);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--amc-orange);
+        display: inline-block;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--amc-dark-green);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background-color: var(--amc-white);
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--amc-green);
+            box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.25);
+        }
+
+        .form-control[readonly] {
+            background-color: #e9ecef;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .btn-primary {
+        background-color: var(--amc-dark-green);
+        color: var(--amc-white);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+        .btn-primary:hover {
+            background-color: var(--amc-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    .back-link {
+        display: inline-block;
+        color: var(--amc-dark-gray);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        background-color: var(--amc-medium-gray);
+        transition: all 0.2s ease;
+    }
+
+        .back-link:hover {
+            background-color: #c8c8c8;
+            text-decoration: none;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        justify-content: flex-end;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Edit Salary Record</h1>
+    <p class="page-subtitle">Update the salary for an employee.</p>
+</div>
+
+<div class="create-container">
+    <div class="form-card">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="HrCode" />
+            <input type="hidden" asp-for="UploadDate" /> <!-- Keep track of the original upload date -->
+
+            <div class="form-section">
+                <h3 class="section-title">Employee Information</h3>
+                <div class="form-group">
+                    <label class="form-label">Employee</label>
+                    <!-- Note: Controller's Edit GET action must load .Employee for this to show -->
+                    <input type="text" class="form-control" value="@(Model.Employee?.FullName ?? "Unknown") (@Model.HrCode)" readonly />
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">Salary Information</h3>
+                <div class="form-group">
+                    <label asp-for="Salary" class="form-label">Salary (EGP)</label>
+                    <input type="number" step="any" asp-for="Salary" class="form-control" />
+                    <span asp-validation-for="Salary" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Allowance" class="form-label">Allowance (EGP)</label>
+                    <input type="number" step="any" asp-for="Allowance" class="form-control" />
+                    <span asp-validation-for="Allowance" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a asp-action="Index" class="back-link">Back to List</a>
+                <input type="submit" value="Save Changes" class="btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <!-- No additional script needed for this form -->
+}

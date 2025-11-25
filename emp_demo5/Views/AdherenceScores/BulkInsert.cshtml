@@ -1,0 +1,186 @@
+﻿@{
+    ViewData["Title"] = "Bulk Insert Adherence Scores";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @* This will display model-level errors, like "File is required" *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    @* This will display the detailed list of row-by-row errors from the controller *@
+                    @if (ViewBag.ErrorMessages != null && ViewBag.ErrorMessages.Count > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <h5 class="alert-heading">Errors Found in File</h5>
+                            <p>The following issues must be corrected before the file can be processed:</p>
+                            <hr>
+                            <ul class="mb-0">
+                                @foreach (var error in ViewBag.ErrorMessages)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Upload File</h5>
+                                    <p class="card-text">Select the Excel file containing HR codes and their corresponding adherence scores.</p>
+
+                                    <form asp-controller="AdherenceScores" asp-action="BulkInsert" method="post" enctype="multipart/form-data">
+                                        <div class="mb-3">
+                                            <label for="file" class="form-label">Select Excel File</label>
+                                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                                            <div class="form-text">File format must be .xlsx.</div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-upload"></i> Upload and Process
+                                        </button>
+                                        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Template & Instructions</h5>
+                                    <div class="mb-3">
+                                        <p><strong>File Format Requirements:</strong></p>
+                                        <ul>
+                                            <li>The first row must be a header row with: <code>EmployeeHrCode</code>, <code>Score</code></li>
+                                            <li><b>EmployeeHrCode</b> must be a valid code for an existing employee.</li>
+                                            <li><b>Score</b> must be a whole number between 0 and 10.</li>
+                                            <li>An employee cannot already have an adherence score in the system.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <p><strong>Sample Data:</strong></p>
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>EmployeeHrCode</th>
+                                                    <th>Score</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>1001</td>
+                                                    <td>9</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1002</td>
+                                                    <td>7</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <a asp-controller="AdherenceScores" asp-action="DownloadSampleSheet"
+                                       class="btn btn-success">
+                                        <i class="fas fa-download"></i> Download Template
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Important Notes:</h6>
+                            <ul class="mb-0">
+                                <li>The system will validate the entire file before inserting any data. If any error is found, no records will be saved.</li>
+                                <li>Ensure all HR codes in the file exist in the master employee list.</li>
+                                <li>This operation is for **inserting new** scores only. To change existing scores, a bulk update feature would be required.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <style>
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-bottom: 1rem;
+        }
+
+        .card-header {
+            background-color: #00584c; /* Matching your theme */
+            color: white;
+            font-weight: 600;
+        }
+
+        .alert {
+            border-radius: 0.5rem;
+        }
+
+        table {
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+             background-color: #007bff;
+             border-color: #007bff;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Simple client-side file input validation
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const fileSize = file.size / 1024 / 1024; // in MB
+                const fileExt = file.name.split('.').pop().toLowerCase();
+
+                if (fileExt !== 'xlsx') {
+                    alert('Please select an Excel file with the .xlsx extension.');
+                    e.target.value = ''; // Clear the input
+                    return;
+                }
+
+                if (fileSize > 10) { // Limit file size to 10MB
+                    alert('File size must be less than 10MB.');
+                    e.target.value = ''; // Clear the input
+                    return;
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,1882 @@
+﻿@model emp_demo5.ViewModels.CeoDashboardViewModel
+@{
+    ViewData["Title"] = Model.IsCompanyLevel ? "CEO Dashboard - Company Overview" : $"CEO Dashboard - {Model.SelectedDepartment}";
+}
+
+<style>
+    /* Add this new style for the dropdown */
+    .btn-company-filter {
+        background: white;
+        color: #16a085;
+        border: 2px solid #16a085;
+        padding: 12px 20px; /* Matched to back button */
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+        .btn-company-filter:hover,
+        .btn-company-filter:focus {
+            background: #16a085;
+            color: white;
+            border-color: #16a085;
+        }
+
+    .ceo-dashboard {
+        background: linear-gradient(135deg, #16a085 0%, #f39c12 100%);
+        min-height: 100vh;
+        padding: 20px 10px;
+    }
+
+    .dashboard-header {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .header-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+
+    .header-subtitle {
+        color: #718096;
+        font-size: 1rem;
+    }
+
+    .stats-grid {
+        margin-bottom: 20px;
+    }
+
+    /* Updated card styles for consistent sizing */
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 15px; /* Reduced from 20px */
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-left: 5px solid;
+        min-height: 120px; /* Reduced from 140px */
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #16a085, #f39c12);
+        }
+
+        /* Card color variants */
+        .stat-card.blue {
+            border-left-color: #1abc9c;
+        }
+
+        .stat-card.purple {
+            border-left-color: #1dd1a1;
+        }
+
+        .stat-card.green {
+            border-left-color: #2ecc71;
+        }
+
+        .stat-card.orange {
+            border-left-color: #f39c12;
+        }
+
+        .stat-card.red {
+            border-left-color: #e67e22;
+        }
+
+    .stat-icon {
+        width: 40px;
+        /* Reduced from 50px */
+        height: 40px;
+        /* Reduced from 50px */
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px; /* Reduced from 24px */
+        margin-bottom: 8px;
+        /* Reduced from 10px */
+    }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+            color: white;
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
+            color: white;
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+            color: white;
+        }
+
+    .stat-label {
+        color: #718096;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+        line-height: 1.2;
+    }
+
+    .stat-value {
+        color: #2d3748;
+        font-size: 1.6rem;
+        /* Reduced from 1.8rem */
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    /* Consistent currency formatting */
+    .currency-value {
+        font-size: 1.6rem;
+        /* Reduced from 1.8rem */
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .currency-symbol {
+        font-size: 0.9rem;
+        color: #718096;
+        margin-left: 2px;
+    }
+
+    /* Ensure consistent column sizing across all rows */
+    .stats-grid .row {
+        align-items: stretch;
+        /* Make cards in same row equal height */
+    }
+
+    .stats-grid .col-xl-3,
+    .stats-grid .col-xl-4 {
+        display: flex;
+    }
+
+        .stats-grid .col-xl-3 .stat-card,
+        .stats-grid .col-xl-4 .stat-card {
+            flex: 1;
+            /* Make card fill the column */
+        }
+
+    .chart-container, .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .data-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: linear-gradient(135deg, #16a085 0%, #f39c12 100%);
+        }
+
+            .data-table thead th {
+                background: transparent;
+                color: white;
+                padding: 12px 15px;
+                text-align: left;
+                font-weight: 600;
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+                .data-table thead th:first-child {
+                    border-top-left-radius: 10px;
+                }
+
+                .data-table thead th:last-child {
+                    border-top-right-radius: 10px;
+                }
+
+        .data-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+            .data-table tbody tr:hover {
+                background-color: #f7fafc;
+            }
+
+        .data-table tbody td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d3748;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .rank-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .rank-outstanding {
+        background: #27ae60;
+        color: white;
+    }
+
+    .rank-verygood {
+        background: #16a085;
+        color: white;
+    }
+
+    .rank-good {
+        background: #1abc9c;
+        color: white;
+    }
+
+    .rank-acceptable {
+        background: #f39c12;
+        color: white;
+    }
+
+    .rank-unacceptable {
+        background: #e67e22;
+        color: white;
+    }
+
+    .btn-export {
+        background: linear-gradient(135deg, #16a085 0%, #f39c12 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(22, 160, 133, 0.4);
+            color: white;
+        }
+
+    .btn-back {
+        background: white;
+        color: #16a085;
+        border: 2px solid #16a085;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-back:hover {
+            background: #16a085;
+            color: white;
+            text-decoration: none;
+        }
+
+    .dept-card {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+        border-left: 4px solid #16a085;
+    }
+
+        .dept-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+    .dept-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+
+    .dept-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+    }
+
+    .dept-stat {
+        text-align: center;
+        padding: 8px;
+        background: #f7fafc;
+        border-radius: 8px;
+    }
+
+    .dept-stat-label {
+        font-size: 0.7rem;
+        color: #718096;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .dept-stat-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .currency {
+        color: #27ae60;
+        font-weight: 600;
+    }
+
+    .total-row {
+        background: #f7fafc;
+        font-weight: 700;
+    }
+
+    /* Mobile responsiveness */
+    @@media (max-width: 768px) {
+        .header-title {
+            font-size: 1.8rem;
+        }
+
+        .stat-card {
+            /* These values are now the default, but we keep them for clarity */
+            padding: 15px;
+            min-height: 120px;
+        }
+
+        .stat-value, .currency-value {
+            font-size: 1.5rem;
+            /* Still smaller on mobile */
+        }
+
+        .stats-grid .row {
+            display: block;
+            /* Stack cards on mobile */
+        }
+
+        .stats-grid .col-xl-3,
+        .stats-grid .col-xl-4 {
+            display: block;
+        }
+    }
+
+    /* Additional mobile optimizations */
+    @@media (max-width: 576px) {
+        .ceo-dashboard {
+            padding: 10px 5px;
+        }
+
+        .dashboard-header {
+            padding: 15px;
+        }
+
+        .stat-icon {
+            /* These are now the default */
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+        }
+
+        .stat-value, .currency-value {
+            font-size: 1.4rem;
+            /* Even smaller on small mobile */
+        }
+    }
+</style>
+<div class="ceo-dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="header-title">
+                        @if (Model.IsCompanyLevel)
+                        {
+                            <i class="fas fa-building"></i>
+                            <text>Company Overview</text>
+                        }
+                        else
+                        {
+                            <i class="fas fa-sitemap"></i>
+                            @Model.SelectedDepartment
+                            <text> Department</text> @* Note the leading space for formatting *@
+                        }
+                    </h1>
+                    <p class="header-subtitle">Executive Performance & Salary Dashboard</p>
+                </div>
+                <div>
+                    @if (!Model.IsCompanyLevel)
+                    {
+                        <a href="@Url.Action("Index")" class="btn btn-back me-2">
+                            <i class="fas fa-arrow-left"></i> Back to Company View
+                        </a>
+                    }
+                    
+                    <div class="dropdown me-2 d-inline-block">
+                        <button class="btn btn-company-filter dropdown-toggle" type="button" id="companyFilterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            @if (Model.SelectedCompany == "AMC")
+                            {
+                                <i class="fas fa-hospital"></i> <text>AMC</text>
+                            }
+                            else if (Model.SelectedCompany == "SAM")
+                            {
+                                <i class="fas fa-clinic-medical"></i> <text>SAM</text>
+                            }
+                            else
+                            {
+                                <i class="fas fa-globe-americas"></i> <text>All Companies</text>
+                            }
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="companyFilterDropdown">
+                            <li>
+                                <a class="dropdown-item @(string.IsNullOrEmpty(Model.SelectedCompany) ? "active" : "")" 
+                                   href="javascript:filterByCompany('')">
+                                    <i class="fas fa-globe-americas me-2"></i>All Companies
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item @(Model.SelectedCompany == "AMC" ? "active" : "")" 
+                                   href="javascript:filterByCompany('AMC')">
+                                    <i class="fas fa-hospital me-2"></i>AMC
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item @(Model.SelectedCompany == "SAM" ? "active" : "")" 
+                                   href="javascript:filterByCompany('SAM')">
+                                    <i class="fas fa-clinic-medical me-2"></i>SAM
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="@Url.Action("ExportSalaryReport", new { department = Model.SelectedDepartment, company = Model.SelectedCompany })"
+                       class="btn btn-export">
+                        <i class="fas fa-download"></i> Export Report
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="row">
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card blue" id="employeesEvaluatedCard" data-bs-toggle="modal" data-bs-target="#evaluatedEmployeesModal" style="cursor: pointer;">
+                        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                        <div class="stat-label">Employees Evaluated</div>
+                        <div class="stat-value">@Model.TotalEmployeesEvaluated</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card purple">
+                        <div class="stat-icon purple"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-label">Average Score</div>
+                        <div class="stat-value">@Model.AverageCompanyScore.ToString("F1")</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card green" id="promotionsApprovedCard" data-bs-toggle="modal" data-bs-target="#approvedPromotionsModal" style="cursor: pointer;">
+                        <div class="stat-icon green"><i class="fas fa-arrow-up"></i></div>
+                        <div class="stat-label">Promotions Approved</div>
+                        <div class="stat-value">@Model.TotalPromotionsApproved</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card orange" id="salaryAdjustmentsApprovedCard" data-bs-toggle="modal" data-bs-target="#approvedSalaryAdjustmentsModal" style="cursor: pointer;">
+                        <div class="stat-icon orange"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="stat-label">Salary Adj. Approvals</div>
+                        <div class="stat-value">@Model.TotalSalaryAdjustmentsApproved</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card red" id="promotionsRejectedCard" data-bs-toggle="modal" data-bs-target="#rejectedPromotionsModal" style="cursor: pointer;">
+                        <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-label">Promotions Rejected</div>
+                        <div class="stat-value">@Model.TotalPromotionsRejected</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card red" id="salaryAdjustmentsRejectedCard" data-bs-toggle="modal" data-bs-target="#rejectedSalaryAdjustmentsModal" style="cursor: pointer;">
+                        <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-label">Salary Adj. Rejected</div>
+                        <div class="stat-value">@Model.TotalSalaryAdjustmentsRejected</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card green" id="yearlyIncreasingCard" data-bs-toggle="modal" data-bs-target="#yearlyIncreasingModal" style="cursor: pointer;">
+                        <div class="stat-icon green"><i class="fas fa-award"></i></div>
+                        <div class="stat-label">Total Yearly Increasing</div>
+                        <div class="currency-value">@Model.TotalPerformanceIncreaseAmount.ToString("N0")<span class="currency-symbol"> EGP</span></div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card orange" id="salaryAdjustmentsCard" data-bs-toggle="modal" data-bs-target="#salaryAdjustmentsModal" style="cursor: pointer;">
+                        <div class="stat-icon orange"><i class="fas fa-hand-holding-usd"></i></div>
+                        <div class="stat-label">Total Salary Adjustments</div>
+                        <div class="currency-value">@Model.TotalSalaryAdjustmentAmount.ToString("N0")<span class="currency-symbol"> EGP</span></div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-3 col-md-6 col-12 mb-4">
+                    <div class="stat-card blue" id="projectedPayrollCard" data-bs-toggle="modal" data-bs-target="#projectedPayrollModal" style="cursor: pointer;">
+                        <div class="stat-icon blue"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-label">Projected Annual Payroll</div>
+                        <div class="currency-value">@Model.ProjectedAnnualPayroll.ToString("N0")<span class="currency-symbol"> EGP</span></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-lg-4 mb-4">
+                <div class="chart-container">
+                    <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Performance Distribution</h3>
+                    <div style="height: 350px; position: relative;">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 mb-4">
+                <div class="chart-container">
+                    <h3 class="chart-title"><i class="fas fa-star"></i> Top 10 Employees</h3>
+                    <div style="height: 350px; position: relative;">
+                        <canvas id="topPerformersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 mb-4">
+                <div class="chart-container">
+                    <h3 class="chart-title"><i class="fas fa-arrow-down"></i> Lowest 10 Performers</h3>
+                    <div style="height: 350px; position: relative;">
+                        <canvas id="lowestPerformersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        @if (Model.IsCompanyLevel && Model.DepartmentSalaryBreakdown.Any())
+        {
+            <div class="row">
+                <div class="col-lg-12 mb-4">
+                    <div class="chart-container">
+                        <h3 class="chart-title"><i class="fas fa-wallet"></i> Projected Salary by Department</h3>
+                        <div style="height: 450px; position: relative;">
+                            <canvas id="departmentSalaryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- START: Employee Salary Plot Chart -->
+        <div class="row">
+            <div class="col-lg-12 mb-4">
+                <div class="chart-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                        <h3 class="chart-title mb-0"><i class="fas fa-user-tag"></i> Employee Salary Plot</h3>
+                        <div class="d-flex">
+                            <!-- Department Filter for new chart -->
+                            <div class="dropdown me-2">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="employeePlotDeptDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-filter me-1"></i> All Departments
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="employeePlotDeptDropdown" id="employeePlotDeptMenu">
+                                    <li><a class="dropdown-item active" href="#" data-department="">All Departments</a></li>
+                                </ul>
+                            </div>
+                            <!-- Level Filter for new chart -->
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="employeePlotLevelDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-filter me-1"></i> All Levels
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="employeePlotLevelDropdown" id="employeePlotLevelMenu">
+                                    <li><a class="dropdown-item active" href="#" data-level="">All Levels</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="height: 450px; position: relative;">
+                        <canvas id="employeeSalaryPlotChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END: Employee Salary Plot Chart -->
+
+
+        @if (Model.IsCompanyLevel && Model.DepartmentBreakdown.Any())
+        {
+            <div class="table-container">
+                            <h3 class="chart-title"><i class="fas fa-building"></i> Department Breakdown</h3>
+                            <div class="row">
+                                @foreach (var dept in Model.DepartmentBreakdown)
+                                {
+                                    <div class="col-lg-6 col-xl-4 mb-3">
+                                        <div class="dept-card" onclick="window.location.href='@Url.Action("Index", new { department = dept.DepartmentName, company = Model.SelectedCompany })'">
+                                            <div class="dept-name">@dept.DepartmentName</div>
+                                            <div class="dept-stats">
+                                                <div class="dept-stat">
+                                                    <div class="dept-stat-label">Employees</div>
+                                                    <div class="dept-stat-value">@dept.EmployeesEvaluated/@dept.TotalEmployees</div>
+                                                </div>
+                                                <div class="dept-stat">
+                                                    <div class="dept-stat-label">Avg Score</div>
+                                                    <div class="dept-stat-value">@dept.AverageScore.ToString("F1")</div>
+                                                </div>
+                                                <div class="dept-stat">
+                                                    <div class="dept-stat-label">Promotions</div>
+                                                    <div class="dept-stat-value text-success">@dept.PromotionsApproved</div>
+                                                </div>
+                                                <div class="dept-stat">
+                                                    <div class="dept-stat-label">Salary Adj.</div>
+                                                    <div class="dept-stat-value text-info">@dept.SalaryAdjustmentsApproved</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="table-container">
+            <h3 class="chart-title d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <i class="fas fa-money-bill-wave"></i> Detailed Salary Analysis
+                    
+                    <div class="d-flex flex-wrap align-items-center" style="font-size: 0.9rem; margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                        <span class="me-4">
+                            Base (Before): <strong class="currency" style="color: #2d3748;">@Model.TotalBaseSalaryBefore.ToString("N2") EGP</strong>
+                        </span>
+                        <span class="me-4">
+                            Allowance (Before): <strong class="currency" style="color: #2d3748;">@Model.TotalAllowanceBefore.ToString("N2") EGP</strong>
+                        </span>
+                        <span class="me-4">
+                            <strong style="color: #2d3748;">Total (Before): <span class="currency">@Model.TotalSalaryBefore.ToString("N2") EGP</span></strong>
+                        </span>
+                        <span class="me-4" style="color: #27ae60;">
+                            <strong>Total Increase: <span class="currency">@Model.TotalSalaryIncreaseAmount.ToString("N2") EGP</span></strong>
+                        </span>
+                        <span class="me-4">
+                            Base (After): <strong class="currency" style="color: #2d3748;">@Model.TotalNewSalaryAfter.ToString("N2") EGP</strong>
+                        </span>
+                        <span class="me-4">
+                            Allowance (After): <strong class="currency" style="color: #2d3748;">@Model.TotalNewAllowanceAfter.ToString("N2") EGP</strong>
+                        </span>
+                        <span class="me-4">
+                            <strong style="color: #2d3748;">Total (After): <span class="currency">@Model.ProjectedAnnualPayroll.ToString("N2") EGP</span></strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    @if (Model.IsCompanyLevel && Model.AllDepartments.Any())
+                    {
+                        <div class="dropdown me-2">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="salaryTableDeptDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-filter me-1"></i> All Departments
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="salaryTableDeptDropdown" id="salaryTableDeptMenu">
+                                <li><a class="dropdown-item active" href="#" data-department="">All Departments</a></li>
+                                @foreach (var dept in Model.AllDepartments)
+                                {
+                                    <li><a class="dropdown-item" href="#" data-department="@dept">@dept</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @if (Model.AllLevels.Any())
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="salaryTableLevelDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-filter me-1"></i> All Levels
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="salaryTableLevelDropdown" id="salaryTableLevelMenu">
+                                <li><a class="dropdown-item active" href="#" data-level="">All Levels</a></li>
+                                @foreach (var level in Model.AllLevels)
+                                {
+                                    <li><a class="dropdown-item" href="#" data-level="@level">@level</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </h3>
+            
+            <table class="data-table">
+                <!-- === START: MODIFIED THEAD === -->
+                <thead>
+                    <tr>
+                        <th>HR Code</th>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Unit</th>
+                        <th>Title</th>
+                        <th>Net Salary</th>
+                        <th>Allowance</th>
+                        <th>Perf. Level</th>
+                        <th>Perf. Inc. %</th>
+                        <th>Adj. %</th>
+                        <th>Promo. %</th>
+                        <th>Total Increase</th>
+                        <th>New Net Salary</th>
+                        <th>New Allowance</th>
+                        <th>Promotion To</th>
+                    </tr>
+                </thead>
+                <!-- === END: MODIFIED THEAD === -->
+
+                <!-- === START: MODIFIED TBODY === -->
+                <tbody id="salaryDetailsTableBody">
+                    @foreach (var item in Model.SalaryDetails)
+                    {
+                        @*<tr data-level="@item.Level" data-increase-amount="@item.TotalIncreaseAmount"> *@
+                            <tr data-level="@item.Level" data-department="@item.Department" data-increase-amount="@item.TotalIncreaseAmount">
+                            <td>@item.HrCode</td>
+                            <td>@item.FullName</td>
+                            <td>@item.Department</td>
+                            <td>@item.Unit</td>
+                            <td>@item.Title</td>
+                            <td class="currency">@item.BaseSalary.ToString("N2")</td>
+                            <td class="currency">@item.Allowance.ToString("N2")</td>
+                            <td><span class="rank-badge @GetRankClass(item.PerformanceRank)">@item.PerformanceRank</span></td>
+                            <td>@item.PerformanceIncreaseRate%</td>
+                            <td>@item.SalaryAdjustmentRate%</td>
+                            <td>@item.PromotionIncreaseRate%</td>
+                            <td class="currency"><strong>@item.TotalIncreaseAmount.ToString("N2")</strong></td>
+                            <td class="currency"><strong>@item.NewSalary.ToString("N2")</strong></td>
+                            <td class="currency"><strong>@item.NewAllowance.ToString("N2")</strong></td>
+                            <td>@item.PromotionTo</td>
+                        </tr>
+                    }
+                    @if (Model.SalaryDetails.Any())
+                    {
+                         <tr class="total-row">
+                            <td colspan="11" class="text-end"><strong>TOTAL SALARY INCREASE:</strong></td> 
+                            <td colspan="4" class="currency"><strong>@Model.TotalSalaryIncreaseAmount.ToString("N2") EGP</strong></td>
+                      </tr>
+                    }
+                </tbody>
+                <!-- === END: MODIFIED TBODY === -->
+           </table>
+        </div>
+    </div>
+</div>
+
+
+@* === ALL 8 MODALS ARE BELOW === *@
+
+<div class="modal fade" id="evaluatedEmployeesModal" tabindex="-1" aria-labelledby="evaluatedEmployeesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="evaluatedEmployeesModalLabel"><i class="fas fa-users me-2"></i>Evaluated Employees</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>HR Code</th>
+                                <th>Name</th>
+                                <th>Sub-Unit Mgr</th>
+                                <th>Unit Mgr</th>
+                                <th>Dept Mgr</th>
+                                <th>Top Level Mgr</th>
+                                <th>2nd Top Level Mgr</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evaluatedEmployeesTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportEvaluatedEmployeesBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="approvedPromotionsModal" tabindex="-1" aria-labelledby="approvedPromotionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approvedPromotionsModalLabel"><i class="fas fa-arrow-up me-2"></i>Approved Promotions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Recommended By</th>
+                                <th>Approved By</th>
+                                <th>Total Score</th>
+                                <th>Rank</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvedPromotionsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportApprovedPromotionsBtn" href="#" class="btn btn-primary modal-export-btn"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="approvedSalaryAdjustmentsModal" tabindex="-1" aria-labelledby="approvedSalaryAdjustmentsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approvedSalaryAdjustmentsModalLabel"><i class="fas fa-money-bill-wave me-2"></i>Approved Salary Adjustments</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Recommended By</th>
+                                <th>Approved By</th>
+                                <th>Total Score</th>
+                                <th>Rank</th>
+                                <th>Base Salary</th>
+                                <th>Adjustment %</th>
+                                <th>Adjustment Amount</th>
+                                <th>New Salary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvedSalaryAdjustmentsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportApprovedSalaryAdjustmentsBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectedPromotionsModal" tabindex="-1" aria-labelledby="rejectedPromotionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectedPromotionsModalLabel"><i class="fas fa-times-circle me-2"></i>Rejected Promotions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Recommended By</th>
+                                <th>Rejected By</th>
+                                <th>Total Score</th>
+                                <th>Rank</th>
+                                <th>Rejection Reason</th>
+                                <th>Rejection Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rejectedPromotionsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportRejectedPromotionsBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectedSalaryAdjustmentsModal" tabindex="-1" aria-labelledby="rejectedSalaryAdjustmentsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectedSalaryAdjustmentsModalLabel"><i class="fas fa-times-circle me-2"></i>Rejected Salary Adjustments</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Recommended By</th>
+                                <th>Rejected By</th>
+                                <th>Total Score</th>
+                                <th>Rank</th>
+                                <th>Base Salary</th>
+                                <th>Req. Adj. %</th>
+                                <th>Req. Adj. Amount</th>
+                                <th>Rejection Reason</th>
+                                <th>Rejection Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rejectedSalaryAdjustmentsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportRejectedSalaryAdjustmentsBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="yearlyIncreasingModal" tabindex="-1" aria-labelledby="yearlyIncreasingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="yearlyIncreasingModalLabel"><i class="fas fa-chart-line me-2"></i>Yearly Performance Increases</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Total Score</th>
+                                <th>Rank</th>
+                                <th>Increase Rate %</th>
+                                <th>Increase Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="yearlyIncreasingTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportYearlyIncreasingBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="salaryAdjustmentsModal" tabindex="-1" aria-labelledby="salaryAdjustmentsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="salaryAdjustmentsModalLabel"><i class="fas fa-hand-holding-usd me-2"></i>Salary Adjustments (5%/10%)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Total Score</th>
+                                <th>Rank</th>
+                                <th>Base Salary</th>
+                                <th>Adjustment Rate %</th>
+                                <th>Adjustment Amount</th>
+                                <th>Recommended By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salaryAdjustmentsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportSalaryAdjustmentsBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="projectedPayrollModal" tabindex="-1" aria-labelledby="projectedPayrollModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="projectedPayrollModalLabel"><i class="fas fa-wallet me-2"></i>Projected Annual Payroll Breakdown</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table employee-table">
+                        <!-- === START: MODIFIED THEAD === -->
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Department</th>
+                                <th>Title</th>
+                                <th>Base Salary</th>
+                                <th>Allowance</th>
+                                <th>Salary Adj.</th>
+                                <th>Yearly Increase</th>
+                                <th>Promotion Increase</th>
+                                <th>Total Increase</th>
+                                <th>New Salary</th>
+                                <th>New Allowance</th>
+                                <th>Score</th>
+                                <th>Rank</th>
+                                <th>Promotion To</th>
+                            </tr>
+                        </thead>
+                        <!-- === END: MODIFIED THEAD === -->
+                        <tbody id="projectedPayrollTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                <a id="exportProjectedPayrollBtn" href="#" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script>
+        // Performance Distribution Pie Chart
+        const perfCtx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(perfCtx, {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.PerformanceDistribution.Keys)),
+                datasets: [{
+                    data: @Html.Raw(Json.Serialize(Model.PerformanceDistribution.Values)),
+                    backgroundColor: [
+                        'rgba(39, 174, 96, 0.8)',  /* Dark Green */
+                        'rgba(22, 160, 133, 0.8)', /* Main Green */
+                        'rgba(26, 188, 156, 0.8)', /* Light Green */
+                        'rgba(243, 156, 18, 0.8)', /* Main Orange */
+                        'rgba(230, 126, 34, 0.8)'  /* Dark Orange */
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            padding: 20,
+                            font: { size: 12, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        // Top 10 Performers Bar Chart
+        const topPerformersCtx = document.getElementById('topPerformersChart').getContext('2d');
+        new Chart(topPerformersCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.TopPerformers.Select(p => p.FullName).ToList())),
+                datasets: [{
+                    label: 'Total Score',
+                    data: @Html.Raw(Json.Serialize(Model.TopPerformers.Select(p => p.TotalScore).ToList())),
+                    backgroundColor: 'rgba(22, 160, 133, 0.8)', // Main Green
+                    borderColor: 'rgba(39, 174, 96, 1)',     // Dark Green
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y', // This makes it a horizontal bar chart
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }, // No legend needed for one dataset
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` Score: ${context.parsed.x}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { 
+                        beginAtZero: true,
+                        grid: { display: false }
+                    },
+                    y: { 
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+        // Lowest 10 Performers Bar Chart
+        const lowestPerformersCtx = document.getElementById('lowestPerformersChart').getContext('2d');
+        new Chart(lowestPerformersCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.LowestPerformers.Select(p => p.FullName).ToList())),
+                datasets: [{
+                    label: 'Total Score',
+                    data: @Html.Raw(Json.Serialize(Model.LowestPerformers.Select(p => p.TotalScore).ToList())),
+                    backgroundColor: 'rgba(230, 126, 34, 0.8)', 
+                    borderColor: 'rgba(211, 84, 0, 1)',     
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y', 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }, // No legend needed for one dataset
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` Score: ${context.parsed.x}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { // Value axis (Score)
+                        beginAtZero: true,
+                        grid: { display: false }
+                    },
+                    y: { // Category axis (Names)
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+        @if (Model.IsCompanyLevel && Model.DepartmentSalaryBreakdown.Any())
+        {
+            <text>
+            // Department Salary Bar Chart
+            const deptSalaryCtx = document.getElementById('departmentSalaryChart').getContext('2d');
+            new Chart(deptSalaryCtx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.DepartmentSalaryBreakdown.Select(d => d.DepartmentName).ToList())),
+                    datasets: [{
+                        label: 'Total Projected Salary',
+                        data: @Html.Raw(Json.Serialize(Model.DepartmentSalaryBreakdown.Select(d => d.TotalProjectedSalary).ToList())),
+                        backgroundColor: 'rgba(22, 160, 133, 0.8)', // Main Green
+                        borderColor: 'rgba(39, 174, 96, 1)',     // Dark Green
+                        borderWidth: 2,
+                        borderRadius: 8,
+                            maxBarThickness: 90
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    // *** UPDATED: Changed to context.parsed.y ***
+                                    const value = context.parsed.y || 0;
+                                    return ` Salary: ${value.toLocaleString('en-US', { style: 'currency', currency: 'EGP', minimumFractionDigits: 0 })}`;
+                                }
+                            }
+                        }
+                    },
+                    // *** UPDATED: Swapped scales.x and scales.y ***
+                    scales: {
+                        x: { // This is now the CATEGORY axis
+                            grid: { display: false }
+                        },
+                        y: { // This is now the VALUE axis
+                            beginAtZero: true,
+                            grid: { display: false },
+                            ticks: {
+                                // This callback now correctly formats the Y-axis
+                                callback: function(value, index, values) {
+                                    if (value >= 1000000) {
+                                        return (value / 1000000) + 'M EGP';
+                                    }
+                                    if (value >= 1000) {
+                                        return (value / 1000) + 'K EGP';
+                                    }
+                                    return value + ' EGP';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+
+
+        // =========================================================================
+        // === MODIFICATION: Centralized Modal Setup ===============================
+        // =========================================================================
+
+        // --- Helper function to populate modal tables ---
+        function populateTable(tableBodyId, data, columns) {
+            const tableBody = document.getElementById(tableBodyId);
+            tableBody.innerHTML = ''; // Clear previous content
+            if (!data || data.length === 0) {
+                const colspan = columns.length;
+                tableBody.innerHTML = `<tr><td colspan="${colspan}" class="text-center">No data found.</td></tr>`;
+                return;
+            }
+
+            data.forEach(item => {
+                let rowHtml = '<tr>';
+                columns.forEach(col => {
+                    let value = item[col.prop] ?? col.fallback ?? 'N/A';
+                    // Apply formatter if provided
+                    if (col.formatter && value !== 'N/A') {
+                        value = col.formatter(value);
+                    }
+                    rowHtml += `<td>${value}</td>`;
+                });
+                rowHtml += '</tr>';
+                tableBody.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        }
+
+        // --- Helper function to wire up modal fetching ---
+        function setupModalFetch(cardId, modalId, tableBodyId, fetchUrl, columns) {
+            const cardElement = document.getElementById(cardId);
+            const tableBody = document.getElementById(tableBodyId);
+
+            if (!cardElement) {
+                console.error(`Card element with ID '${cardId}' not found.`);
+                return;
+            }
+            if (!tableBody) {
+                console.error(`Table body element with ID '${tableBodyId}' not found.`);
+                return;
+            }
+
+            cardElement.addEventListener('click', function () {
+                tableBody.innerHTML = `<tr><td colspan="${columns.length}" class="text-center">Loading...</td></tr>`;
+
+                fetch(fetchUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        populateTable(tableBodyId, data, columns);
+                    })
+                    .catch(error => {
+                        console.error(`Error fetching data for ${cardId}:`, error);
+                        tableBody.innerHTML = `<tr><td colspan="${columns.length}" class="text-center text-danger">Failed to load data. See console for details.</td></tr>`;
+                    });
+            });
+        }
+
+        // --- Setup all modals on DOMContentLoaded ---
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Get the current department AND company from the model
+            const currentDepartment = '@Model.SelectedDepartment';
+            const currentCompany = '@Model.SelectedCompany'; 
+
+            // --- 1. Evaluated Employees ---
+            const evaluatedEmployeeColumns = [
+                { prop: 'hrCode' },
+                { prop: 'fullName' },
+                { prop: 'subUnitManager', fallback: 'N/A' },
+                { prop: 'unitManager', fallback: 'N/A' },
+                { prop: 'departmentManager', fallback: 'N/A' },
+                { prop: 'topLevelManager', fallback: 'N/A' },
+                { prop: 'secondTopLevelManager', fallback: 'N/A' }
+            ];
+            const evalFetchUrl = `/CeoDashboard/GetEvaluatedEmployeeDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'employeesEvaluatedCard',
+                'evaluatedEmployeesModal',
+                'evaluatedEmployeesTableBody',
+                evalFetchUrl,
+                evaluatedEmployeeColumns
+            );
+            document.getElementById('evaluatedEmployeesModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportEvaluatedEmployeesBtn').href = evalFetchUrl.replace("GetEvaluatedEmployeeDetails", "ExportEvaluatedEmployeeDetails");
+            });
+
+            // --- 2. Approved Promotions ---
+            const approvedPromotionsColumns = [
+                { prop: 'fullName' },
+                { prop: 'recommendedBy', fallback: 'N/A' },
+                { prop: 'approvedBy', fallback: 'N/A' },
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' }
+            ];
+            const promoFetchUrl = `/CeoDashboard/GetApprovedPromotionDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'promotionsApprovedCard',
+                'approvedPromotionsModal',
+                'approvedPromotionsTableBody',
+                promoFetchUrl,
+                approvedPromotionsColumns
+            );
+            document.getElementById('approvedPromotionsModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportApprovedPromotionsBtn').href = promoFetchUrl.replace("GetApprovedPromotionDetails", "ExportApprovedPromotionDetails");
+            });
+
+            // --- 3. Approved Salary Adjustments ---
+            const approvedSalaryAdjustmentsColumns = [
+                { prop: 'fullName' },
+                { prop: 'recommendedBy', fallback: 'N/A' },
+                { prop: 'approvedBy', fallback: 'N/A' },
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' },
+                { prop: 'baseSalary', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'adjustmentPercentage', formatter: (val) => `${val}%` },
+                { prop: 'adjustmentAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'newSalary', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` }
+            ];
+            const appSalaryFetchUrl = `/CeoDashboard/GetApprovedSalaryAdjustmentDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'salaryAdjustmentsApprovedCard',
+                'approvedSalaryAdjustmentsModal',
+                'approvedSalaryAdjustmentsTableBody',
+                appSalaryFetchUrl,
+                approvedSalaryAdjustmentsColumns
+            );
+            document.getElementById('approvedSalaryAdjustmentsModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportApprovedSalaryAdjustmentsBtn').href = appSalaryFetchUrl.replace("GetApprovedSalaryAdjustmentDetails", "ExportApprovedSalaryAdjustmentDetails");
+            });
+
+            // --- 4. Rejected Promotions ---
+            const rejectedPromotionsColumns = [
+                { prop: 'fullName' },
+                { prop: 'recommendedBy', fallback: 'N/A' },
+                { prop: 'rejectedBy', fallback: 'N/A' },
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' },
+                { prop: 'rejectionReason', fallback: 'No reason provided' },
+                {
+                    prop: 'rejectionDate',
+                    formatter: (val) => val ? new Date(val).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A'
+                }
+            ];
+            const rejPromoFetchUrl = `/CeoDashboard/GetRejectedPromotionDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'promotionsRejectedCard',
+                'rejectedPromotionsModal',
+                'rejectedPromotionsTableBody',
+                rejPromoFetchUrl,
+                rejectedPromotionsColumns
+            );
+            document.getElementById('rejectedPromotionsModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportRejectedPromotionsBtn').href = rejPromoFetchUrl.replace("GetRejectedPromotionDetails", "ExportRejectedPromotionDetails");
+            });
+
+            // --- 5. Rejected Salary Adjustments ---
+            const rejectedSalaryAdjustmentsColumns = [
+                { prop: 'fullName' },
+                { prop: 'recommendedBy', fallback: 'N/A' },
+                { prop: 'rejectedBy', fallback: 'N/A' },
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' },
+                { prop: 'baseSalary', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'requestedAdjustmentPercentage', formatter: (val) => `${val}%` },
+                { prop: 'requestedAdjustmentAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'rejectionReason', fallback: 'No reason provided' },
+                {
+                    prop: 'rejectionDate',
+                    formatter: (val) => val ? new Date(val).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A'
+                }
+            ];
+            const rejSalaryFetchUrl = `/CeoDashboard/GetRejectedSalaryAdjustmentDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'salaryAdjustmentsRejectedCard',
+                'rejectedSalaryAdjustmentsModal',
+                'rejectedSalaryAdjustmentsTableBody',
+                rejSalaryFetchUrl,
+                rejectedSalaryAdjustmentsColumns
+            );
+            document.getElementById('rejectedSalaryAdjustmentsModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportRejectedSalaryAdjustmentsBtn').href = rejSalaryFetchUrl.replace("GetRejectedSalaryAdjustmentDetails", "ExportRejectedSalaryAdjustmentDetails");
+            });
+
+            // --- 6. Yearly Increasing ---
+            const yearlyIncreasingColumns = [
+                { prop: 'fullName' },
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' },
+                { prop: 'performanceIncreaseRate', formatter: (val) => `${val}%` },
+                { prop: 'performanceIncreaseAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` }
+            ];
+            const yearlyFetchUrl = `/CeoDashboard/GetYearlyIncreasingDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'yearlyIncreasingCard',
+                'yearlyIncreasingModal',
+                'yearlyIncreasingTableBody',
+                yearlyFetchUrl,
+                yearlyIncreasingColumns
+            );
+            document.getElementById('yearlyIncreasingModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportYearlyIncreasingBtn').href = yearlyFetchUrl.replace("GetYearlyIncreasingDetails", "ExportYearlyIncreasingDetails");
+            });
+
+            // --- 7. Salary Adjustments (5%/10%) ---
+            const salaryAdjustmentsColumns = [
+                { prop: 'fullName' },
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' },
+                { prop: 'baseSalary', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'salaryAdjustmentRate', formatter: (val) => `${val}%` },
+                { prop: 'salaryAdjustmentAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'recommendedBy', fallback: 'N/A' }
+            ];
+            const salaryAdjFetchUrl = `/CeoDashboard/GetSalaryAdjustmentDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'salaryAdjustmentsCard',
+                'salaryAdjustmentsModal',
+                'salaryAdjustmentsTableBody',
+                salaryAdjFetchUrl,
+                salaryAdjustmentsColumns
+            );
+            document.getElementById('salaryAdjustmentsModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportSalaryAdjustmentsBtn').href = salaryAdjFetchUrl.replace("GetSalaryAdjustmentDetails", "ExportSalaryAdjustmentDetails");
+            });
+
+            // --- 8. Projected Payroll ---
+            // === START: MODIFIED JavaScript Array ===
+            const projectedPayrollColumns = [
+                { prop: 'fullName' },
+                { prop: 'department' },
+                { prop: 'title' },
+                { prop: 'baseSalary', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'allowance', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` }, // <-- ADDED
+                { prop: 'salaryAdjustmentAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'performanceIncreaseAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'promotionIncreaseAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'totalIncreaseAmount', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'newSalary', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` },
+                { prop: 'newAllowance', formatter: (val) => `EGP ${parseFloat(val).toFixed(2)}` }, // <-- ADDED
+                { prop: 'totalScore' },
+                { prop: 'performanceRank' },
+                { prop: 'promotionTo' } // <-- ADDED
+            ];
+            // === END: MODIFIED JavaScript Array ===
+
+            const payrollFetchUrl = `/CeoDashboard/GetProjectedPayrollDetails?department=${currentDepartment}&company=${currentCompany}`;
+            setupModalFetch(
+                'projectedPayrollCard',
+                'projectedPayrollModal',
+                'projectedPayrollTableBody',
+                payrollFetchUrl,
+                projectedPayrollColumns
+            );
+            document.getElementById('projectedPayrollModal')?.addEventListener('show.bs.modal', function () {
+                document.getElementById('exportProjectedPayrollBtn').href = payrollFetchUrl.replace("GetProjectedPayrollDetails", "ExportProjectedPayrollDetails");
+            });
+            
+        });
+        // =========================================================================
+        // === End of Centralized Modal Setup ======================================
+        // =========================================================================
+
+
+        // =================================================================
+        // === NEW: Employee Salary Plot Chart Logic ===
+        // =================================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            let employeeSalaryPlotChart = null;
+            let currentPlotDept = '';
+            let currentPlotLevel = '';
+            const pageCompany = '@Model.SelectedCompany';
+
+            // Function to populate dropdown menus
+            async function populateDropdown(menuId, fetchUrl, dataKey) {
+                try {
+                    const response = await fetch(fetchUrl);
+                    if (!response.ok) throw new Error(`Failed to fetch: ${fetchUrl}`);
+                    const data = await response.json();
+                    
+                    const menu = document.getElementById(menuId);
+                    if (!menu) {
+                        console.error(`Dropdown menu with ID '${menuId}' not found.`);
+                        return;
+                    }
+                    
+                    // Clear existing items except "All"
+                    while (menu.children.length > 1) {
+                        menu.removeChild(menu.lastChild);
+                    }
+                    
+                    data.forEach(item => {
+                        const li = document.createElement('li');
+                        const a = document.createElement('a');
+                        a.className = 'dropdown-item';
+                        a.href = '#';
+                        a.textContent = item;
+                        a.setAttribute(dataKey, item);
+                        li.appendChild(a);
+                        menu.appendChild(li);
+                    });
+                } catch (error) {
+                    console.error(`Error loading data for ${menuId}:`, error);
+                }
+            }
+
+            // Function to update the plot chart
+            async function updateEmployeeSalaryPlotChart(department, level) {
+                const params = new URLSearchParams();
+                if (department) params.append('department', department);
+                if (level) params.append('level', level);
+                if (pageCompany) params.append('company', pageCompany);
+
+                const url = `/CeoDashboard/GetEmployeeSalariesForPlot?${params.toString()}`;
+                
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error(`Failed to fetch plot data: ${url}`);
+                    const data = await response.json();
+
+                    if (employeeSalaryPlotChart) {
+                        employeeSalaryPlotChart.destroy();
+                    }
+
+                    const ctx = document.getElementById('employeeSalaryPlotChart').getContext('2d');
+                    
+                    if (!data || data.length === 0) {
+                        employeeSalaryPlotChart = new Chart(ctx, {
+                            type: 'scatter',
+                            data: { labels: ['No Data'], datasets: [{ label: 'Salary', data: [] }] },
+                            options: { 
+                                responsive: true, 
+                                maintainAspectRatio: false, 
+                                plugins: { 
+                                    legend: { display: false }, 
+                                    title: { display: true, text: 'No data found for selected filters.' } 
+                                } 
+                            }
+                        });
+                        return;
+                    }
+
+                    const plotData = data.map(item => ({
+                        x: item.hrCode, // X-axis: HR Code
+                        y: item.newSalary, // Y-axis: Salary
+                        fullName: item.fullName
+                    }));
+
+                    employeeSalaryPlotChart = new Chart(ctx, {
+                        type: 'line', // Use 'scatter' type
+                        data: {
+                            datasets: [{
+                                label: 'Employee Salary',
+                                data: plotData,
+                                borderColor: 'rgba(230, 126, 34, 0.7)', // <-- 2. Changed 'backgroundColor' to 'borderColor'
+                                fill: false // <-- *** THIS IS THE FIX ***
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const item = context.raw;
+                                            return [
+                                                `${item.fullName} (HR: ${item.x})`,
+                                                `Salary: ${item.y.toLocaleString('en-US', { style: 'currency', currency: 'EGP', minimumFractionDigits: 0 })}`
+                                            ];
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    type: 'linear', // Treat HR Code as a number
+                                    grid: { display: false },
+                                    title: {
+                                        display: true,
+                                        text: 'Employee HR Code',
+                                        font: { size: 14, weight: 'bold' }
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { display: false },
+                                    title: {
+                                        display: true,
+                                        text: 'Projected Salary (EGP)',
+                                        font: { size: 14, weight: 'bold' }
+                                    },
+                                    ticks: {
+                                        callback: function(value) {
+                                            if (value >= 1000) return (value / 1000) + 'K';
+                                            return value;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } catch (error) {
+                    console.error('Error loading employee salary plot data:', error);
+                }
+            }
+
+            // Populate filters (using the new method for levels)
+            populateDropdown('employeePlotDeptMenu', '/CeoDashboard/GetDepartmentsForSalaryChart', 'data-department');
+            populateDropdown('employeePlotLevelMenu', '/CeoDashboard/GetLevelsForSalaryChart', 'data-level');
+            
+            // Load initial chart
+            updateEmployeeSalaryPlotChart(currentPlotDept, currentPlotLevel);
+
+            // Add event listeners for plot chart filters
+            document.getElementById('employeePlotDeptMenu').addEventListener('click', function(e) {
+                if (e.target.classList.contains('dropdown-item')) {
+                    e.preventDefault();
+                    currentPlotDept = e.target.getAttribute('data-department');
+                    document.getElementById('employeePlotDeptDropdown').innerHTML = `<i class="fas fa-filter me-1"></i> ${e.target.textContent}`;
+                    this.querySelectorAll('.dropdown-item').forEach(item => item.classList.remove('active'));
+                    e.target.classList.add('active');
+                    updateEmployeeSalaryPlotChart(currentPlotDept, currentPlotLevel);
+                }
+            });
+
+            document.getElementById('employeePlotLevelMenu').addEventListener('click', function(e) {
+                if (e.target.classList.contains('dropdown-item')) {
+                    e.preventDefault();
+                    currentPlotLevel = e.target.getAttribute('data-level');
+                    document.getElementById('employeePlotLevelDropdown').innerHTML = `<i class="fas fa-filter me-1"></i> ${e.target.textContent}`;
+                    this.querySelectorAll('.dropdown-item').forEach(item => item.classList.remove('active'));
+                    e.target.classList.add('active');
+                    updateEmployeeSalaryPlotChart(currentPlotDept, currentPlotLevel);
+                }
+            });
+        });
+        // =================================================================
+        // === END OF: Employee Salary Plot Chart Logic ===
+        // =================================================================
+
+
+        // --- Salary Table Level Filter ---
+        // --- Salary Table Level & Department Filters ---
+            document.addEventListener('DOMContentLoaded', function() {
+                // --- START: Filter State ---
+                let currentTableDept = "";
+                let currentTableLevel = "";
+
+                const levelFilterMenu = document.getElementById('salaryTableLevelMenu');
+                const deptFilterMenu = document.getElementById('salaryTableDeptMenu');
+                const salaryTableBody = document.getElementById('salaryDetailsTableBody');
+                const levelFilterButton = document.getElementById('salaryTableLevelDropdown');
+                const deptFilterButton = document.getElementById('salaryTableDeptDropdown');
+                const totalRowAmountCell = document.querySelector('.total-row .currency strong');
+                // --- END: Filter State ---
+
+                // --- START: Combined Filter Function ---
+                function applySalaryTableFilters() {
+                    if (!salaryTableBody || !totalRowAmountCell) return;
+
+                    let visibleTotalIncrease = 0;
+                    const rows = salaryTableBody.querySelectorAll('tr[data-level]'); // Get all data rows
+
+                    rows.forEach(row => {
+                        const rowLevel = row.getAttribute('data-level');
+                        const rowDept = row.getAttribute('data-department');
+
+                        // Check if row matches current filters
+                        const levelMatch = (currentTableLevel === "" || rowLevel === currentTableLevel);
+                        const deptMatch = (currentTableDept === "" || rowDept === currentTableDept);
+
+                        if (levelMatch && deptMatch) {
+                            row.style.display = ""; // Show row
+                            const increaseAmount = parseFloat(row.getAttribute('data-increase-amount'));
+                            if (!isNaN(increaseAmount)) {
+                                visibleTotalIncrease += increaseAmount;
+                            }
+                        } else {
+                            row.style.display = "none"; // Hide row
+                        }
+                    });
+
+                    // Update the total row text
+                    totalRowAmountCell.textContent = `${visibleTotalIncrease.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`;
+                }
+                // --- END: Combined Filter Function ---
+
+                // --- START: Level Filter Event Listener ---
+                if (levelFilterMenu && levelFilterButton) {
+                    levelFilterMenu.addEventListener('click', function(e) {
+                        if (e.target.classList.contains('dropdown-item')) {
+                            e.preventDefault();
+                            currentTableLevel = e.target.getAttribute('data-level'); // Update state
+                            const buttonText = e.target.textContent;
+
+                            levelFilterButton.innerHTML = `<i class="fas fa-filter me-1"></i> ${buttonText}`;
+                            levelFilterMenu.querySelectorAll('.dropdown-item').forEach(item => item.classList.remove('active'));
+                            e.target.classList.add('active');
+
+                            applySalaryTableFilters(); // Apply combined filters
+                        }
+                    });
+                }
+                // --- END: Level Filter Event Listener ---
+
+                // --- START: NEW Department Filter Event Listener ---
+                if (deptFilterMenu && deptFilterButton) {
+                    deptFilterMenu.addEventListener('click', function(e) {
+                        if (e.target.classList.contains('dropdown-item')) {
+                            e.preventDefault();
+                            currentTableDept = e.target.getAttribute('data-department'); // Update state
+                            const buttonText = e.target.textContent;
+
+                            deptFilterButton.innerHTML = `<i class="fas fa-filter me-1"></i> ${buttonText}`;
+                            deptFilterMenu.querySelectorAll('.dropdown-item').forEach(item => item.classList.remove('active'));
+                            e.target.classList.add('active');
+
+                            applySalaryTableFilters(); // Apply combined filters
+                        }
+                    });
+                }
+                // --- END: NEW Department Filter Event Listener ---
+            });
+
+
+        // This function is called by the new dropdown
+        function filterByCompany(company) {
+            const currentDepartment = '@Model.SelectedDepartment';
+            let url = '@Url.Action("Index")';
+
+            const params = new URLSearchParams();
+            if (currentDepartment) {
+                params.append('department', currentDepartment);
+            }
+            if (company) {
+                params.append('company', company);
+            }
+
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
+
+            window.location.href = url;
+        }
+
+        @functions {
+                public string GetRankClass(string rank)
+                {
+                    return rank switch
+                    {
+                        "Excellent" => "rank-outstanding",  
+                        "Outstanding" => "rank-outstanding",
+                        "Very Good" => "rank-verygood",
+                        "Good" => "rank-good",
+                        "Acceptable" => "rank-acceptable",
+                        "Unacceptable" => "rank-unacceptable",
+                        _ => "bg-light text-dark"
+                    };
+                }
+            }
+    </script>
+}

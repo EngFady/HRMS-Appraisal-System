@@ -1,0 +1,1178 @@
+﻿@* Views/ManagersDashboard/SalaryAdjustmentRequests.cshtml *@
+@model emp_demo5.ViewModels.SalaryAdjustmentRequestsViewModel
+
+@{
+    ViewData["Title"] = "Salary Adjustment Requests";
+}
+
+<style>
+    /* ===== PROFESSIONAL EXECUTIVE DASHBOARD STYLES (Adapted) ===== */
+
+    /* Color Palette - Professional & Executive */
+    :root {
+        --primary-color: #1e3a8a; /* Blue for Promotions */
+        --info-color: #0e7490; /* Cyan/Teal for Salary */
+        --secondary-color: #0f766e;
+        --accent-color: #dc2626;
+        --success-color: #059669;
+        --warning-color: #d97706;
+        --neutral-light: #f9fafb;
+        --neutral-border: #e5e7eb;
+        --text-primary: #111827;
+        --text-secondary: #6b7280;
+    }
+
+    body {
+        background-color: var(--neutral-light);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    }
+
+    /* ===== HEADER SECTION ===== */
+    .page-header {
+        /* This will be overridden by inline style for Salary */
+        background: linear-gradient(135deg, var(--primary-color) 0%, #1e40af 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+        .page-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header p {
+            margin: 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .header-controls {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-header {
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+    .btn-download {
+        background: var(--success-color);
+        color: white;
+    }
+
+        .btn-download:hover {
+            background: #047857;
+        }
+
+    /* ===== SUMMARY CARD ===== */
+    .summary-card {
+        background: white;
+        border: 1px solid var(--neutral-border);
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-info h5 {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .summary-count {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--info-color); /* ADAPTED: Use info color */
+        margin: 0;
+    }
+
+    .summary-description {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0.5rem 0 0 0;
+    }
+
+    .summary-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-select-all {
+        background: var(--warning-color);
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.375rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-select-all:hover {
+            background: #b45309;
+        }
+
+    /* ===== REQUEST CARD - COMPACT PROFESSIONAL ===== */
+    /* Renamed .promotion-card to .request-card */
+    .request-card {
+        background: white;
+        border: 1px solid var(--neutral-border);
+        border-radius: 0.5rem;
+        margin-bottom: 0.75rem;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+        .request-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: var(--info-color); /* ADAPTED: Use info color */
+        }
+
+    /* Card Header - Employee Info */
+    .card-header-exec {
+        /* This will be overridden by inline style for Salary */
+        background: linear-gradient(90deg, var(--primary-color) 0%, #1e40af 100%);
+        color: white;
+        padding: 0.75rem 1rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .employee-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .employee-info h6 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .employee-meta {
+        font-size: 0.75rem;
+        opacity: 0.9;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+        .employee-meta span {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            white-space: nowrap;
+        }
+
+    .header-badges-exec {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .badge-exec {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.25rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Card Body - Compact Grid Layout */
+    .card-body-exec {
+        padding: 0.75rem 1rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.75rem;
+        background: var(--neutral-light);
+    }
+
+    .info-block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .info-label {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .info-value {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+        .info-value.secondary {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+    .level-transition {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.875rem;
+    }
+
+    .level-badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .level-badge.current {
+            background: #e5e7eb;
+            color: var(--text-primary);
+        }
+
+        /* ADAPTED: Renamed .proposed to .badge-proposed */
+        .level-badge.badge-proposed {
+            background: var(--info-color); /* ADAPTED: Use info color */
+            color: white;
+        }
+
+        /* Kept for promotion page compatibility */
+        .level-badge.proposed {
+            background: var(--success-color);
+            color: white;
+        }
+
+
+    .arrow-icon {
+        font-size: 0.65rem;
+        color: var(--text-secondary);
+    }
+
+    .score-display {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .score-item {
+        background: white;
+        border: 1px solid var(--neutral-border);
+        padding: 0.35rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .score-label {
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .score-value {
+        color: var(--primary-color); /* Keep this blue for scores */
+        font-weight: 700;
+    }
+
+    .approval-badge {
+        background: var(--success-color);
+        color: white;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    /* Justification Section */
+    .justification-section {
+        background: #fef3c7;
+        border-left: 3px solid var(--warning-color);
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.25rem;
+        font-size: 0.8rem;
+        color: #78350f;
+        grid-column: 1 / -1;
+        line-height: 1.4;
+    }
+
+    .justification-label {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    /* Card Footer - Actions */
+    .card-footer-exec {
+        background: white;
+        border-top: 1px solid var(--neutral-border);
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-check-exec {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin: 0;
+    }
+
+        .form-check-exec input {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .form-check-exec label {
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--success-color); /* Default approve color */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+    /* ADAPTED: Added style for info-colored approve label */
+    .form-check-approve-info label {
+        color: var(--info-color);
+    }
+
+    .form-check-reject label {
+        color: var(--accent-color);
+    }
+
+    .btn-action {
+        padding: 0.4rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .btn-view-report {
+        background: white;
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+    }
+
+        .btn-view-report:hover {
+            background: #eff6ff;
+        }
+
+    .spacer {
+        flex: 1;
+    }
+
+    /* Rejection Reason Section */
+    .rejection-section {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 0.375rem;
+        padding: 0.75rem;
+        grid-column: 1 / -1;
+        display: none;
+    }
+
+        .rejection-section.show {
+            display: block;
+        }
+
+    .rejection-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--accent-color);
+        margin-bottom: 0.5rem;
+        display: block;
+        text-transform: uppercase;
+    }
+
+    .rejection-section textarea {
+        width: 100%;
+        min-height: 70px;
+        padding: 0.5rem;
+        border: 1px solid #fca5a5;
+        border-radius: 0.25rem;
+        font-size: 0.8rem;
+        font-family: inherit;
+        resize: vertical;
+    }
+
+        .rejection-section textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+    .rejection-hint {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-top: 0.35rem;
+    }
+
+    /* ===== SUBMIT SECTION ===== */
+    .submit-section {
+        background: white;
+        border: 1px solid var(--neutral-border);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+        text-align: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-submit {
+        background: var(--info-color); /* ADAPTED: Use info color */
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 0.375rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-submit:hover {
+            background: #0e7490; /* ADAPTED: Darker info color */
+            box-shadow: 0 4px 12px rgba(14, 116, 144, 0.3);
+        }
+
+    .submit-warning {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        background: white;
+        border: 1px solid var(--neutral-border);
+        border-radius: 0.5rem;
+        padding: 3rem 2rem;
+        text-align: center;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h4 {
+        font-size: 1.125rem;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    /* ===== ALERTS ===== */
+    .alert-exec {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        border: 1px solid;
+    }
+
+    .alert-success {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #065f46;
+    }
+
+    .alert-danger {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #7f1d1d;
+    }
+
+    .alert-icon {
+        font-size: 1.25rem;
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+    }
+
+    .alert-content {
+        flex: 1;
+    }
+
+    .alert-close {
+        background: none;
+        border: none;
+        font-size: 1.25rem;
+        cursor: pointer;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+        flex-shrink: 0;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* ===== CUSTOM MODAL ===== */
+    .custom-modal {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+        align-items: center; /* Vertical center */
+        justify-content: center; /* Horizontal center */
+    }
+
+    .custom-modal-content {
+        background-color: #fff;
+        margin: auto; /* Centered */
+        padding: 2rem;
+        border: 1px solid var(--neutral-border);
+        width: 90%;
+        max-width: 500px;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: left;
+    }
+
+    .custom-modal-message {
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin-top: 0;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+        white-space: pre-wrap; /* Respect newlines from JS */
+    }
+
+    .custom-modal-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    .custom-modal-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .custom-modal-btn-cancel {
+        background: white;
+        color: var(--text-secondary);
+        border: 1px solid var(--neutral-border);
+    }
+
+        .custom-modal-btn-cancel:hover {
+            background-color: #f9fafb;
+        }
+
+    .custom-modal-btn-ok {
+        background-color: var(--info-color); /* ADAPTED: Use info color */
+        color: white;
+    }
+
+        .custom-modal-btn-ok:hover {
+            background-color: #0e7490; /* ADAPTED: Darker info color */
+        }
+
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 1024px) {
+        .card-body-exec {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+        .header-controls {
+            flex-direction: column;
+        }
+
+        .btn-header {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .summary-card {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .summary-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-select-all {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .card-header-exec {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .header-badges-exec {
+            justify-content: flex-start;
+        }
+
+        .card-body-exec {
+            grid-template-columns: 1fr;
+        }
+
+        .card-footer-exec {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-group {
+            width: 100%;
+        }
+        /* Ensure approve/reject don't stack in mobile */
+        .card-footer-exec {
+            flex-direction: row; /* Revert to row for footer */
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            width: auto; /* Revert button width */
+            justify-content: center;
+        }
+
+        .spacer {
+            display: block; /* Ensure spacer works */
+        }
+
+        .btn-view-report {
+            margin-left: auto;
+        }
+    }
+</style>
+
+<div class="container-fluid" style="padding: 2rem 1rem;">
+    <!-- Page Header -->
+    <div class="page-header" style="background: linear-gradient(135deg, var(--info-color) 0%, #0891b2 100%);">
+        <h1>
+            <i class="fas fa-money-bill-wave"></i>Salary Adjustment Requests
+        </h1>
+        <p>Review and process employee salary adjustment recommendations</p>
+        <div class="header-controls">
+            <a href="@Url.Action("Index", "ManagersDashboard")" class="btn-header btn-back">
+                <i class="fas fa-arrow-left"></i>Back to Dashboard
+            </a>
+            @if (Model.SalaryAdjustmentRequests.Any())
+            {
+                <a href="@Url.Action("DownloadSalaryAdjustmentRequests")" class="btn-header btn-download">
+                    <i class="fas fa-download"></i>Download Excel
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-exec alert-success">
+            <div class="alert-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="alert-content">@TempData["SuccessMessage"]</div>
+            <button type="button" class="alert-close" onclick="this.parentElement.style.display='none';">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert-exec alert-danger">
+            <div class="alert-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="alert-content">@TempData["ErrorMessage"]</div>
+            <button type="button" class="alert-close" onclick="this.parentElement.style.display='none';">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    <!-- Empty State -->
+    @if (!Model.SalaryAdjustmentRequests.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+            <h4>No Pending Salary Adjustment Requests</h4>
+            <p>There are currently no salary adjustment requests awaiting your review.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Summary Card -->
+        <div class="summary-card">
+            <div class="summary-info">
+                <h5><i class="fas fa-list-check"></i> Pending Requests</h5>
+                <p class="summary-count">@Model.SalaryAdjustmentRequests.Count</p>
+                <p class="summary-description">Review each request and provide your decision</p>
+            </div>
+            <div class="summary-actions">
+                <button type="button" class="btn-select-all" onclick="selectAllApprovals()">
+                    <i class="fas fa-check-double"></i>Select All for Approval
+                </button>
+            </div>
+        </div>
+
+        <!-- Salary Adjustment Requests Form -->
+        <form method="post" asp-action="ProcessSalaryAdjustments" id="salaryAdjustmentForm">
+            @Html.AntiForgeryToken()
+
+            @foreach (var request in Model.SalaryAdjustmentRequests)
+            {
+                <div class="request-card">
+                    <!-- Card Header -->
+                    <div class="card-header-exec" style="background: linear-gradient(90deg, var(--info-color) 0%, #0e7490 100%);">
+                        <div class="employee-header">
+                            <div class="employee-info">
+                                <h6>@request.EmployeeFullName</h6>
+                                <div class="employee-meta">
+                                    <span>@request.EmployeeHrCode</span>
+                                    <span>@request.Department</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="header-badges-exec">
+                            <span class="badge-exec">@request.Unit</span>
+                            @if (!string.IsNullOrEmpty(request.FirstApproverName))
+                            {
+                                <span class="badge-exec" style="background: rgba(16, 185, 129, 0.3);">
+                                    <i class="fas fa-check"></i> 1st Approved
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body-exec">
+                        <!-- Position -->
+                        <div class="info-block">
+                            <span class="info-label"><i class="fas fa-briefcase"></i> Position</span>
+                            <span class="info-value">@request.Title</span>
+                        </div>
+
+                        <!-- Current Level -->
+                        <div class="info-block">
+                            <span class="info-label"><i class="fas fa-layer-group"></i> Current Level</span>
+                            <span class="level-badge current">@request.CurrentLevel</span>
+                        </div>
+
+                        <!-- Requested Adjustment -->
+                        <div class="info-block">
+                            <span class="info-label"><i class="fas fa-percent"></i> Requested Adjustment</span>
+                            @if (request.RequestedAdjustment == emp_demo5.Models.SalaryAdjustmentOption.FivePercent)
+                            {
+                                <span class="level-badge badge-proposed" style="background: var(--warning-color);">5% Increase</span>
+                            }
+                            else if (request.RequestedAdjustment == emp_demo5.Models.SalaryAdjustmentOption.TenPercent)
+                            {
+                                <span class="level-badge badge-proposed">10% Increase</span>
+                            }
+                        </div>
+
+                        <!-- Recommended By -->
+                        <div class="info-block">
+                            <span class="info-label"><i class="fas fa-user-check"></i> Recommended By</span>
+                            <span class="info-value">@request.SalaryAdjustementRecommendByName</span>
+                            @if (request.SalaryAdjustementRecommendedDate.HasValue)
+                            {
+                                <span class="info-value secondary">@request.SalaryAdjustementRecommendedDate.Value.ToString("MMM dd, yyyy")</span>
+                            }
+                        </div>
+
+                        <!-- Evaluation Date -->
+                        <div class="info-block">
+                            <span class="info-label"><i class="fas fa-calendar"></i> Evaluation Date</span>
+                            <span class="info-value">@request.EvaluationDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+
+                        <!-- Performance Scores -->
+                        <div class="info-block">
+                            <span class="info-label"><i class="fas fa-chart-line"></i> Performance</span>
+                            <div class="score-display">
+                                <div class="score-item">
+                                    <span class="score-label">Competency:</span>
+                                    <span class="score-value">@request.CompetencyScore</span>
+                                </div>
+                                <div class="score-item">
+                                    <span class="score-label">KPI:</span>
+                                    <span class="score-value">@request.KpiScore</span>
+                                </div>
+                                <div class="score-item">
+                                    <span class="score-label">Adherence:</span>
+                                    <span class="score-value">@request.AdherenceScore</span>
+                                </div>
+                                <div class="score-item">
+                                    <span class="score-label">Total:</span>
+                                    <span class="score-value">@request.TotalScore</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- First Approval Info -->
+                        @if (!string.IsNullOrEmpty(request.FirstApproverName))
+                        {
+                            <div class="info-block">
+                                <span class="info-label"><i class="fas fa-user-shield"></i> 1st Approval</span>
+                                <div class="approval-badge">
+                                    <i class="fas fa-check-circle"></i>
+                                    @request.FirstApproverName
+                                    @if (request.FirstApprovalDate.HasValue)
+                                    {
+                                        <span>(@request.FirstApprovalDate.Value.ToString("MMM dd"))</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Justification -->
+                        @if (!string.IsNullOrWhiteSpace(request.AdjustmentJustification))
+                        {
+                            <div class="justification-section">
+                                <span class="justification-label"><i class="fas fa-comment-dots"></i> Justification</span>
+                                <span>@request.AdjustmentJustification</span>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Card Footer - Actions -->
+                    <div class="card-footer-exec">
+                        <div class="action-group">
+                            <div class="form-check-exec form-check-approve-info">
+                                <input class="approval-checkbox"
+                                       type="checkbox"
+                                       name="approvedIds"
+                                       value="@request.SubmissionIdentifier"
+                                       id="approve_@request.SubmissionIdentifier"
+                                       onchange="handleApprovalChange(this)">
+                                <label for="approve_@request.SubmissionIdentifier">
+                                    <i class="fas fa-check-circle"></i> Approve
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="action-group">
+                            <div class="form-check-exec form-check-reject">
+                                <input class="rejection-checkbox"
+                                       type="checkbox"
+                                       id="reject_@request.SubmissionIdentifier"
+                                       onchange="toggleRejectionReason('@request.SubmissionIdentifier', this)">
+                                <label for="reject_@request.SubmissionIdentifier">
+                                    <i class="fas fa-times-circle"></i> Reject
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="spacer"></div>
+
+                        @* Removed "View Report" button as it wasn't in the original salary file *@
+                    </div>
+
+                    <!-- Rejection Reason Section -->
+                    <div id="rejection_@request.SubmissionIdentifier" class="rejection-section">
+                        <label class="rejection-label">
+                            <i class="fas fa-exclamation-triangle"></i> Rejection Reason (Required)
+                        </label>
+                        <textarea class="rejection-textarea"
+                          name="rejectionReasons[@request.SubmissionIdentifier]"
+                          placeholder="Provide a detailed reason for rejecting this adjustment request..."
+                          maxlength="4000"></textarea>
+                        <div class="rejection-hint">This reason will be recorded and communicated.</div>
+                    </div>
+                </div>
+            }
+
+            <!-- Submit Section -->
+            <div class="submit-section">
+                <button type="submit" class="btn-submit" onclick="event.preventDefault(); validateAndSubmit();">
+                    <i class="fas fa-paper-plane"></i>Submit Decisions
+                </button>
+                <div class="submit-warning">
+                    <i class="fas fa-info-circle"></i>
+                    Please review all your decisions before submitting. This action cannot be undone.
+                </div>
+            </div>
+        </form>
+    }
+</div>
+
+<!-- Custom Modal for Alerts/Confirmations -->
+<div id="customModal" class="custom-modal">
+    <div class="custom-modal-content">
+        <p id="customModalMessage" class="custom-modal-message"></p>
+        <div id="customModalButtons" class="custom-modal-buttons">
+            <button id="customModalBtnCancel" class="custom-modal-btn custom-modal-btn-cancel">Cancel</button>
+            <button id="customModalBtnOK" class="custom-modal-btn custom-modal-btn-ok">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Custom Alert/Confirm Functions (Replaces alert/confirm) ---
+    let _confirmResolve = null;
+    const modal = document.getElementById('customModal');
+    const modalMessage = document.getElementById('customModalMessage');
+    const modalBtnCancel = document.getElementById('customModalBtnCancel');
+    const modalBtnOK = document.getElementById('customModalBtnOK');
+
+
+    function showCustomAlert(message) {
+        modalMessage.innerText = message;
+        modalBtnCancel.style.display = 'none';
+        modalBtnOK.innerText = 'OK';
+        modal.style.display = 'flex';
+
+        modalBtnOK.onclick = () => {
+            modal.style.display = 'none';
+        };
+        modalBtnCancel.onclick = null; // Clear previous listener
+    }
+
+    function showCustomConfirm(message) {
+        return new Promise((resolve) => {
+            _confirmResolve = resolve;
+            modalMessage.innerText = message;
+            modalBtnCancel.style.display = 'inline-flex';
+            modalBtnOK.innerText = 'Proceed';
+            modal.style.display = 'flex';
+
+            modalBtnOK.onclick = () => {
+                modal.style.display = 'none';
+                if (_confirmResolve) _confirmResolve(true);
+            };
+
+            modalBtnCancel.onclick = () => {
+                modal.style.display = 'none';
+                if (_confirmResolve) _confirmResolve(false);
+            };
+        });
+    }
+    // --- End Custom Alert/Confirm ---
+
+
+    function toggleRejectionReason(submissionId, checkbox) {
+        const rejectionDiv = document.getElementById('rejection_' + submissionId);
+        const approvalCheckbox = document.getElementById('approve_' + submissionId);
+
+        if (checkbox.checked) {
+            // User is checking "Reject"
+            rejectionDiv.classList.add('show');
+            if (approvalCheckbox.checked) {
+                approvalCheckbox.checked = false;
+            }
+        } else {
+            // User is unchecking "Reject"
+            rejectionDiv.classList.remove('show');
+            const textarea = rejectionDiv.querySelector('textarea');
+            if (textarea) textarea.value = '';
+        }
+    }
+
+    function handleApprovalChange(checkbox) {
+        if (checkbox.checked) {
+            const submissionId = checkbox.value;
+            const rejectionDiv = document.getElementById('rejection_' + submissionId);
+            const rejectionCheckbox = document.getElementById('reject_' + submissionId); // Get the new reject checkbox
+
+            if (rejectionCheckbox) {
+                rejectionCheckbox.checked = false; // Uncheck it
+            }
+
+            if (rejectionDiv && rejectionDiv.classList.contains('show')) {
+                rejectionDiv.classList.remove('show');
+                const textarea = rejectionDiv.querySelector('textarea');
+                if (textarea) textarea.value = '';
+            }
+        }
+    }
+
+    function selectAllApprovals() {
+        const checkboxes = document.querySelectorAll('.approval-checkbox');
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = !allChecked;
+            handleApprovalChange(checkbox); // Ensure mutual exclusion logic fires
+        });
+    }
+
+    async function validateAndSubmit() {
+        const form = document.getElementById('salaryAdjustmentForm');
+        // Disable submit button to prevent double-clicks
+        const submitButton = form.querySelector('.btn-submit');
+        submitButton.disabled = true;
+        submitButton.style.opacity = '0.7';
+
+        const isValid = await validateForm();
+        if (isValid) {
+            form.submit();
+        } else {
+            // Re-enable button if validation fails
+            submitButton.disabled = false;
+            submitButton.style.opacity = '1';
+        }
+    }
+
+    async function validateForm() {
+        const approvalCheckboxes = document.querySelectorAll('input[name="approvedIds"]:checked');
+        const rejectionTextareas = document.querySelectorAll('textarea[name^="rejectionReasons"]');
+
+        let hasApprovals = approvalCheckboxes.length > 0;
+        let hasRejections = false;
+        let hasEmptyRejectionReasons = false;
+
+        rejectionTextareas.forEach(textarea => {
+            const rejectionDiv = textarea.closest('[id^="rejection_"]');
+            const rejectCheckbox = document.getElementById('reject_' + rejectionDiv.id.split('_')[1]);
+
+            if (rejectCheckbox && rejectCheckbox.checked) {
+                if (rejectionDiv && rejectionDiv.classList.contains('show')) {
+                    if (textarea.value.trim() !== '') {
+                        hasRejections = true;
+                    } else {
+                        hasEmptyRejectionReasons = true;
+                    }
+                }
+            }
+        });
+
+        if (!hasApprovals && !hasRejections) {
+            showCustomAlert('Please select at least one salary adjustment request to approve or reject.');
+            return false;
+        }
+
+        if (hasEmptyRejectionReasons) {
+            showCustomAlert('Please provide a reason for all selected rejection decisions.');
+            return false;
+        }
+
+        let message = 'You are about to submit:\n';
+        if (hasApprovals) {
+            message += `- ${approvalCheckboxes.length} approval(s)\n`;
+        }
+        if (hasRejections) {
+            const rejectionCount = Array.from(rejectionTextareas).filter(ta => {
+                const div = ta.closest('[id^="rejection_"]');
+                const cb = document.getElementById('reject_' + div.id.split('_')[1]);
+                return cb && cb.checked && ta.value.trim() !== '';
+            }).length;
+            message += `- ${rejectionCount} rejection(s)\n`;
+        }
+        message += '\nThis action cannot be undone. Do you want to proceed?';
+
+        const userConfirmed = await showCustomConfirm(message);
+        return userConfirmed;
+    }
+</script>
+

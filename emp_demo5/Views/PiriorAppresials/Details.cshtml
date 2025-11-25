@@ -1,0 +1,211 @@
+﻿@model emp_demo5.Models.PiriorAppresial
+
+@{
+    ViewData["Title"] = "Prior Appraisal Details";
+    int currentYear = DateTime.Now.Year;
+}
+
+<style>
+    /* Custom styles adapted from other views */
+    :root {
+        --amc-green: #1abc9c;
+        --amc-orange: #f39c12;
+        --amc-dark-green: #16a085;
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-dark-gray: #333333;
+    }
+
+    .details-container {
+        background-color: var(--amc-light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--amc-green) 0%, var(--amc-orange) 100%);
+        border-radius: 0.5rem;
+        color: var(--amc-white);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .details-card {
+        background-color: var(--amc-white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+    }
+
+    .details-section {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--amc-medium-gray);
+    }
+
+        .details-section:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--amc-dark-green);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--amc-orange);
+        display: inline-block;
+    }
+
+    .employee-info-display {
+        background-color: #f9f9f9;
+        padding: 1rem;
+        border-radius: 0.35rem;
+        border: 1px solid var(--amc-medium-gray);
+    }
+
+        .employee-info-display h5 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--amc-dark-green);
+        }
+
+        .employee-info-display p {
+            margin: 0;
+            color: var(--amc-dark-gray);
+        }
+
+    .score-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .score-item {
+        background-color: #f9f9f9;
+        padding: 1rem;
+        border-radius: 0.35rem;
+        text-align: center;
+        border-left: 4px solid var(--amc-green);
+    }
+
+    .score-year {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--amc-dark-gray);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .score-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--amc-dark-green);
+    }
+
+    .btn-edit {
+        background-color: var(--amc-orange);
+        color: var(--amc-white);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+        .btn-edit:hover {
+            background-color: #e68a00; /* Darker orange */
+            transform: translateY(-2px);
+        }
+
+    .back-link {
+        display: inline-block;
+        color: var(--amc-dark-gray);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        background-color: var(--amc-medium-gray);
+        transition: all 0.2s ease;
+    }
+
+        .back-link:hover {
+            background-color: #c8c8c8;
+            text-decoration: none;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Prior Appraisal Details</h1>
+    <p class="page-subtitle">A summary of historical appraisal data for the selected employee.</p>
+</div>
+
+<div class="details-container">
+    <div class="details-card">
+        <div class="details-section">
+            <h3 class="section-title">Employee Information</h3>
+            <div class="employee-info-display">
+                <h5>@Model.Employee?.FullName</h5>
+                <p>HR Code: @Model.HrCode</p>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <h3 class="section-title">Historical Appraisal Scores</h3>
+            <div class="score-grid">
+                <div class="score-item">
+                    <span class="score-year">@(currentYear - 5) Score</span>
+                    <span class="score-value">@(Model.FirstYear?.ToString("0.##'%'") ?? "N/A")</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-year">@(currentYear - 4) Score</span>
+                    <span class="score-value">@(Model.SecondYear?.ToString("0.##'%'") ?? "N/A")</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-year">@(currentYear - 3) Score</span>
+                    <span class="score-value">@(Model.ThirdYear?.ToString("0.##'%'") ?? "N/A")</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-year">@(currentYear - 2) Score</span>
+                    <span class="score-value">@(Model.FourthYear?.ToString("0.##'%'") ?? "N/A")</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-year">@(currentYear - 1) Score</span>
+                    <span class="score-value">@(Model.FifthYear?.ToString("0.##'%'") ?? "N/A")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a asp-action="Index" class="back-link">Back to List</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-edit">Edit Record</a>
+        </div>
+    </div>
+</div>

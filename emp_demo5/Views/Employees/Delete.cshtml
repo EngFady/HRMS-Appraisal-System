@@ -1,0 +1,142 @@
+﻿@model emp_demo5.Models.Employee
+
+@{
+    ViewData["Title"] = "Delete Employee";
+}
+
+<style>
+    /* AMC Color Palette */
+    :root {
+        --amc-dark-blue: #003087;
+        --amc-light-blue: #0070BA;
+        --amc-gold: #FFB81C;
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-dark-gray: #333333;
+        --amc-danger: #dc3545;
+        --amc-danger-hover: #c82333;
+    }
+
+    .delete-container {
+        background-color: var(--amc-light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--amc-danger) 0%, var(--amc-danger-hover) 100%);
+        border-radius: 0.5rem;
+        color: var(--amc-white);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .delete-card {
+        background-color: var(--amc-white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+        text-align: center;
+    }
+
+    .warning-text {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--amc-dark-gray);
+        margin-bottom: 1.5rem;
+    }
+
+    .employee-info {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 2rem;
+    }
+
+    .btn {
+        display: inline-block;
+        font-weight: 600;
+        text-align: center;
+        vertical-align: middle;
+        cursor: pointer;
+        border: 1px solid transparent;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        border-radius: 0.35rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-danger {
+        color: var(--amc-white);
+        background-color: var(--amc-danger);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+        .btn-danger:hover {
+            background-color: var(--amc-danger-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    .btn-secondary {
+        color: var(--amc-dark-blue);
+        background-color: transparent;
+        border-color: var(--amc-dark-blue);
+    }
+
+        .btn-secondary:hover {
+            background-color: var(--amc-dark-blue);
+            color: var(--amc-white);
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">🗑️ Delete Employee</h1>
+</div>
+
+<div class="delete-container">
+    <div class="delete-card">
+        <p class="warning-text">Are you sure you want to permanently delete the following employee?</p>
+        <p class="employee-info">@Model.FullName (@Model.HrCode)</p>
+        @if (Model.CompanyName.HasValue)
+        {
+            <p class="warning-text" style="margin-top:-1.5rem; margin-bottom: 2rem;">
+                <strong>Company:</strong> @Model.CompanyName
+            </p>
+        }
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <div class="action-buttons">
+                <input type="submit" value="Yes, Delete" class="btn btn-danger" />
+                <a asp-action="Index" class="btn btn-secondary">No, Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

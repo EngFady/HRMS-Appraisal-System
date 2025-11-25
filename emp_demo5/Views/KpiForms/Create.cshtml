@@ -1,0 +1,225 @@
+﻿@model emp_demo5.Models.KpiForm
+
+@{
+    ViewData["Title"] = "Create KPI Form";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .main-container {
+        padding: 2rem 0;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+    }
+
+    .section-divider {
+        background: #f8f9fa;
+        margin: 2rem 0;
+        padding: 1rem 1.5rem;
+        border-left: 4px solid #667eea;
+    }
+
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+        height: 58px;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+        .form-floating > .form-control:focus,
+        .form-floating > .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+</style>
+
+<div class="main-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="card form-card">
+                    <div class="card-body p-4 p-md-5">
+
+                        <div class="form-header">
+                            <h2 class="mb-2">Create New KPI Form</h2>
+                            <p class="mb-0 opacity-75">Define a new Key Performance Indicator evaluation form.</p>
+                        </div>
+
+                        <form asp-action="Create">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <div class="section-divider">
+                                <h6 class="section-title">Basic Information</h6>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input asp-for="FormName" class="form-control" placeholder="Form Name" />
+                                        <label asp-for="FormName"></label>
+                                        <span asp-validation-for="FormName" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input asp-for="KpiFormIdentifier" class="form-control" placeholder="Unique Identifier" />
+                                        <label asp-for="KpiFormIdentifier"></label>
+                                        <span asp-validation-for="KpiFormIdentifier" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select asp-for="DepartmentName" class="form-select">
+                                            <option value="">-- Select Department --</option>
+                                            @if (ViewBag.Departments != null)
+                                            {
+                                                foreach (var dept in ViewBag.Departments)
+                                                {
+                                                    <option value="@dept">@dept</option>
+                                                }
+                                            }
+                                        </select>
+                                        <label asp-for="DepartmentName"></label>
+                                        <span asp-validation-for="DepartmentName" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select asp-for="Title" class="form-select">
+                                            <option value="">-- Select Title --</option>
+                                            @if (ViewBag.Titles != null)
+                                            {
+                                                foreach (var title in ViewBag.Titles)
+                                                {
+                                                    <option value="@title">@title</option>
+                                                }
+                                            }
+                                        </select>
+                                        <label asp-for="Title"></label>
+                                        <span asp-validation-for="Title" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input asp-for="Section" class="form-control" placeholder="Section" />
+                                        <label asp-for="Section"></label>
+                                        <span asp-validation-for="Section" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input asp-for="Tag" class="form-control" placeholder="Tags (optional)" />
+                                        <label asp-for="Tag"></label>
+                                        <span asp-validation-for="Tag" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input asp-for="KpiText" class="form-control" placeholder="KPI Definition Text" />
+                                        <label asp-for="KpiText"></label>
+                                        <span asp-validation-for="KpiText" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-divider">
+                                <h6 class="section-title">Evaluation Assignment</h6>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select asp-for="EmployeeHrCode" class="form-select" asp-items="ViewBag.EmployeeHrCode">
+                                            <option value="">Choose employee...</option>
+                                        </select>
+                                        <label asp-for="EmployeeHrCode"></label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select asp-for="EvaluationHrCode" class="form-select" asp-items="ViewBag.EvaluationHrCode">
+                                            <option value="">Choose evaluator...</option>
+                                        </select>
+                                        <label asp-for="EvaluationHrCode"></label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <select asp-for="KpiId" class="form-select" asp-items="ViewBag.KpiId">
+                                            <option value="">Choose KPI...</option>
+                                        </select>
+                                        <label asp-for="KpiId"></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-divider">
+                                <h6 class="section-title">Performance Ranges</h6>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MinUnAcceptable" class="form-control" placeholder="Min Unacceptable" type="number" /><label asp-for="MinUnAcceptable"></label><span asp-validation-for="MinUnAcceptable" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MaxUnAcceptable" class="form-control" placeholder="Max Unacceptable" type="number" /><label asp-for="MaxUnAcceptable"></label><span asp-validation-for="MaxUnAcceptable" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MinAcceptable" class="form-control" placeholder="Min Acceptable" type="number" /><label asp-for="MinAcceptable"></label><span asp-validation-for="MinAcceptable" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MaxAcceptable" class="form-control" placeholder="Max Acceptable" type="number" /><label asp-for="MaxAcceptable"></label><span asp-validation-for="MaxAcceptable" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MinGood" class="form-control" placeholder="Min Good" type="number" /><label asp-for="MinGood"></label><span asp-validation-for="MinGood" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MaxGood" class="form-control" placeholder="Max Good" type="number" /><label asp-for="MaxGood"></label><span asp-validation-for="MaxGood" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MinVGood" class="form-control" placeholder="Min Very Good" type="number" /><label asp-for="MinVGood"></label><span asp-validation-for="MinVGood" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MaxVGood" class="form-control" placeholder="Max Very Good" type="number" /><label asp-for="MaxVGood"></label><span asp-validation-for="MaxVGood" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MinOutStanding" class="form-control" placeholder="Min Outstanding" type="number" /><label asp-for="MinOutStanding"></label><span asp-validation-for="MinOutStanding" class="text-danger small"></span></div></div>
+                                <div class="col-md-6"><div class="form-floating"><input asp-for="MaxOutStanding" class="form-control" placeholder="Max Outstanding" type="number" /><label asp-for="MaxOutStanding"></label><span asp-validation-for="MaxOutStanding" class="text-danger small"></span></div></div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top">
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Create Form
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

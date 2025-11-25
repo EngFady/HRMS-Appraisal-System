@@ -1,0 +1,40 @@
+﻿@using emp_demo5.Controllers
+@model DepartmentValidGroupsViewModel
+
+@{
+    ViewData["Title"] = $"Valid Assignment Groups - {Model.DepartmentName}";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@if (!Model.ValidGroups.Any())
+{
+    <div class="alert alert-info" role="alert">
+        There are no valid assignment groups for this department.
+    </div>
+}
+else
+{
+    foreach (var group in Model.ValidGroups)
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">@group.Title - @(group.Level ?? "N/A")</h5>
+                <span class="badge bg-success">Total Score: @group.TotalScore</span>
+            </div>
+            <div class="card-body">
+                <h6>Employees in this Group:</h6>
+                <ul class="list-group">
+                    @foreach (var employee in group.Employees)
+                    {
+                        <li class="list-group-item">@employee.FullName (HR Code: @employee.HrCode)</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+}
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary">Back to Dashboard</a>
+</div>

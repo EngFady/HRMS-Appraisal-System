@@ -1,0 +1,1281 @@
+﻿@using System.Security.Claims
+@using emp_demo5.ViewModels
+@model emp_demo5.ViewModels.FormReportViewModel
+
+@{
+    ViewData["Title"] = "Update Evaluation - AMC";
+
+    // Get current user's HR Code
+    var currentUserHrCodeClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+    int.TryParse(currentUserHrCodeClaim?.Value, out int currentUserHrCode);
+
+    // Check if current user is admin
+    bool isUserAdmin = Model.IsUserAdmin;
+
+    // User can edit if they are admin OR if they are the current approver
+    bool isCurrentUserTheApprover = Model.CurrentApproverHrCode == currentUserHrCode;
+    bool canEdit = isUserAdmin || isCurrentUserTheApprover;
+
+    // Determine if the evaluation is complete
+    bool isEvaluationComplete = Model.WorkflowStatus == (int)emp_demo5.Models.WorkflowStatus.Completed;
+
+    // The page should be read-only if the user cannot edit OR if it's complete
+    bool isReadOnly = !canEdit || isEvaluationComplete;
+
+    bool isFinalApprover = canEdit && !Model.EvaluationItems.Any(item => item.Id == 0);
+}
+
+@if (isUserAdmin && !isCurrentUserTheApprover)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Admin Access:</strong> You are viewing this evaluation as an administrator. The current approver is <strong>@Model.CurrentApproverName</strong>.
+    </div>
+}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* 1. NEW: Green/Orange Color Palette */
+    :root {
+        --theme-dark-green: #00584c;
+        --theme-light-green: #008373;
+        --theme-orange: #fca311;
+        --theme-white: #FFFFFF;
+        --theme-light-gray: #f8f9fa;
+        --theme-medium-gray: #dee2e6;
+        --theme-dark-gray: #495057;
+        --theme-success: #2a9d8f;
+        --theme-danger: #e76f51;
+        /* 4. NEW: Rank Background Colors */
+        --rank-unacceptable-bg: #e76f51;
+        --rank-acceptable-bg: #fca311;
+        --rank-good-bg: #a7c957;
+        --rank-vgood-bg: #2a9d8f;
+        --rank-outstanding-bg: #008373;
+        --rank-text-color: #FFFFFF;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--theme-light-gray);
+        font-size: 15px;
+    }
+
+    .evaluation-container {
+        max-width: 75rem;
+        margin: 1.25rem auto;
+        padding: 1.25rem;
+    }
+
+    .evaluation-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--theme-dark-green) 0%, var(--theme-light-green) 100%);
+        border-radius: 0.5rem;
+        color: var(--theme-white);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .evaluation-title {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .card {
+        background-color: var(--theme-white);
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--theme-medium-gray);
+        margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--theme-dark-green);
+        margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--theme-medium-gray);
+        background-color: #fcfcfc;
+        border-top-left-radius: 0.5rem;
+        border-top-right-radius: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+
+    @@media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .form-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--theme-dark-green);
+        margin-bottom: 0.5rem;
+    }
+
+    /* Select2 Styles */
+    .select2-container .select2-selection--single {
+        height: calc(1.5em + 1.5rem + 2px);
+        padding: 0.75rem;
+        border: 1px solid var(--theme-medium-gray);
+        border-radius: 0.35rem;
+    }
+
+    .select2-container--default.select2-container--disabled .select2-selection--single {
+        background-color: #e9ecef;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 1.5;
+        padding-left: 0;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: calc(1.5em + 1.5rem);
+    }
+
+    /* NEW: Employee Info Table Styles */
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+        .info-table th, .info-table td {
+            padding: 0.75rem;
+            border: 1px solid var(--theme-medium-gray);
+            vertical-align: middle;
+        }
+
+        .info-table th {
+            font-weight: 600;
+            background-color: rgba(0, 88, 76, 0.05);
+            text-align: left;
+            width: 20%;
+        }
+
+    /* NEW: Section Header for Competencies/KPIs */
+    .section-header {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--theme-dark-green);
+        margin-top: 2.5rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--theme-dark-green);
+    }
+
+    .question-card, .kpi-card {
+        background-color: var(--theme-white);
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--theme-medium-gray);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+
+    .question-header, .kpi-header {
+        background-color: rgba(0, 88, 76, 0.05);
+        padding: 0.875rem 1.25rem;
+        border-bottom: 1px solid var(--theme-medium-gray);
+    }
+
+    .question-text, .kpi-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--theme-dark-green);
+    }
+
+    .question-subtext {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+
+    .answer-section, .kpi-evaluation {
+        padding: 1.25rem;
+    }
+
+    .answer-grid, .kpi-evaluation-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    @@media (min-width: 1024px) {
+        .answer-grid {
+            grid-template-columns: 1fr 2fr;
+        }
+
+        .kpi-evaluation-grid {
+            grid-template-columns: 1fr 1fr 2fr;
+        }
+    }
+
+    /* UPDATED: Consistent Textarea styling */
+    .comment-textarea {
+        width: 100%;
+        min-height: 45px;
+        resize: vertical;
+    }
+
+    .rating-input, .kpi-score-input, .comment-textarea {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.35rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        background-color: #fff;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.075);
+    }
+
+    .rating-input, .kpi-score-input {
+        max-width: 120px;
+    }
+
+        .rating-input:focus, .kpi-score-input:focus, .comment-textarea:focus {
+            outline: none;
+            border-color: var(--theme-orange);
+            box-shadow: 0 0 0 3px rgba(252, 163, 17, 0.25);
+        }
+
+    .rating-scale {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    .kpi-bands-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+        background-color: #fcfcfc;
+    }
+
+    .kpi-band {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.75rem;
+        background-color: var(--theme-white);
+        border-radius: 0.25rem;
+        border: 1px solid var(--theme-medium-gray);
+    }
+
+    .action-button {
+        background-color: var(--theme-dark-green);
+        color: var(--theme-white);
+        font-weight: 600;
+        font-size: 1.1rem;
+        padding: 0.875rem 2.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .action-button:hover {
+            background-color: var(--theme-light-green);
+        }
+
+    .form-actions {
+        text-align: right;
+        margin-top: 2rem;
+    }
+
+    /* UPDATED: KPI Rank Box alignment */
+    .kpi-rank-box {
+        align-self: stretch;
+        min-height: 45px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transition: background-color 0.3s ease;
+    }
+
+    .rank-unacceptable {
+        background-color: var(--rank-unacceptable-bg);
+        color: var(--rank-text-color);
+    }
+
+    .rank-acceptable {
+        background-color: var(--rank-acceptable-bg);
+        color: var(--rank-text-color);
+    }
+
+    .rank-good {
+        background-color: var(--rank-good-bg);
+        color: var(--rank-text-color);
+    }
+
+    .rank-vgood {
+        background-color: var(--rank-vgood-bg);
+        color: var(--rank-text-color);
+    }
+
+    .rank-outstanding {
+        background-color: var(--rank-outstanding-bg);
+        color: var(--rank-text-color);
+    }
+
+    .score-error-message {
+        color: var(--theme-danger);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .rating-input:invalid, .kpi-score-input:invalid {
+        border-color: var(--theme-danger);
+        box-shadow: 0 0 0 3px rgba(231, 111, 81, 0.25);
+    }
+
+    .input-error {
+        border-color: var(--theme-danger) !important;
+        box-shadow: 0 0 0 3px rgba(231, 111, 81, 0.25) !important;
+    }
+
+    /* NEW: Enhanced Final Evaluation Styles matching StartEvaluation */
+    .promotion-section {
+        background: var(--theme-white);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 3px solid var(--theme-dark-green);
+        box-shadow: 0 8px 25px rgba(252, 163, 17, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .readonly-field {
+        background-color: #f0f0f0;
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+</style>
+
+<div class="evaluation-container">
+
+    <div class="evaluation-header">
+        <h1 class="evaluation-title">Employee Performance Appraisal - @DateTime.Now.Year</h1>
+    </div>
+
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info" role="alert">@TempData["InfoMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card">
+        <h2 class="card-header">Evaluated Employee</h2>
+        <div class="form-grid">
+            <div>
+                <label class="form-label">Evaluator</label>
+                <select asp-for="SelectedManagerId" asp-items="Model.Managers" style="width: 100%;" disabled></select>
+            </div>
+            <div>
+                <label class="form-label">Department</label>
+                <select asp-for="SelectedDepartment" asp-items="Model.Departments" style="width: 100%;" disabled></select>
+            </div>
+            <div>
+                <label class="form-label">Unit</label>
+                <select asp-for="SelectedUnit" asp-items="Model.Units" style="width: 100%;" disabled></select>
+            </div>
+            <div>
+                <label class="form-label">Employee</label>
+                <select asp-for="SelectedEmployeeId" asp-items="Model.Employees" style="width: 100%;" disabled></select>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.EmployeeDetails != null)
+    {
+        <form asp-action="UpdateEvaluation" asp-controller="Evaluations" method="post">
+
+            <input type="hidden" asp-for="SubmissionIdentifier" />
+
+            <div class="card">
+                <h3 class="card-header">Employee Information</h3>
+                <table class="info-table">
+                    <tr>
+                        <th>Employee Code</th>
+                        <td>@Model.EmployeeDetails.EmployeeCode</td>
+                        <th>Name</th>
+                        <td>@Model.EmployeeDetails.Name</td>
+                    </tr>
+                    <tr>
+                        <th>Starting Date</th>
+                        <td>@Model.EmployeeDetails.StartingDate?.ToString("dd/MM/yyyy")</td>
+                        <th>Sector</th>
+                        <td>@Model.EmployeeDetails.Sector</td>
+                    </tr>
+                    <tr>
+                        <th>Department</th>
+                        <td>@Model.EmployeeDetails.Department</td>
+                        <th>Unit</th>
+                        <td>@Model.EmployeeDetails.Unit</td>
+                    </tr>
+                    <tr>
+                        <th>Title</th>
+                        <td>@Model.EmployeeDetails.Title</td>
+                        <th>Level</th>
+                        <td>@Model.EmployeeDetails.Level</td>
+                    </tr>
+                    <tr>
+                        <th>Direct Manager</th>
+                        <td>@Model.EmployeeDetails.DirectManager</td>
+                        <th>Department Manager</th>
+                        <td>@Model.EmployeeDetails.DepartmentManager</td>
+                    </tr>
+                </table>
+            </div>
+
+            @if (Model.BioData != null)
+            {
+                <div class="card">
+
+                    <h3 class="card-header">Employee Work Pattern (%)</h3>
+                    <div style="padding: 1.5rem;
+                       max-width: 25rem; margin: auto;">
+                        <canvas id="bioDataPieChart"></canvas>
+                    </div>
+                    <div id="bioDataLegend" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; padding: 0 1.5rem 1.5rem 1.5rem;">
+                    </div>
+                </div>
+            }
+
+            @if (Model.PriorAppraisal != null)
+            {
+                <div class="card">
+                    <h3 class="card-header">Prior Years Appraisal Trend</h3>
+                    <div style="padding: 1.5rem;">
+                        <canvas id="priorAppraisalChart"></canvas>
+                    </div>
+                </div>
+            }
+
+            <h3 class="section-header">Evaluation Items</h3>
+
+            @{
+                var competencyItems = Model.EvaluationItems.OfType<CompetencyItemViewModel>().ToList();
+                var groupedCompetencies = competencyItems.GroupBy(c => c.Competency).ToList();
+                char sectionChar = 'A';
+            }
+
+            @foreach (var group in groupedCompetencies)
+            {
+                <h4 class="section-header">Section @(sectionChar++): @group.Key</h4>
+                @foreach (var competency in group)
+                {
+                    var originalIndex = Model.EvaluationItems.FindIndex(item => item.Id == competency.Id);
+                    <input type="hidden" name="EvaluationItems[@originalIndex].Id" value="@competency.Id" />
+                    <input type="hidden" name="EvaluationItems[@originalIndex].RecordId" value="@competency.RecordId" />
+                    <input type="hidden" name="EvaluationItems[@originalIndex].ItemType" value="Competency" />
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <div class="question-text">@competency.QuestionText</div>
+                            <div class="question-subtext">@competency.Competency</div>
+                        </div>
+                        <div class="answer-section">
+                            <div class="answer-grid">
+                                <div>
+                                    <label class="form-label">Rating (Max: @competency.MaxScore)</label>
+                                    <input type="number" name="EvaluationItems[@originalIndex].Rating" value="@competency.Rating" class="rating-input" min="0" max="@competency.MaxScore" @(isReadOnly ? "disabled" : "") />
+                                    <div class="rating-scale">
+                                        <span>0 = Not Observed</span>
+                                        <span>@competency.MaxScore = Excellent</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Manager's Comment</label>
+                                    <textarea name="EvaluationItems[@originalIndex].Comment" class="comment-textarea" rows="1" @(isReadOnly ? "readonly" : "")>@competency.Comment</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+            @{
+                var kpiItems = Model.EvaluationItems.OfType<KpiItemViewModel>().ToList();
+
+                var dynamicKpiItems = kpiItems.Where(k => k.RecordId >= 0).ToList();
+                var adherenceKpi = kpiItems.FirstOrDefault(k => k.RecordId < 0);
+            }
+
+            @*             @if (adherenceKpi != null)*@
+
+
+
+            @if (dynamicKpiItems.Any())
+            {
+                <h4 class="section-header">Section @(sectionChar++): KPIs</h4>
+                @foreach (var kpi in dynamicKpiItems)
+                {
+                    var originalIndex = Model.EvaluationItems.FindIndex(item => item.Id == kpi.Id);
+                    <input type="hidden" name="EvaluationItems[@originalIndex].Id" value="@kpi.Id" />
+                    <input type="hidden" name="EvaluationItems[@originalIndex].RecordId" value="@kpi.RecordId" />
+                    <input type="hidden" name="EvaluationItems[@originalIndex].ItemType" value="KPI" />
+
+                    <div class="kpi-card" data-min-unacceptable="@kpi.MinUnAcceptable" data-max-unacceptable="@kpi.MaxUnAcceptable" data-min-acceptable="@kpi.MinAcceptable" data-max-acceptable="@kpi.MaxAcceptable" data-min-good="@kpi.MinGood" data-max-good="@kpi.MaxGood" data-min-vgood="@kpi.MinVGood" data-max-vgood="@kpi.MaxVGood" data-min-outstanding="@kpi.MinOutStanding" data-max-outstanding="@kpi.MaxOutStanding">
+                        <div class="kpi-header">
+                            <div class="kpi-text">@kpi.KpiText</div>
+                        </div>
+                        <div class="kpi-bands-container">
+                            <span class="kpi-band"><strong>Unacceptable:</strong> @kpi.MinUnAcceptable - @kpi.MaxUnAcceptable</span>
+                            <span class="kpi-band"><strong>Acceptable:</strong> @kpi.MinAcceptable - @kpi.MaxAcceptable</span>
+                            <span class="kpi-band"><strong>Good:</strong> @kpi.MinGood - @kpi.MaxGood</span>
+                            <span class="kpi-band"><strong>V.Good:</strong> @kpi.MinVGood - @kpi.MaxVGood</span>
+                            <span class="kpi-band"><strong>Outstanding:</strong> @kpi.MinOutStanding - @kpi.MaxOutStanding</span>
+                        </div>
+                        <div class="kpi-evaluation">
+                            <div class="kpi-evaluation-grid">
+                                <div>
+                                    <label class="form-label">Actual Score</label>
+                                    <input type="number" name="EvaluationItems[@originalIndex].ActualScore" value="@kpi.ActualScore" class="kpi-score-input" min="@kpi.MinUnAcceptable" max="@kpi.MaxOutStanding" @(isReadOnly ? "disabled" : "") />
+                                </div>
+                                <div id="rank-box-@kpi.RecordId" class="kpi-rank-box">-</div>
+                                <div>
+                                    <label class="form-label">Comment</label>
+                                    <textarea name="EvaluationItems[@originalIndex].Comment" class="comment-textarea" rows="2" @(isReadOnly ? "readonly" : "")>@kpi.Comment</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+
+
+            @if (Model.ShowAdherenceSection == 1 && adherenceKpi != null)
+            {
+                <h4 class="section-header">Section @(sectionChar++): Adherence</h4>
+                var originalIndex = Model.EvaluationItems.FindIndex(item => item.Id == adherenceKpi.Id);
+                var isAdmin = ViewBag.IsAdmin as bool? ?? false;
+                var isAdherenceReadOnly = !isAdmin || isReadOnly;
+
+                <input type="hidden" name="EvaluationItems[@originalIndex].Id" value="@adherenceKpi.Id" />
+                <input type="hidden" name="EvaluationItems[@originalIndex].RecordId" value="@adherenceKpi.RecordId" />
+                <input type="hidden" name="EvaluationItems[@originalIndex].ItemType" value="KPI" />
+
+                <div class="kpi-card" data-min-unacceptable="@adherenceKpi.MinUnAcceptable" data-max-unacceptable="@adherenceKpi.MaxUnAcceptable" data-min-acceptable="@adherenceKpi.MinAcceptable" data-max-acceptable="@adherenceKpi.MaxAcceptable" data-min-good="@adherenceKpi.MinGood" data-max-good="@adherenceKpi.MaxGood" data-min-vgood="@adherenceKpi.MinVGood" data-max-vgood="@adherenceKpi.MaxVGood" data-min-outstanding="@adherenceKpi.MinOutStanding" data-max-outstanding="@adherenceKpi.MaxOutStanding">
+                    <div class="kpi-header">
+                        <div class="kpi-text">@adherenceKpi.KpiText</div>
+                    </div>
+                    <div class="kpi-bands-container">
+                        <span class="kpi-band"><strong>Unacceptable:</strong> @adherenceKpi.MinUnAcceptable - @adherenceKpi.MaxUnAcceptable</span>
+                        <span class="kpi-band"><strong>Acceptable:</strong> @adherenceKpi.MinAcceptable - @adherenceKpi.MaxAcceptable</span>
+                        <span class="kpi-band"><strong>Good:</strong> @adherenceKpi.MinGood - @adherenceKpi.MaxGood</span>
+                        <span class="kpi-band"><strong>V.Good:</strong> @adherenceKpi.MinVGood - @adherenceKpi.MaxVGood</span>
+                        <span class="kpi-band"><strong>Outstanding:</strong> @adherenceKpi.MinOutStanding - @adherenceKpi.MaxOutStanding</span>
+                    </div>
+                    <div class="kpi-evaluation">
+                        <div class="kpi-evaluation-grid">
+                            <div>
+                                <label class="form-label">Actual Score</label>
+                                <input type="number" id="adherenceScoreInput" name="EvaluationItems[@originalIndex].ActualScore" value="@adherenceKpi.ActualScore" class="kpi-score-input" min="@adherenceKpi.MinUnAcceptable" max="@adherenceKpi.MaxOutStanding" @(isAdherenceReadOnly ? "disabled" : "") />
+                            </div>
+                            <div id="rank-box-@adherenceKpi.RecordId" class="kpi-rank-box">-</div>
+                            <div>
+                                <label class="form-label">Comment</label>
+                                <textarea name="EvaluationItems[@originalIndex].Comment" class="comment-textarea" rows="2" @(isAdherenceReadOnly ? "readonly" : "")>@adherenceKpi.Comment</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="card" style="margin-top: 2rem;">
+                <h3 class="card-header">Performance Score Summary</h3>
+                <table class="info-table">
+                    <thead style="background-color: var(--theme-dark-green); color: var(--theme-white);">
+                        <tr>
+                            <th style="background-color: transparent; color: inherit;">Category</th>
+                            <th style="background-color: transparent; color: inherit; text-align: center; width: 30%;">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Competency Score</th>
+                            <td style="text-align: center;" id="competencyScoreDisplay">0</td>
+                        </tr>
+                        @if (Model.ShowKpiScoreSection == 1)
+                        {
+                            <tr>
+                                <th>KPI Score</th>
+                                <td style="text-align: center;" id="kpiScoreDisplay">0</td>
+                            </tr>
+                        }
+                        @if (Model.ShowAdherenceSection == 1)
+                        {
+                            <tr>
+                                <th>Adherence Score</th>
+                                <td style="text-align: center;" id="adherenceScoreDisplay">0</td>
+                            </tr>
+                        }
+                        <tr style="background-color: rgba(0, 88, 76, 0.1);">
+                            <th style="font-size: 1.1rem;">Total Score</th>
+                            <td style="text-align: center; font-weight: 700; font-size: 1.1rem;" id="totalScoreDisplay">0</td>
+                        </tr>
+                        <tr>
+                            <th style="font-size: 1.1rem;">Percentage</th>
+                            <td style="text-align: center; font-weight: 700; font-size: 1.1rem;" id="percentageScoreDisplay">0%</td>
+                        </tr>
+                        <tr style="background-color: var(--theme-orange);">
+                            <th style="font-size: 1.2rem; color: var(--theme-white); background-color: transparent;">Final Grade</th>
+                            <td style="text-align: center; font-weight: 700; font-size: 1.2rem; color: var(--theme-white);" id="gradeDisplay">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card" style="margin-top: 2rem; padding: 1.75rem;">
+                <h3 class="card-header" style="padding: 0; padding-bottom: 1.25rem;">Final Evaluation & Development Plans</h3>
+
+                <div class="promotion-section">
+                    <div style="
+                                         position: absolute;
+                                         top: -10px;
+                                         right: -10px;
+                                         width: 60px;
+                                         height: 60px;
+                                         background: var(--theme-dark-green);
+                                         transform: rotate(45deg);
+                                         opacity: 0.1;
+                                     "></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+                        <div style="text-align: center; margin-bottom: 1rem;">
+                            <h4 style="
+                                                color: var(--theme-dark-green);
+                                                font-size: 1.5rem;
+                                                font-weight: 700;
+                                                margin: 0;
+                                                text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+                                                display: flex;
+                                                align-items: center;
+                                                justify-content: center;
+                                                gap: 0.5rem;
+                                            ">
+                                PROMOTION RECOMMENDATION
+                            </h4>
+                            <p style="
+                                                color: var(--theme-dark-green);
+                                                font-size: 1rem;
+                                                margin: 0.5rem 0 0 0;
+                                                font-weight: 500;
+                                                opacity: 0.9;
+                                            "></p>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: start;">
+                            <div style="
+                                                background: rgba(255, 255, 255, 0.9);
+                                                border-radius: 0.5rem;
+                                                padding: 1.5rem;
+                                                border: 2px solid var(--theme-dark-green);
+                                                text-align: center;
+                                            ">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem;">
+                                    <input type="hidden" name="RecommendToPromote" value="0" />
+                                    <input type="checkbox"
+                                           name="RecommendToPromote"
+                                           value="1"
+                                           id="recommendToPromote"
+                                           style="
+                                                               width: 2rem;
+                                                               height: 2rem;
+                                                               accent-color: var(--theme-dark-green);
+                                                               transform: scale(1.2);
+                                                               cursor: pointer;
+                                                           "
+                                           @(Model.RecommendToPromote == 1 ? "checked" : "")
+                                           @(isReadOnly ? "disabled" : "")>
+                                    <label for="recommendToPromote"
+                                           style="
+                                                               font-size: 1.2rem;
+                                                               font-weight: 600;
+                                                               color: var(--theme-dark-green);
+                                                               margin: 0;
+                                                               cursor: pointer;
+                                                               text-align: left;
+                                                               line-height: 1.3;
+                                                           ">
+                                        Recommend Employee for<br>
+                                        <strong>Higher Position Promotion</strong>
+                                    </label>
+                                </div>
+                                <p style="
+                                                     font-size: 0.9rem;
+                                                     color: #666;
+                                                    margin: 0;
+                                                    font-style: italic;
+                                                "></p>
+                            </div>
+
+                            <div style="
+                                                 background: rgba(255, 255, 255, 0.9);
+                                                 border-radius: 0.5rem;
+                                                padding: 1.5rem;
+                                                border: 2px solid var(--theme-dark-green);
+                                            ">
+                                <label style="
+                                                    display: block;
+                                                    font-size: 1.1rem;
+                                                    font-weight: 600;
+                                                    color: var(--theme-dark-green);
+                                                    margin-bottom: 0.75rem;
+                                                    text-align: center;
+                                                    ">Promotion Justification & Reasoning</label>
+                                <textarea asp-for="PromotionJustification"
+                                          style="
+                                       width: 100%;
+                                       padding: 0.75rem;
+                                       border: 2px solid #ddd;
+                                       border-radius: 0.5rem;
+                                       font-size: 0.95rem;
+                                       min-height: 120px;
+                                       resize: vertical;
+                                       font-family: inherit;
+                                       transition: border-color 0.3s ease;
+                                   "
+                                          rows="5"
+                                          disabled="@isReadOnly"></textarea>
+                                <p style="
+                                                    font-size: 0.85rem;
+                                                    color: #666;
+                                                    margin: 0.5rem 0 0 0;
+                                                    font-style: italic;
+                                                "></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div style="
+                                         background: rgba(0, 88, 76, 0.05);
+                                         border-radius: 0.5rem;
+                                         padding: 1.5rem;
+                                         border-left: 4px solid var(--theme-dark-green);
+                                         ">
+                        <label asp-for="SalaryAdjustment"
+                               style="
+                                                 display: block;
+                                                 font-size: 1.1rem;
+                                                 font-weight: 600;
+                                                 color: var(--theme-dark-green);
+                                                 margin-bottom: 0.75rem;
+                                                 ">Salary Adjustment Recommendation</label>
+
+                        <select asp-for="SalaryAdjustment"
+                                id="salaryAdjustmentDropdown"
+                                asp-items="Html.GetEnumSelectList<emp_demo5.Models.SalaryAdjustmentOption>()"
+                                class="form-control"
+                                style="width: 100%;
+         padding: 0.65rem 0.75rem; border: 1px solid #ced4da; border-radius: 0.35rem; font-size: 0.95rem;"
+                                disabled="@isReadOnly">
+                            <option value="">-- Select an Option --</option>
+                        </select>
+
+                        <span asp-validation-for="SalaryAdjustment" class="text-danger"></span>
+                        <p style="
+                                                 font-size: 0.85rem;
+                                                 color: #666;
+                                                 margin: 0.5rem 0 0 0;
+                                                 font-style: italic;
+                                                 ">Recommend a salary adjustment based on performance.</p>
+                    </div>
+                    <div style="
+                                         background: rgba(42, 157, 143, 0.05);
+                                         border-radius: 0.5rem;
+                                         padding: 1.5rem;
+                                         border-left: 4px solid var(--theme-success);
+                                         ">
+                        <label asp-for="PlansAchieved"
+                               style="
+                                               display: block;
+                                               font-size: 1.1rem;
+                                               font-weight: 600;
+                                               color: var(--theme-success);
+                                               margin-bottom: 0.75rem;
+                                               ">What plans have you and the employee developed to build on present strengths?</label>
+                        <textarea asp-for="PlansAchieved"
+                                  class="comment-textarea"
+                                  rows="4"
+                                  disabled="@isReadOnly"></textarea>
+                        <span asp-validation-for="PlansAchieved" class="text-danger"></span>
+                    </div>
+                    <div style="
+                                         background: rgba(231, 111, 81, 0.05);
+                                         border-radius: 0.5rem;
+                                         padding: 1.5rem;
+                                         border-left: 4px solid var(--theme-danger);
+                                         ">
+                        <label asp-for="PlansImprovement"
+                               style="
+                                               display: block;
+                                               font-size: 1.1rem;
+                                               font-weight: 600;
+                                               color: var(--theme-danger);
+                                               margin-bottom: 0.75rem;
+                                               ">What plans have you and the employee established to work on areas requiring improvement?</label>
+                        <textarea asp-for="PlansImprovement"
+                                  class="comment-textarea"
+                                  rows="4"
+                                  disabled="@isReadOnly"></textarea>
+                        <span asp-validation-for="PlansImprovement" class="text-danger"></span>
+                    </div>
+                    <div style="
+                                         background: rgba(0, 88, 76, 0.05);
+                                         border-radius: 0.5rem;
+                                         padding: 1.5rem;
+                                         border-left: 4px solid var(--theme-dark-green);
+                                         ">
+                        <label asp-for="Recommomendations"
+                               style="
+                                               display: block;
+                                               font-size: 1.1rem;
+                                               font-weight: 600;
+                                               color: var(--theme-dark-green);
+                                               margin-bottom: 0.75rem;
+                                               ">Training & Course Recommendations</label>
+                        <textarea asp-for="Recommomendations"
+                                  class="comment-textarea"
+                                  placeholder="The Recommendations for courses or Trainings"
+                                  rows="4"
+                                  disabled="@isReadOnly"></textarea>
+                        <span asp-validation-for="Recommomendations" class="text-danger"></span>
+                        <p style="
+                                                 font-size: 0.85rem;
+                                                 color: #666;
+                                                 margin: 0.5rem 0 0 0;
+                                                 font-style: italic;
+                                                 ">Suggest courses, workshops, certifications, or skills training</p>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 2rem;">
+                    <h3 class="card-header">Workflow Status</h3>
+                    @if (isEvaluationComplete)
+                    {
+                        <p class="alert alert-success mb-0">✅ This evaluation has been finalized and is complete.</p>
+                    }
+                    else
+                    {
+                        <p class="alert alert-info mb-0">⏳ This evaluation is currently waiting for approval from: <strong>@Model.CurrentApproverName</strong></p>
+                    }
+                </div>
+
+                <div class="form-actions">
+                    @if (!isReadOnly)
+                    {
+                        if (isFinalApprover)
+                        {
+                            <button type="submit" name="action" value="saveDraft" class="action-button" style="background-color: #5a6268;">
+                                Update (Save Draft)
+                            </button>
+                            <button type="submit" name="action" value="finalize" class="action-button" style="margin-left: 1rem; background-color: var(--theme-success);"
+                                    onclick="return confirm('Are you sure you want to finalize this evaluation? This action cannot be undone.');">
+                                Finalize Evaluation
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit" name="action" value="finalize" class="action-button">
+                                Submit and Forward to Next Manager
+                            </button>
+                        }
+                    }
+                </div>
+        </form>
+        @if (!Model.IsFirstApprover && !isReadOnly)
+        {
+            <form asp-action="RollbackEvaluation" asp-controller="Evaluations" method="post" style="margin-top: 1rem; text-align: right;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="submissionIdentifier" value="@Model.SubmissionIdentifier" />
+                <button type="submit" class="btn btn-warning" onclick="return confirm('Are you sure you want to roll back this evaluation to the previous manager?');">
+                    <i class="fas fa-undo"></i> Roll Back to Previous Manager
+                </button>
+            </form>
+        }
+    }
+</div>
+
+@section Scripts
+{
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function () { // --- VARIABLE INITIALIZATION ---
+
+               // // // let priorAppraisalChart = null; // <-- WAS 'priorApprasialCardt'
+
+                      let priorAppraisalChart = null; // <-- UNCOMMENT THIS
+                      const showKpiScoreSection = @(Model.ShowKpiScoreSection); // <-- ADD THIS
+                      const showAdherenceSection = @(Model.ShowAdherenceSection);
+               let originalChartLabels = [];
+               let originalChartData = [];
+               $('#managerDropdown, #departmentDropdown, #unitDropdown, #employeeDropdown').select2();
+               const recommendCheckbox = $('#recommendToPromote');
+               const justificationTextarea = $('textarea[name="PromotionJustification"]');
+               const salaryDropdown = $('#salaryAdjustmentDropdown');
+               const isPageReadOnly = @isReadOnly.ToString().ToLower();
+
+               // NEW: Prior Appraisal Data from ViewModel for validation
+               const hasPriorAppraisal = @Model.HasPriorAppraisal.ToString().ToLower();
+               const priorAppraisalFifthYear = @(Model.PriorAppraisalFifthYear?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0");
+
+
+               // REPLACED: Checkbox change handler with new validation logic from StartEvaluation
+               recommendCheckbox.on('change', function () {
+                   if (isPageReadOnly) return;
+
+                   const currentGrade = $('#gradeDisplay').text();
+
+                   if ($(this).is(':checked')) {
+                       if (currentGrade === 'Outstanding') {
+                           // Allow checking
+                       } else if (currentGrade === 'V. Good') {
+                           if (!hasPriorAppraisal) {
+                               $(this).prop('checked', false);
+                               alert('Promotion can only be recommended for "Very Good" employees who have prior appraisal data.');
+                               return;
+                           } else if (priorAppraisalFifthYear < 80) {
+                               $(this).prop('checked', false);
+                               alert('Promotion can only be recommended for "Very Good" employees whose prior year appraisal was also "Very Good" or higher.');
+                               return;
+                           }
+                       } else {
+                           $(this).prop('checked', false);
+                           alert('Promotion can only be recommended for employees with an "Outstanding" grade, or a "Very Good" grade with a prior "Very Good" appraisal.');
+                           return;
+                       }
+                       salaryDropdown.val('0').prop('disabled', true);
+                   } else {
+                       salaryDropdown.prop('disabled', false);
+                   }
+               });
+
+               // REPLACED: Salary dropdown change handler to re-evaluate promotion possibility
+               salaryDropdown.on('change', function () {
+                   if (isPageReadOnly) return;
+
+                   if ($(this).val() !== '0' && $(this).val() !== '') {
+                       recommendCheckbox.prop('checked', false).prop('disabled', true);
+                   } else {
+                       // Re-run the promotion validation to see if checkbox can be re-enabled
+                       updateAllScores();
+                   }
+               });
+
+               // --- CHART INITIALIZATION ---
+           @if (Model.BioData != null)
+           {
+                               <text>
+                                   const bioDataLabels = ['Working From Home', 'Working From Office', 'Sick Leave', 'Annual/Casual Leave', 'Other'];
+                                   const bioDataValues = [@Model.BioData.WorkingFromHome, @Model.BioData.WorkingFromOffice, @Model.BioData.SickLeave, @Model.BioData.AnnualCasualLeave, @Model.BioData.Other];
+                                   const bioDataColors = ['rgba(0, 131, 115, 0.8)', 'rgba(0, 88, 76, 0.8)', 'rgba(231, 111, 81, 0.8)', 'rgba(42, 157, 143, 0.8)', 'rgba(108, 117, 125, 0.8)'];
+                                   const legendContainer = document.getElementById('bioDataLegend');
+                                   legendContainer.innerHTML = '';
+                                   bioDataLabels.forEach((label, index) => {
+                                       const value = bioDataValues[index];
+                                       if (value > 0) {
+                                           const color = bioDataColors[index];
+                                           const legendItemHTML = `
+                                               <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+                                                   <span style="display: inline-block; width: 12px; height: 12px; background-color: ${color}; border-radius: 2px;"></span>
+                                                   <span>${label}: <strong>${value.toFixed(2)}%</strong></span>
+                                               </div>
+                                           `;
+                                           legendContainer.innerHTML += legendItemHTML;
+                                       }
+                                   });
+                                   new Chart(document.getElementById('bioDataPieChart'), {
+                                       type: 'pie',
+                                       data: {
+                                           labels: bioDataLabels,
+                                           datasets: [{
+                                               label: 'Work Pattern %',
+                                               data: bioDataValues,
+                                               backgroundColor: bioDataColors,
+                                               borderWidth: 2
+                                           }]
+                                       },
+                                       options: {
+                                           responsive: true,
+                                           plugins: {
+                                               legend: { display: false },
+                                               tooltip: { callbacks: { label: function(c) { return `${c.label}: ${c.parsed.toFixed(2)}%`; } } }
+                                           }
+                                       }
+                                   });
+                               </text>
+           }
+
+               // --- DYNAMIC PRIOR APPRAISAL CHART ---
+           @if (Model.PriorAppraisal != null)
+           {
+                               var chartLabels = new List<string>();
+                               var chartData = new List<string>();
+                               int currentYear = DateTime.Now.Year;
+                               var appraisal = Model.PriorAppraisal;
+
+                               // This code correctly includes 0% scores by only checking HasValue
+                               if (appraisal.FirstYear.HasValue) { chartLabels.Add((currentYear - 5).ToString()); chartData.Add(appraisal.FirstYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                               if (appraisal.SecondYear.HasValue) { chartLabels.Add((currentYear - 4).ToString()); chartData.Add(appraisal.SecondYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                               if (appraisal.ThirdYear.HasValue) { chartLabels.Add((currentYear - 3).ToString()); chartData.Add(appraisal.ThirdYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                               if (appraisal.FourthYear.HasValue) { chartLabels.Add((currentYear - 2).ToString()); chartData.Add(appraisal.FourthYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                               if (appraisal.FifthYear.HasValue) { chartLabels.Add((currentYear - 1).ToString()); chartData.Add(appraisal.FifthYear.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+
+                               if (chartData.Any())
+                               {
+                                                   <text>
+                                                   // --- NEW: Store original data in JS variables ---
+                                                   originalChartLabels = [@Html.Raw("'" + string.Join("','", chartLabels) + "'")];
+                                                   originalChartData = [@Html.Raw(string.Join(",", chartData))];
+
+                                                   // --- MODIFIED: Store chart object in variable ---
+                                                   priorAppraisalChart = new Chart(document.getElementById('priorAppraisalChart'), {
+                                                               type: 'line',
+                                                               data: {
+                                                                   labels: originalChartLabels, // Use JS variable
+                                                                   datasets: [{
+                                                                       label: 'Appraisal Score',
+                                                                       data: originalChartData, // Use JS variable
+                                                                       fill: false,
+                                                                       borderColor: 'rgb(0, 88, 76)',
+                                                                       tension: 0.1,
+                                                                       pointRadius: 5,
+                                                                       pointBackgroundColor: 'rgb(252, 163, 17)'
+                                                                   }]
+                                                               },
+                                                               options: {
+                                                                   responsive: true,
+                                                                   plugins: { legend: { display: false } },
+                                                                   // --- MODIFICATION: Added 'x: { offset: true }' to pad the axis ---
+                                                                   scales: {
+                                                                       x: {
+                                                                           offset: true
+                                                                       },
+                                                                       y: {
+                                                                           beginAtZero: true,
+                                                                           suggestedMax: 100,
+                                                                           ticks: {
+                                                                               callback: function(v) { return v + '%'; }
+                                                                           }
+                                                                       }
+                                                                   }
+                                                               }
+                                                           });
+                                                   </text>
+                               }
+           }
+
+               // --- VALIDATION & SCORING FUNCTIONS ---
+               function showInputError(el, msg) {
+                   clearInputError(el);
+                   const errorDiv = `<div class="score-error-message" style="display: flex; align-items: center; gap: 0.25rem;"><i class="fas fa-exclamation-circle"></i> ${msg}</div>`;
+                   const validationSpan = $(el).siblings('span[data-valmsg-for="' + el.name + '"]');
+                   if (validationSpan.length > 0) { validationSpan.html(errorDiv); } else { $(el).parent().append(errorDiv); }
+                   $(el).addClass('input-error');
+               }
+               function clearInputError(el) {
+                   $(el).removeClass('input-error');
+                   const validationSpan = $(el).siblings('span[data-valmsg-for="' + el.name + '"]');
+                   if (validationSpan.length > 0) { validationSpan.empty(); }
+                   $(el.parentNode).find('.score-error-message').remove();
+               }
+
+               // REPLACED: updateAllScores function to include new validation logic
+                      // REPLACED: updateAllScores function to include new validation logic
+                             function updateAllScores() {
+                          let competencyTotal = 0, maxCompetency = 0, kpiTotal = 0, maxKpi = 0;
+                          let adherenceScore = 0;
+                          let adherenceMax = 0; // <-- Initialized to 0
+
+                          // --- THIS IS THE CHANGE ---
+                          // Use the new JS variable to conditionally get adherence score and max
+                          if (showAdherenceSection === 1) {
+                              adherenceMax = 10; // Assuming 10 is the max
+                              adherenceScore = parseFloat($('#adherenceScoreInput').val()) || 0;
+                          }
+                          // --- END OF CHANGE ---
+
+                          $('.rating-input').each(function () {
+                              competencyTotal += parseFloat($(this).val()) || 0;
+                              maxCompetency += parseFloat($(this).attr('max')) || 0;
+                          });
+
+                          // --- THIS IS ALSO MODIFIED ---
+                          // Use the new JS variable to conditionally calculate KPI scores
+                          if (showKpiScoreSection === 1) {
+                              $('.kpi-score-input').not('#adherenceScoreInput').each(function () {
+                                  kpiTotal += parseFloat($(this).val()) || 0;
+                                  maxKpi += parseFloat($(this).closest('.kpi-card').data('max-outstanding')) || 0;
+                              });
+                          }
+                          // If showKpiScoreSection is 0, kpiTotal and maxKpi will remain 0
+
+                          // --- THIS LINE IS ALSO MODIFIED ---
+                          const totalScore = competencyTotal + kpiTotal + adherenceScore;
+                          const totalMax = maxCompetency + maxKpi + adherenceMax;
+                          const percentage = (totalMax > 0) ? (totalScore / totalMax) * 100 : 0;
+
+                          let grade = '-';
+                          if (percentage < 50) grade = 'Unacceptable';
+                          else if (percentage < 70) grade = 'Acceptable';
+                          else if (percentage < 80) grade = 'Good';
+                          else if (percentage < 90) grade = 'V. Good';
+                          else if (percentage >= 90) grade = 'Outstanding';
+
+                          $('#competencyScoreDisplay').text(competencyTotal.toFixed(2));
+                          $('#kpiScoreDisplay').text(kpiTotal.toFixed(2));
+                          $('#adherenceScoreDisplay').text(adherenceScore.toFixed(2));
+                          $('#totalScoreDisplay').text(totalScore.toFixed(2));
+                          $('#percentageScoreDisplay').text(percentage.toFixed(2) + '%');
+                          $('#gradeDisplay').text(grade);
+
+                          // --- NEW: Update Prior Appraisal Chart with Current Score ---
+                          if (priorAppraisalChart) {
+                              const currentYearLabel = '@DateTime.Now.Year.ToString()';
+                              const newPercentage = parseFloat(percentage.toFixed(2)); // Use the calculated percentage
+
+                              // Create new arrays based on the originals to prevent repeated additions
+                              const newLabels = [...originalChartLabels];
+                              const newData = [...originalChartData];
+
+                              // Add the new current score
+                              newLabels.push(currentYearLabel);
+                              newData.push(newPercentage);
+
+                              // Update the chart
+                              priorAppraisalChart.data.labels = newLabels;
+                              priorAppraisalChart.data.datasets[0].data = newData;
+                              priorAppraisalChart.update();
+                          }
+                          // --- END NEW CHART UPDATE ---
+
+                          // NEW: Enhanced promotion validation logic
+                          if (!isPageReadOnly) {
+                              const salaryValue = salaryDropdown.val();
+                              let canPromote = false;
+
+                              if (grade === 'Outstanding') {
+                                  canPromote = true;
+                              } else if (grade === 'V. Good') {
+                                  if (hasPriorAppraisal && priorAppraisalFifthYear >= 80) {
+                                      canPromote = true;
+                                  }
+                              }
+
+                              if (canPromote) {
+                                  if (!salaryValue || salaryValue === '0' || salaryValue === '') {
+                                      recommendCheckbox.prop('disabled', false);
+                                  } else {
+                                      recommendCheckbox.prop('disabled', true);
+                                  }
+                              } else {
+                                  // If promotion is not possible, disable the checkbox.
+                                  // If it was checked, uncheck it, clear justification, and re-enable salary dropdown.
+                                  if (recommendCheckbox.is(':checked')) {
+                                      recommendCheckbox.prop('checked', false);
+                                      justificationTextarea.val(''); // Clear justification
+                                      salaryDropdown.prop('disabled', false);
+                                  }
+                                  recommendCheckbox.prop('disabled', true);
+                              }
+                          }
+                      }
+               function updateKpiRank(input) {
+                   const score = parseFloat($(input).val()), card = $(input).closest('.kpi-card'), rankBox = card.find('.kpi-rank-box');
+                   let rank = '-', rankClass = '';
+                   rankBox.removeClass('rank-unacceptable rank-acceptable rank-good rank-vgood rank-outstanding');
+                   if (isNaN(score)) { rankBox.text(rank); return; }
+                   const check = (min, max) => score >= parseFloat(min) && score <= parseFloat(max);
+                   if (check(card.data('min-unacceptable'), card.data('max-unacceptable'))) { rank = 'Unacceptable'; rankClass = 'rank-unacceptable'; }
+                   else if (check(card.data('min-acceptable'), card.data('max-acceptable'))) { rank = 'Acceptable'; rankClass = 'rank-acceptable'; }
+                   else if (check(card.data('min-good'), card.data('max-good'))) { rank = 'Good'; rankClass = 'rank-good'; }
+                   else if (check(card.data('min-vgood'), card.data('max-vgood'))) { rank = 'V.Good'; rankClass = 'rank-vgood'; }
+                   else if (check(card.data('min-outstanding'), card.data('max-outstanding'))) { rank = 'Outstanding'; rankClass = 'rank-outstanding'; }
+                   if (rankClass) rankBox.addClass(rankClass);
+                   rankBox.text(rank);
+               }
+               $(document).on('input', '.rating-input, .kpi-score-input', function() {
+                   const max = parseFloat($(this).attr('max')) || parseFloat($(this).closest('.kpi-card').data('max-outstanding'));
+                   if (parseFloat(this.value) > max) { this.value = max; }
+                   if ($(this).hasClass('kpi-score-input')) updateKpiRank(this);
+                   updateAllScores();
+               });
+               function validateJustificationField() {
+                   const isChecked = recommendCheckbox.is(':checked'), hasText = justificationTextarea.val().trim() !== '';
+                   if (isChecked && !hasText) { showInputError(justificationTextarea[0], 'Justification is required for promotion recommendation.'); }
+                   else { clearInputError(justificationTextarea[0]); }
+               }
+               recommendCheckbox.on('change', validateJustificationField);
+               justificationTextarea.on('input', validateJustificationField);
+               $('form').on('submit', function(e) {
+                   validateJustificationField();
+                   if (justificationTextarea.hasClass('input-error')) {
+                       e.preventDefault();
+                       $('html, body').animate({ scrollTop: justificationTextarea.offset().top - 100 }, 500);
+                   }
+               });
+
+               // On initial load, calculate scores and set initial state of promotion checkbox
+               if(@Model.EvaluationItems.Any().ToString().ToLower()){
+                   $('.kpi-score-input').each(function() { updateKpiRank(this); });
+                   updateAllScores();
+               }
+           });
+
+           // Add this to the UpdateEvaluation.cshtml 0Scripts section
+           $(document).ready(function () {
+               $('form').on('submit', function (e) {
+                   const clickedButton = $(document.activeElement);
+                   if (clickedButton.is('button[type="submit"]')) {
+                       const action = clickedButton.val();
+                       if (action === 'saveDraft') {
+                           return true;
+                       } else if (action === 'finalize') {
+                           if (!confirm('Are you sure you want to finalize this evaluation? This action cannot be undone.')) {
+                               e.preventDefault();
+                           }
+                       }
+                   }
+               });
+           });
+    </script>
+
+
+}

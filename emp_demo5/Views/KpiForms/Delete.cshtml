@@ -1,0 +1,189 @@
+﻿@model emp_demo5.Models.KpiForm
+
+@{
+    ViewData["Title"] = "Delete KPI Form";
+}
+
+<style>
+    /* Red/Gray Color Palette for Delete Confirmation */
+    :root {
+        --primary-red: #dc3545;
+        --dark-red: #c82333;
+        --light-red: #f8d7da;
+        --white: #FFFFFF;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #343a40;
+        --text-color: #212529;
+        --secondary-gray: #6c757d;
+    }
+
+    .delete-container {
+        background-color: var(--light-gray);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+        border-radius: 0.5rem;
+        color: var(--white);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .delete-card {
+        background-color: var(--white);
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--primary-red);
+    }
+
+    .warning-box {
+        background-color: var(--light-red);
+        border: 1px solid var(--primary-red);
+        color: var(--dark-red);
+        padding: 1rem;
+        border-radius: 0.35rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+        .warning-box h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+    /* Reusing details grid for consistency */
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .detail-item {
+        padding: 0.75rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: 0.35rem;
+        background-color: #fafafa;
+    }
+
+    .detail-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+        font-size: 1rem;
+        color: var(--text-color);
+        word-wrap: break-word;
+    }
+
+    .section-header {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dark-red);
+        margin-top: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--light-red);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        border-top: 1px solid var(--medium-gray);
+        padding-top: 1.5rem;
+    }
+
+    .btn-delete-confirm {
+        background-color: var(--primary-red);
+        color: var(--white);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .btn-delete-confirm:hover {
+            background-color: var(--dark-red);
+        }
+
+    .back-link {
+        background-color: var(--secondary-gray);
+        color: var(--white);
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.35rem;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+    }
+
+        .back-link:hover {
+            background-color: var(--dark-gray);
+            color: var(--white);
+        }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Delete KPI Form</h1>
+    <p class="page-subtitle">Confirm Permanent Deletion</p>
+</div>
+
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="warning-box">
+            <h3>Are you sure you want to permanently delete this KPI form?</h3>
+        </div>
+
+        <h4 class="section-header">Details of the Form to be Deleted</h4>
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.FormName)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.FormName)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">@Html.DisplayNameFor(model => model.DepartmentName)</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.DepartmentName)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Employee</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Employee.Email)</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Evaluator</span>
+                <span class="detail-value">@Html.DisplayFor(model => model.Evaluator.Email)</span>
+            </div>
+        </div>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <div class="action-buttons">
+                <input type="submit" value="Delete Permanently" class="btn-delete-confirm" />
+                <a asp-action="Index" class="back-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

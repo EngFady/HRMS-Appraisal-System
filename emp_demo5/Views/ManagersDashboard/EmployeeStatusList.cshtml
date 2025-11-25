@@ -1,0 +1,91 @@
+﻿@* Views/ManagersDashboard/EmployeeStatusList.cshtml *@
+@model emp_demo5.ViewModels.EmployeeStatusViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<div class="container-fluid managers-dashboard py-4">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h4 class="m-0 font-weight-bold text-primary">@Model.PageTitle</h4>
+        </div>
+        <div class="card-body">
+            @if (Model.Employees.Any())
+            {
+                <div class="mb-3 d-flex justify-content-end">
+                    @{
+                        // Determine the correct download action based on the page title
+                        string downloadAction = "DownloadUnhandledEmployees"; // Default
+                        if (Model.PageTitle.Contains("Submitted"))
+                        {
+                            downloadAction = "DownloadSubmittedEmployees";
+                        }
+                        else if (Model.PageTitle.Contains("Confirmed"))
+                        {
+                            downloadAction = "DownloadConfirmedEmployees";
+                        }
+                        else if (Model.PageTitle.Contains("Not Confirmed"))
+                        {
+                            downloadAction = "DownloadNotConfirmedEmployees";
+                        }
+                    }
+                    <a href="@Url.Action(downloadAction, "ManagersDashboard", new { department = Model.Employees.FirstOrDefault()?.Department })" class="btn btn-success btn-sm">
+                        <i class="fas fa-file-excel me-1"></i> Export to Excel
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="statusTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>HR Code</th>
+                                <th>Department</th>
+                                <th>Unit</th>
+                                <th>Title</th>
+                                <th>Level</th>
+                                <th>Direct Manager</th>
+                                <th>Competency</th>
+                                <th>KPI</th>
+                                <th>Adherence</th>
+                                <th>Total Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Employees)
+                            {
+                                <tr>
+                                    <td>@item.FullName</td>
+                                    <td>@item.HrCode</td>
+                                    <td>@item.Department</td>
+                                    <td>@item.Unit</td>
+                                    <td>@item.Title</td>
+                                    <td>@item.Level</td>
+                                    <td>@item.DirectManagerName</td>
+                                    <td>@item.CompetencyScore</td>
+                                    <td>@item.KpiScore</td>
+                                    <td>@item.AdherenceScore</td>
+                                    <td>@item.TotalScore</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Employees Found</h4>
+                    <p class="text-muted">There are no employees matching this status.</p>
+                </div>
+            }
+
+            <div class="mt-4">
+                <a href="@Url.Action("Index", "ManagersDashboard")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,148 @@
+﻿@model emp_demo5.Models.UserViewModel
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>Create New User</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Index">User Management</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Create User</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <form asp-action="CreateUser" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">User Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Display all validation errors at the top -->
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="HRCode" class="form-label fw-bold"></label>
+                            <input asp-for="HRCode" class="form-control" />
+                            <span asp-validation-for="HRCode" class="text-danger"></span>
+                            <div class="form-text">Enter the HR Code of an existing employee.</div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Password" class="form-label fw-bold"></label>
+                            <input asp-for="Password" class="form-control" type="password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="IsAdmin" class="form-check-input" />
+                            <label asp-for="IsAdmin" class="form-check-label"></label>
+                            <div class="form-text">Check this box to grant full system privileges.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">Controller Permissions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label fw-bold">Accessible Controllers</label>
+                            <div class="form-text mt-0 mb-2">Select the controllers this user can access.</div>
+
+                            <!-- Add validation span for SelectedControllers -->
+                            <span asp-validation-for="SelectedControllers" class="text-danger"></span>
+
+                            <div class="row">
+                                @if (Model?.AllControllers != null && Model.AllControllers.Any())
+                                {
+                                    @foreach (var controller in Model.AllControllers)
+                                    {
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="SelectedControllers"
+                                                       value="@controller.Value"
+                                                       id="controller_@controller.Value"
+                                                       @(Model.SelectedControllers?.Contains(controller.Value) == true ? "checked" : "") />
+                                                <label class="form-check-label" for="controller_@controller.Value">
+                                                    @controller.Text
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="col-12">
+                                        <p class="text-muted">No assignable controllers found.</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden field to preserve AllControllers state (if needed by model binding) -->
+        @if (Model?.AllControllers != null)
+        {
+            @foreach (var controller in Model.AllControllers)
+            {
+                <input type="hidden" name="AllControllers[@(controller.Value)]" value="@controller.Value" />
+            }
+        }
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Optional: Add some client-side validation feedback
+        $(document).ready(function() {
+            $('form').on('submit', function(e) {
+                var selectedControllers = $('input[name="SelectedControllers"]:checked').length;
+                var isAdmin = $('#IsAdmin').is(':checked');
+
+                // If user is not admin and no controllers selected, warn them
+                if (!isAdmin && selectedControllers === 0) {
+                    if (!confirm('No controllers selected. This user will have very limited access. Continue?')) {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            });
+        });
+    </script>
+}

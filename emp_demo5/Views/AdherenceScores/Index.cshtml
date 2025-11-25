@@ -1,0 +1,342 @@
+﻿@model IEnumerable<emp_demo5.Models.AdherenceScore>
+
+@{
+    ViewData["Title"] = "Adherence Scores";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <style>
+        /* New Teal & Gray theme, inspired by the Competency Forms layout */
+        .scores-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+            .page-header h1 {
+                font-size: 1.9rem;
+                margin: 0;
+                color: #004d40; /* Dark Teal Theme */
+                font-weight: 600;
+            }
+
+        .btn-create {
+            background: linear-gradient(135deg, #00796b, #004d40); /* Teal Theme */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0, 77, 64, 0.2);
+        }
+
+            .btn-create:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 77, 64, 0.3);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Filter and Search Bar Styles */
+        .filter-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Score Card - styled like Competency Form rows */
+        .score-card {
+            background: white;
+            border: 1px solid #e0f2f1; /* Light Teal */
+            border-left: 5px solid #00796b; /* Teal Accent */
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease-out;
+        }
+
+            .score-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+                border-left-color: #004d40; /* Dark Teal */
+            }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .employee-info {
+            flex: 1;
+        }
+
+        .employee-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #004d40; /* Dark Teal */
+            margin: 0;
+        }
+
+        .employee-hr-code {
+            font-size: 0.8rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .score-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #e0f2f1;
+            padding: 8px 15px;
+            border-radius: 6px;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #004d40;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #00796b;
+            text-transform: uppercase;
+        }
+
+        .card-body {
+            border-top: 1px solid #b2dfdb; /* Teal Separator */
+            padding-top: 15px;
+        }
+
+        .comment-section .comment-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #00796b; /* Teal */
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .comment-text {
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.6;
+            background-color: #f7f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap; /* Preserves formatting in comments */
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-edit {
+            background-color: #fff3e0;
+            color: #f57c00;
+            border: 1px solid #ffe0b2;
+        }
+
+            .btn-edit:hover {
+                background-color: #f57c00;
+                color: white;
+            }
+
+        .btn-details {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+
+            .btn-details:hover {
+                background-color: #1976d2;
+                color: white;
+            }
+
+        .btn-delete {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #ffcdd2;
+        }
+
+            .btn-delete:hover {
+                background-color: #d32f2f;
+                color: white;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+            .empty-state .empty-state-icon {
+                font-size: 3.5rem;
+                margin-bottom: 15px;
+                color: #00796b;
+            }
+
+        @@keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}
+
+<div class="scores-container">
+    <div class="page-header">
+        <h1>Adherence Scores</h1>
+        <a asp-action="Create" class="btn-create">
+            <i class="fas fa-plus"></i> Add Score
+        </a>
+    </div>
+
+    <div class="filter-card">
+        <form asp-action="Index" method="get" class="filter-form">
+            <div class="input-group" style="flex: 2; min-width: 250px;">
+                <input type="hidden" name="filterBy" value="EmployeeName" />
+                <input type="text" id="filterValue" name="filterValue" value="@ViewData["CurrentFilterValue"]" class="form-control" placeholder="Filter by Employee Name..." />
+            </div>
+            <div class="input-group" style="flex: 2; min-width: 250px;">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" name="searchString" value="@ViewData["CurrentSearchString"]" class="form-control" placeholder="Search by employee name...">
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Clear</a>
+        </form>
+    </div>
+
+    @if (Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <div class="score-card">
+                <div class="card-header">
+                    <div class="employee-info">
+                        <h4 class="employee-name">@Html.DisplayFor(modelItem => item.Employee.FullName)</h4>
+                        <span class="employee-hr-code">HR Code: @Html.DisplayFor(modelItem => item.EmployeeHrCode)</span>
+                    </div>
+                    <div class="score-display">
+                        <span class="score-value">@Html.DisplayFor(modelItem => item.Score)</span>
+                        <span class="score-label">Score</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(item.Comment))
+                    {
+                        <div class="comment-section">
+                            <div class="comment-label">Comment</div>
+                            <div class="comment-text">@Html.DisplayFor(modelItem => item.Comment)</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="comment-section">
+                            <div class="comment-label">Comment</div>
+                            <div class="comment-text" style="color: #888; font-style: italic;">No comment provided.</div>
+                        </div>
+                    }
+                </div>
+
+                <div class="actions" style="border-top: 1px solid #b2dfdb; padding-top: 15px; margin-top: 15px;">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit">Edit</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="action-btn btn-details">View</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn btn-delete">Del</a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <h3>No Adherence Scores Found</h3>
+            <p>Try adjusting your search terms, or add a new adherence score.</p>
+            <a asp-action="Index" class="btn btn-secondary" style="margin-top: 15px;">Clear Filters</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <script type="text/javascript">
+        $(function () {
+            $("#filterValue").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: '@Url.Action("GetFilterSuggestions", "AdherenceScores")',
+                        dataType: "json",
+                        data: {
+                            term: request.term,
+                            filterBy: "EmployeeName"
+                        },
+                        success: function (data) { response(data); }
+                    });
+                },
+                minLength: 1,
+                select: function (event, ui) {
+                    $("#filterValue").val(ui.item.value);
+                    $(this).closest("form").submit();
+                }
+            });
+        });
+    </script>
+}

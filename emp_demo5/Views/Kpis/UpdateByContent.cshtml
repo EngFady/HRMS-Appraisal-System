@@ -1,0 +1,177 @@
+﻿@model emp_demo5.Models.Kpi
+
+@{
+    ViewData["Title"] = "Update KPIs by Content";
+}
+
+<style>
+    /* Styling to make the ranges grid look clean */
+    .ranges-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .range-group {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 10px;
+    }
+
+        .range-group label {
+            font-weight: 500;
+            margin-bottom: 5px;
+            display: block;
+            color: #495057;
+        }
+
+    .range-inputs {
+        display: flex;
+        gap: 10px;
+    }
+</style>
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="searchTerm">Search KPIs by Statement:</label>
+            <input type="text" class="form-control" id="searchTerm" placeholder="Start typing to search...">
+        </div>
+    </div>
+</div>
+
+<div id="editFormContainer" class="mt-4" style="display: none;">
+    <h4>Edit Shared KPI Content</h4>
+    <p class="text-muted">
+        Your changes will apply to all <strong id="kpiCount" class="badge bg-info">0</strong> variations of this KPI.
+        <br />
+        <small>Unique fields like `Title` and `Department` will not be affected.</small>
+    </p>
+
+    <form asp-action="UpdateByContent" method="post">
+        <!-- Hidden field to identify the group of KPIs to update -->
+        <input type="hidden" id="originalKbis" name="originalKbis" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Section" class="control-label"></label>
+            <input asp-for="Section" class="form-control" />
+            <span asp-validation-for="Section" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Kbis" class="control-label">KPI Statement</label>
+            <textarea asp-for="Kbis" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Kbis" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Tag" class="control-label"></label>
+            <input asp-for="Tag" class="form-control" />
+            <span asp-validation-for="Tag" class="text-danger"></span>
+        </div>
+
+        <hr />
+        <h5>Performance Ranges</h5>
+        <div class="ranges-grid">
+            <div class="range-group">
+                <label>Unacceptable</label>
+                <div class="range-inputs">
+                    <input asp-for="MinUnAcceptable" class="form-control" placeholder="Min" />
+                    <input asp-for="MaxUnAcceptable" class="form-control" placeholder="Max" />
+                </div>
+            </div>
+            <div class="range-group">
+                <label>Acceptable</label>
+                <div class="range-inputs">
+                    <input asp-for="MinAcceptable" class="form-control" placeholder="Min" />
+                    <input asp-for="MaxAcceptable" class="form-control" placeholder="Max" />
+                </div>
+            </div>
+            <div class="range-group">
+                <label>Good</label>
+                <div class="range-inputs">
+                    <input asp-for="MinGood" class="form-control" placeholder="Min" />
+                    <input asp-for="MaxGood" class="form-control" placeholder="Max" />
+                </div>
+            </div>
+            <div class="range-group">
+                <label>Very Good</label>
+                <div class="range-inputs">
+                    <input asp-for="MinVGood" class="form-control" placeholder="Min" />
+                    <input asp-for="MaxVGood" class="form-control" placeholder="Max" />
+                </div>
+            </div>
+            <div class="range-group">
+                <label>Outstanding</label>
+                <div class="range-inputs">
+                    <input asp-for="MinOutStanding" class="form-control" placeholder="Min" />
+                    <input asp-for="MaxOutStanding" class="form-control" placeholder="Max" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mt-4">
+            <input type="submit" value="Update All Variations" class="btn btn-primary" />
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#searchTerm').autocomplete({
+                source: function(request, response) {
+                    $.getJSON('@Url.Action("SearchKpis")', { term: request.term }, function(data) {
+                        response($.map(data, function(item) {
+                            var labelText = item.kbis.length > 100 ? item.kbis.substring(0, 100) + '...' : item.kbis;
+                            return {
+                                label: labelText + " (" + item.count + " variations)",
+                                value: item.kbis,
+                                // Pass the whole item to the select function
+                                itemData: item
+                            };
+                        }));
+                    });
+                },
+                minLength: 3,
+                select: function(event, ui) {
+                    event.preventDefault();
+                    loadKpiDetails(ui.item.itemData);
+                }
+            });
+
+            function loadKpiDetails(item) {
+                // Populate the form with the selected item's shared details
+                $('#Section').val(item.section);
+                $('#Kbis').val(item.kbis);
+                $('#Tag').val(item.tag);
+
+                // Populate all the performance ranges
+                $('#MinUnAcceptable').val(item.minUnAcceptable);
+                $('#MaxUnAcceptable').val(item.maxUnAcceptable);
+                $('#MinAcceptable').val(item.minAcceptable);
+                $('#MaxAcceptable').val(item.maxAcceptable);
+                $('#MinGood').val(item.minGood);
+                $('#MaxGood').val(item.maxGood);
+                $('#MinVGood').val(item.minVGood);
+                $('#MaxVGood').val(item.maxVGood);
+                $('#MinOutStanding').val(item.minOutStanding);
+                $('#MaxOutStanding').val(item.maxOutStanding);
+
+                // Store the original Kbis text needed for the POST action
+                $('#originalKbis').val(item.kbis);
+
+                // Update the count badge and show the form
+                $('#kpiCount').text(item.count);
+                $('#editFormContainer').slideDown();
+            }
+        });
+    </script>
+}

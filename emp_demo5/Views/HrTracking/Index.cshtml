@@ -1,0 +1,1519 @@
+﻿@model emp_demo5.ViewModels.HrTrackingDashboardViewModel
+@using System.Globalization
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Tracking Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #121826;
+            --bg-secondary: #1c2436;
+            --bg-tertiary: #2a3248;
+            --text-primary: #f8f9fa;
+            --text-secondary: #d1d6e0;
+            --text-tertiary: #121826; /* Used for modal text */
+            --accent-blue: #4a7bff;
+            --accent-green: #2dd4bf;
+            --accent-orange: #fb923c;
+            --accent-red: #f87171;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--bg-tertiary);
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            margin-bottom: 1.5rem;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+            }
+
+        .card-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .card-title i {
+                color: var(--accent-blue);
+            }
+
+        .progress {
+            height: 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            transition: width 1s ease-in-out;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-promoted {
+            color: #facc15;
+        }
+
+        .stat-pending {
+            color: #a78bfa;
+        }
+
+        .stat-not-submitted {
+            color: var(--accent-red);
+        }
+
+        .stat-not-confirmed {
+            color: var(--accent-orange);
+        }
+
+        .stat-confirmed {
+            color: var(--accent-green);
+        }
+
+        .stat-no-forms {
+            color: var(--accent-blue);
+        }
+
+
+        .stat-card {
+            background: linear-gradient(145deg, var(--bg-secondary), var(--bg-tertiary));
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            height: 100%;
+            display: flex; /* Added for better vertical alignment */
+            flex-direction: column; /* Added */
+            justify-content: center; /* Added */
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem; /* Adjusted margin */
+        }
+
+        .stat-card p.text-secondary { /* More specific selector */
+            color: var(--text-secondary) !important;
+            font-size: 0.85rem;
+            margin-top: 0.5rem; /* Adjusted margin */
+        }
+
+        .chart-container,
+        .donut-chart-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .donut-chart-container {
+            height: 200px;
+        }
+
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .heatmap-item {
+            background-color: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+
+            .heatmap-item:hover {
+                transform: scale(1.05);
+            }
+
+            .heatmap-item span {
+                display: block;
+            }
+
+                .heatmap-item span:first-child {
+                    font-weight: 600;
+                    margin-bottom: 0.5rem;
+                }
+
+                .heatmap-item span:last-child {
+                    background-color: var(--accent-blue);
+                    color: white;
+                    width: 30px;
+                    height: 30px;
+                    line-height: 30px;
+                    border-radius: 50%;
+                    margin: 0 auto;
+                    font-size: 0.9rem;
+                }
+
+        .table {
+            color: var(--text-primary); /* Default for non-modal tables */
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+            .table thead th {
+                background-color: var(--bg-tertiary);
+                color: var(--text-secondary);
+                border: none;
+                padding: 1rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                position: sticky; /* Keep header visible */
+                top: 0; /* Stick to the top */
+                z-index: 1; /* Ensure header is above body */
+            }
+
+            .table tbody tr {
+                background-color: var(--bg-secondary);
+                transition: var(--transition);
+            }
+
+                .table tbody tr:hover {
+                    background-color: var(--bg-tertiary);
+                }
+
+            .table tbody td {
+                padding: 1rem;
+                border-bottom: 1px solid var(--bg-tertiary);
+                vertical-align: middle;
+            }
+
+            .table a {
+                color: var(--accent-blue);
+                text-decoration: none;
+                transition: var(--transition);
+                font-weight: 500;
+            }
+
+                .table a:hover {
+                    color: var(--accent-green);
+                    text-decoration: underline;
+                }
+
+        /* --- ENHANCED DEPARTMENT TABLE STYLES --- */
+        /* Added professional styling for Department Status Overview table */
+        .department-table-card {
+            background-color: var(--bg-secondary);
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .department-table-header {
+            padding: 2rem;
+            border-bottom: 2px solid var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .department-table-header h5 {
+                color: var(--text-primary);
+                font-weight: 700;
+                font-size: 1.5rem;
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .department-table-header .icon-wrapper {
+                width: 50px;
+                height: 50px;
+                border-radius: 10px;
+                background: linear-gradient(145deg, var(--accent-blue), rgba(74, 123, 255, 0.3));
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+            }
+
+        .table-responsive-enhanced {
+            overflow-x: auto;
+            padding: 0;
+        }
+
+        .department-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .department-table thead {
+                background: linear-gradient(90deg, var(--bg-tertiary), rgba(74, 123, 255, 0.1));
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+                .department-table thead th {
+                    padding: 1.25rem 1.5rem;
+                    text-align: left;
+                    color: var(--text-secondary);
+                    font-weight: 700;
+                    font-size: 0.95rem;
+                    text-transform: uppercase;
+                    letter-spacing: 1.5px;
+                    border-bottom: 2px solid var(--accent-blue);
+                }
+
+            .department-table tbody tr {
+                border-bottom: 1px solid var(--bg-tertiary);
+                transition: all 0.3s ease;
+                background-color: var(--bg-secondary);
+            }
+
+                .department-table tbody tr:hover {
+                    background-color: rgba(74, 123, 255, 0.08);
+                    transform: translateX(4px);
+                }
+
+            .department-table tbody td {
+                padding: 1.5rem;
+                color: var(--text-primary);
+                font-size: 1rem;
+                vertical-align: middle;
+            }
+
+        /* Department Name Column */
+        .dept-name-cell {
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+            .dept-name-cell a {
+                color: var(--accent-blue);
+                text-decoration: none;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+                .dept-name-cell a:hover {
+                    color: var(--accent-green);
+                    text-decoration: underline;
+                }
+
+        /* Status Badge Styles */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-width: 80px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .status-badge a {
+                color: inherit;
+                text-decoration: none;
+                display: block;
+                width: 100%;
+            }
+
+                .status-badge a:hover {
+                    text-decoration: underline;
+                }
+
+        /* Status Colors */
+        .status-not-submitted {
+            background-color: rgba(248, 113, 113, 0.15);
+            color: #ff6b6b;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .status-not-confirmed {
+            background-color: rgba(251, 146, 60, 0.15);
+            color: #ffa94d;
+            border-left: 4px solid #ffa94d;
+        }
+
+        .status-confirmed {
+            background-color: rgba(45, 212, 191, 0.15);
+            color: #2dd4bf;
+            border-left: 4px solid #2dd4bf;
+        }
+
+        .status-total {
+            background-color: rgba(74, 123, 255, 0.15);
+            color: var(--accent-blue);
+            border-left: 4px solid var(--accent-blue);
+            font-weight: 700;
+        }
+
+        /* Responsive Design for Department Table */
+        @@media (max-width: 1024px) {
+            .department-table thead th {
+                font-size: 0.85rem;
+                padding: 1rem 0.75rem;
+            }
+
+            .department-table tbody td {
+                padding: 1rem 0.75rem;
+                font-size: 0.95rem;
+            }
+
+            .dept-name-cell {
+                font-size: 1rem;
+            }
+
+            .status-badge {
+                font-size: 0.85rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .department-table-header {
+                padding: 1.5rem;
+            }
+
+                .department-table-header h5 {
+                    font-size: 1.25rem;
+                }
+
+            .department-table thead th {
+                font-size: 0.75rem;
+                padding: 0.75rem 0.5rem;
+            }
+
+            .department-table tbody td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .status-badge {
+                font-size: 0.75rem;
+                padding: 0.35rem 0.6rem;
+                min-width: 70px;
+            }
+        }
+        /* --- END ENHANCED DEPARTMENT TABLE STYLES --- */
+
+        /* --- FIX FOR MODAL TEXT COLOR --- */
+        .modal .modal-body { /* Ensure modal body has light background */
+            background-color: #fff; /* Or your desired light background */
+        }
+
+        .modal .table thead th { /* Modal header text */
+            color: var(--text-tertiary); /* Use dark text color from root */
+            background-color: #e9ecef; /* Light gray for modal header */
+        }
+
+        .modal .table tbody td { /* Modal body text */
+            color: var(--text-tertiary) !important; /* Use dark text color - !important to override conflicts */
+            background-color: #fff; /* Ensure light background for rows */
+            border-color: #dee2e6; /* Lighter border for modal table */
+        }
+
+        .modal .table tbody tr:hover td { /* Modal row hover */
+            background-color: #f8f9fa; /* Slightly off-white hover */
+        }
+        /* --- END FIX --- */
+
+        /* --- FIX FOR TABLE CUTOFF --- */
+        .modal .table-responsive {
+            overflow-x: auto; /* Ensure horizontal scrolling */
+            max-height: 60vh; /* Limit vertical height and allow scrolling if needed */
+            overflow-y: auto;
+        }
+        /* --- END FIX --- */
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--accent-blue), #6c8dff);
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: var(--transition);
+            color: white !important;
+        }
+            /* Added !important */
+            .btn-primary:hover {
+                background: linear-gradient(45deg, #6c8dff, var(--accent-blue));
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(74, 123, 255, 0.3);
+                color: white !important;
+            }
+        /* Added !important */
+        .btn-outline-light {
+            color: var(--text-secondary);
+            border-color: var(--bg-tertiary);
+        }
+
+            .btn-outline-light:hover {
+                background-color: var(--bg-tertiary);
+                border-color: var(--text-secondary);
+                color: var(--text-primary);
+            }
+
+        .icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+
+        .donut-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .text-secondary {
+            color: var(--text-secondary) !important;
+        }
+
+        .leaderboard-table tbody td {
+            color: var(--text-tertiary);
+        }
+        /* Dark text for leaderboard */
+
+        .modal-header {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+            .modal-header .btn-close {
+                filter: invert(1) grayscale(100%) brightness(200%);
+            }
+        /* Make close button white */
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border: none;
+            border-radius: 12px;
+        }
+
+        .modal-footer {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--bg-tertiary);
+        }
+
+
+        @@media (max-width: 992px) {
+            .stats-container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .heatmap {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- ADDED: Styles for the new company filter dropdown --- */
+        .btn-company-filter {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border-color: var(--bg-tertiary);
+            font-weight: 500;
+            --bs-btn-padding-y: .25rem;
+            --bs-btn-padding-x: .5rem;
+            --bs-btn-font-size: .875rem;
+        }
+
+            .btn-company-filter:hover,
+            .btn-company-filter:focus {
+                background-color: var(--bg-secondary);
+                color: var(--text-primary);
+                border-color: var(--bg-secondary);
+            }
+        /* --- END: Added styles --- */
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">HR Tracking Dashboard</h1>
+                    <p class="text-secondary mb-0">Monitor evaluation progress across departments</p>
+                </div>
+                <div class="d-flex align-items-center">
+
+                    <!-- --- ADDED: Company Filter Dropdown --- -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-company-filter dropdown-toggle" type="button" id="companyFilterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            @if (Model.SelectedCompany == "AMC")
+                            {
+                                <i class="fas fa-hospital"></i> <text>AMC</text>
+                            }
+                            else if (Model.SelectedCompany == "SAM")
+                            {
+                                <i class="fas fa-clinic-medical"></i> <text>SAM</text>
+                            }
+                            else
+                            {
+                                <i class="fas fa-globe-americas"></i> <text>All Companies</text>
+                            }
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="companyFilterDropdown">
+                            <li><a class="dropdown-item @(string.IsNullOrEmpty(Model.SelectedCompany) ? "active" : "")" href="@Url.Action("Index")"><i class="fas fa-globe-americas fa-fw me-2"></i>All Companies</a></li>
+                            <li><a class="dropdown-item @(Model.SelectedCompany == "AMC" ? "active" : "")" href="@Url.Action("Index", new { company = "AMC" })"><i class="fas fa-hospital fa-fw me-2"></i>AMC</a></li>
+                            <li><a class="dropdown-item @(Model.SelectedCompany == "SAM" ? "active" : "")" href="@Url.Action("Index", new { company = "SAM" })"><i class="fas fa-clinic-medical fa-fw me-2"></i>SAM</a></li>
+                        </ul>
+                    </div>
+                    <!-- --- END: Company Filter Dropdown --- -->
+
+                    <div class="me-3">
+                        <span class="text-secondary">Last updated: @DateTime.Now.ToString("MMMM dd, yyyy HH:mm")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-container">
+            <!-- --- MODIFIED: Added asp-route-company --- -->
+            <a asp-action="DownloadNotSubmitted" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" style="text-decoration: none;">
+                <div class="stat-card">
+                    <p class="stat-label"><i class="fas fa-times-circle me-2"></i>Not Submitted</p>
+                    <div class="stat-value stat-not-submitted">@Model.NotSubmittedCount</div>
+                    <p class="text-secondary">Employees</p>
+                </div>
+            </a>
+
+            <!-- This is the updated "Pending Appraisals" card that opens a modal -->
+            <div class="stat-card" id="pendingAppraisalsCard" data-bs-toggle="modal" data-bs-target="#pendingAppraisalsModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-hourglass-half me-2"></i>Pending Appraisals</p>
+                <div class="stat-value stat-pending">@Model.PendingAppraisalsCount</div>
+                <p class="text-secondary">In-progress evaluations</p>
+            </div>
+
+            <div class="stat-card" id="pendingPromotionCard" data-bs-toggle="modal" data-bs-target="#pendingPromotionModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-star-half-alt me-2"></i>Pending Promotions</p>
+                <div class="stat-value stat-pending">@Model.PendingPromotionCount</div>
+                <p class="text-secondary">Awaiting final approval</p>
+            </div>
+
+            <div class="stat-card" id="pendingSalaryCard" data-bs-toggle="modal" data-bs-target="#pendingSalaryModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-money-check-alt me-2"></i>Pending Salary Adjustments</p>
+                <div class="stat-value stat-pending">@Model.PendingSalaryAdjustmentCount</div>
+                <p class="text-secondary">Awaiting final approval</p>
+            </div>
+
+            <div class="stat-card" id="recommendedForPromotionCard" data-bs-toggle="modal" data-bs-target="#promotionModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-star me-2"></i>Approved Promotions</p>
+                <div class="stat-value stat-promoted">@Model.RecommendedForPromotionCount</div>
+                <p class="text-secondary">Approved requests</p>
+            </div>
+
+            <div class="stat-card" id="rejectedPromotionCard" data-bs-toggle="modal" data-bs-target="#rejectedPromotionModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-ban me-2"></i>Rejected Promotions</p>
+                <div class="stat-value stat-not-submitted">@Model.RejectedPromotionCount</div>
+                <p class="text-secondary">Denied requests</p>
+            </div>
+
+            <div class="stat-card" id="salaryAdjustmentCard" data-bs-toggle="modal" data-bs-target="#salaryModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-money-bill-wave me-2"></i>Approved Salary Adjustments</p>
+                <div class="stat-value stat-promoted">@Model.SalaryAdjustmentRequestedCount</div>
+                <p class="text-secondary">Approved requests</p>
+            </div>
+
+            <div class="stat-card" id="rejectedSalaryCard" data-bs-toggle="modal" data-bs-target="#rejectedSalaryModal" style="cursor: pointer;">
+                <p class="stat-label"><i class="fas fa-hand-holding-usd me-2 fa-flip-horizontal"></i>Rejected Salary Adjustments</p>
+                <div class="stat-value stat-not-submitted">@Model.RejectedSalaryAdjustmentCount</div>
+                <p class="text-secondary">Denied requests</p>
+            </div>
+
+            <!-- --- MODIFIED: Added asp-route-company --- -->
+            <a asp-action="DownloadSubmittedNotConfirmed" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" style="text-decoration: none;">
+                <div class="stat-card">
+                    <p class="stat-label"><i class="fas fa-clock me-2"></i>Submitted & Not Confirmed</p>
+                    <div class="stat-value stat-not-confirmed">@Model.SubmittedNotConfirmedCount</div>
+                    <p class="text-secondary">Manager Submission</p>
+                </div>
+            </a>
+
+            <!-- --- MODIFIED: Added asp-route-company --- -->
+            <a asp-action="DownloadSubmittedAndConfirmedReport" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" style="text-decoration: none;">
+                <div class="stat-card">
+                    <p class="stat-label"><i class="fas fa-check-circle me-2"></i>Submitted & Confirmed</p>
+                    <div class="stat-value stat-confirmed">@Model.SubmittedAndConfirmedCount</div>
+                    <p class="text-secondary">Completed</p>
+                </div>
+            </a>
+            @* <div class="stat-card">
+                <p class="stat-label"><i class="fas fa-user-slash me-2"></i>Without Forms</p>
+                <div class="stat-value stat-no-forms">@Model.EmployeesWithoutFormsCount</div>
+                <p class="text-secondary">Action needed</p>
+            </div> *@
+        </div> <!-- End stats-container -->
+        <!-- Progress Card -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadAllSubmittedReport" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="icon-wrapper" title="Download Full Submitted Report">
+                        <i class="fas fa-download"></i>
+                    </a>
+                    Overall Completion Progress
+                </h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary">Evaluation Progress</span>
+                    <span class="fw-bold">@Model.OverallCompletionPercentage.ToString("F2", CultureInfo.InvariantCulture)%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: @Model.OverallCompletionPercentage%;"
+                         aria-valuenow="@Model.OverallCompletionPercentage" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="mt-3 d-flex justify-content-between">
+                    <small class="text-secondary">@Model.TotalEmployees employees total</small>
+                    <small class="text-secondary">@Model.OverallCompletionPercentage.ToString("F2", CultureInfo.InvariantCulture)% submitted</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-wave-square"></i></div>Department Score Distribution (Mean)</h5>
+                        <div class="chart-container" style="height:300px;"><canvas id="scoreDistributionChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-chart-line"></i></div>Promotion Recommendations</h5>
+                        <div class="chart-container" style="height:300px;"><canvas id="promotionChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-chart-bar"></i></div>Evaluation Status Distribution</h5>
+                        <div class="chart-container" style="height: 220px;"><canvas id="statusChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-chart-pie"></i></div>Form Completion</h5>
+                        <div class="donut-chart-container"><canvas id="formsDonutChart"></canvas></div>
+                        <div class="donut-legend">
+                            <div class="legend-item"><div class="legend-color" style="background-color: var(--accent-green);"></div><span>With Forms</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background-color: var(--accent-blue);"></div><span>Without Forms</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-exclamation-triangle"></i></div>Employees Without Forms</h5>
+                        <div class="text-center my-auto">
+                            <div class="stat-value stat-no-forms">@Model.EmployeesWithoutFormsCount</div>
+                            <p class="text-secondary">Employees need form assignment</p>
+                        </div>
+                        <div class="mt-auto">
+                            <!-- --- MODIFIED: Added asp-route-company --- -->
+                            <a asp-action="DownloadEmployeesWithoutForms" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary w-100"><i class="fas fa-download me-2"></i>Download List</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-map"></i></div>Forms by Department</h5>
+                <div class="heatmap">
+                    @foreach (var dept in Model.DepartmentFormCounts)
+                    {
+                        <div class="heatmap-item" data-count="@dept.Value"><span>@dept.Key</span><span>@dept.Value</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- This is the new "Manager Pending Requests" table -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-user-clock"></i></div>Manager Pending Requests</h5>
+                <div class="table-responsive-enhanced">
+                    <table class="department-table">
+                        <thead>
+                            <tr>
+                                <th>Manager Name</th>
+                                <th>Pending Appraisals</th>
+                                <th>Pending Promotions</th>
+                                <th>Pending Salary Adjustments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var manager in Model.ManagerPendingRequests)
+                            {
+                                <tr>
+                                    <td class="dept-name-cell">
+                                        <a href="#"
+                                           data-bs-toggle="modal"
+                                           data-bs-target="#managerPendingItemsModal"
+                                           data-manager-hrcode="@manager.ManagerHrCode"
+                                           data-manager-name="@manager.ManagerName"
+                                           title="View pending items for @manager.ManagerName">
+                                            @manager.ManagerName
+                                        </a>
+                                    </td>
+                                    <td class="text-center">@manager.PendingAppraisalsCount</td>
+                                    <td class="text-center">
+                                        @(manager.PendingPromotionsCount.HasValue? manager.PendingPromotionsCount.Value.ToString() : "N/A")
+                                    </td>
+                                    <td class="text-center">
+                                        @(manager.PendingSalaryAdjustmentsCount.HasValue? manager.PendingSalaryAdjustmentsCount.Value.ToString() : "N/A")
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.ManagerPendingRequests.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary">No managers with pending requests found.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- End of "Manager Pending Requests" table -->
+
+@*         the salary details  *@
+
+<div class="department-table-card">
+            <div class="department-table-header">
+                <div class="icon-wrapper" style="background: linear-gradient(145deg, var(--accent-green), rgba(45, 212, 191, 0.3));">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h5>Detailed Salary Analysis</h5>
+            </div>
+            <div class="table-responsive-enhanced">
+                <table class="department-table">
+                    <thead>
+                        <tr>
+                            <th>HR Code</th>
+                            <th style="min-width: 200px;">Employee Name</th>
+                            <th>Department</th>
+                            <th>Unit</th>
+                            <th style="min-width: 150px;">Title</th>
+                            <th>Net Salary</th>
+                            <th>Allowance</th>
+                            <th>Perf. Level</th>
+                            <th>Perf. Inc. %</th>
+                            <th>Adj. %</th>
+                            <th>Promo. %</th>
+                            <th>Total Increase</th>
+                            <th>New Net Salary</th>
+                            <th>New Allowance</th>
+                            <th style="min-width: 120px;">Promotion To</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.SalaryDetails != null && Model.SalaryDetails.Any())
+                        {
+                            @foreach (var item in Model.SalaryDetails)
+                            {
+                                <tr>
+                                    <td>@item.HrCode</td>
+                                    <td class="dept-name-cell" style="font-size: 1rem; font-weight: 500;">
+                                        @item.FullName
+                                    </td>
+                                    <td>@item.Department</td>
+                                    <td>@item.Unit</td>
+                                    <td>@item.Title</td>
+                                    <td class="text-end">@item.BaseSalary.ToString("N0")</td>
+                                    <td class="text-end">@item.Allowance.ToString("N0")</td>
+                                    <td class="text-center">@item.PerformanceRank</td>
+                                    <td class="text-end" style="color: #67e8f9;">@item.PerformanceIncreaseRate.ToString("N0")%</td>
+                                    <td class="text-end" style="color: var(--accent-orange);">@item.SalaryAdjustmentRate.ToString("N0")%</td>
+                                    <td class="text-end" style="color: #facc15;">@item.PromotionIncreaseRate.ToString("N0")%</td>
+                                    <td class="text-end fw-bold" style="color: var(--accent-green);">@item.TotalIncreaseAmount.ToString("N0")</td>
+                                    <td class="text-end fw-bold" style="color: var(--text-primary);">@item.NewSalary.ToString("N0")</td>
+                                    <td class="text-end fw-bold" style="color: var(--text-primary);">@item.NewAllowance.ToString("N0")</td>
+                                    <td>@item.PromotionTo</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="15" class="text-center text-secondary p-4">No salary data available for the current filter.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="department-table-card">
+        <!-- Department Table - ENHANCED VERSION -->
+        <div class="department-table-card">
+            <div class="department-table-header">
+                <div class="icon-wrapper">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h5>Department Status Overview</h5>
+            </div>
+
+            <div class="table-responsive-enhanced">
+                <table class="department-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Department</th>
+                            <th style="width: 18%;">Not Submitted</th>
+                            <th style="width: 18%;">Submitted & Not Confirmed</th>
+                            <th style="width: 18%;">Submitted & Confirmed</th>
+                            <th style="width: 21%;">Total Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dept in Model.DepartmentStatuses)
+                        {
+                            <tr>
+                                <td class="dept-name-cell">
+                                    <i class="fas fa-building"></i>
+                                    <a asp-action="DepartmentDetail" asp-controller="HrTracking" asp-route-departmentName="@dept.DepartmentName">@dept.DepartmentName</a>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-not-submitted">
+                                        <!-- --- MODIFIED: Added asp-route-company --- -->
+                                        <a asp-action="DownloadNotSubmitted" asp-route-departmentName="@dept.DepartmentName" asp-route-company="@Model.SelectedCompany">@dept.NotSubmittedCount</a>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-not-confirmed">
+                                        <!-- --- MODIFIED: Added asp-route-company --- -->
+                                        <a asp-action="DownloadSubmittedNotConfirmed" asp-route-departmentName="@dept.DepartmentName" asp-route-company="@Model.SelectedCompany">@dept.SubmittedNotConfirmedCount</a>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-confirmed">
+                                        <!-- --- MODIFIED: Added asp-route-company --- -->
+                                        <a asp-action="DownloadSubmittedConfirmed" asp-route-departmentName="@dept.DepartmentName" asp-route-company="@Model.SelectedCompany">@dept.SubmittedConfirmedCount</a>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-total">
+                                        <!-- --- MODIFIED: Added asp-route-company --- -->
+                                        <a asp-action="DownloadDepartmentAllSubmitted" asp-route-departmentName="@dept.DepartmentName" asp-route-company="@Model.SelectedCompany">@(dept.SubmittedNotConfirmedCount + dept.SubmittedConfirmedCount)</a>
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Charts Row 3 -->
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-tasks"></i></div>Average Score Breakdown</h5>
+                        <div class="chart-container flex-grow-1" style="height:400px;"><canvas id="departmentScoreBreakdownChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-user-clock"></i></div>Promotion vs. Employee Tenure</h5>
+                        <div class="chart-container flex-grow-1" style="height:400px;"><canvas id="promotionTenureChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 4 -->
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-chart-bar"></i></div>Median Performance by Work Style</h5>
+                        <div class="chart-container" style="height:400px;"><canvas id="workStyleChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-cocktail"></i></div>Performance vs. Work Ratio</h5>
+                        <div class="chart-container" style="height:400px;"><canvas id="workStyleCocktailChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-trophy"></i></div>Manager Performance Leaderboard</h5>
+                <div class="table-responsive">
+                    <table class="table leaderboard-table">
+                        <thead><tr><th>Manager Name</th><th>Team Size</th><th>Avg. Team Score</th><th>Score Std. Dev.</th><th>Promotion Rate</th></tr></thead>
+                        <tbody>
+                            @foreach (var manager in Model.ManagerLeaderboard)
+                            {
+                                <tr><td>@manager.ManagerName</td><td>@manager.TeamSize</td><td class="fw-bold">@manager.AverageTeamScore.ToString("F2")</td><td>@manager.ScoreStandardDeviation.ToString("F2")</td><td>@manager.PromotionRate.ToString("F2")%</td></tr>
+                            }
+                            @if (!Model.ManagerLeaderboard.Any())
+                            {
+                                <tr><td colspan="5" class="text-center text-secondary">No manager performance data available yet.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hypothesis Test -->
+        <div class="row mt-4 justify-content-center">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><div class="icon-wrapper"><i class="fas fa-balance-scale"></i></div>Hypothesis Test: Work Style vs. Performance</h5>
+                        <div class="chart-container" style="height:400px;"><canvas id="hypothesisTestChart"></canvas></div>
+                        <div id="hypothesis-summary" class="text-center mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End container -->
+    <!-- ============================================================= -->
+    <!-- ======================= MODALS ============================== -->
+    <!-- ============================================================= -->
+    <!-- Approved Promotions Modal -->
+    <div class="modal fade" id="promotionModal" tabindex="-1" aria-labelledby="promotionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="promotionModalLabel"><i class="fas fa-star me-2"></i>Approved Promotions</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Title</th><th>Overall Score</th><th>Current Level</th><th>Next Promotion Level</th></tr></thead>
+                            <tbody id="promotionTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadRecommendedForPromotion" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approved Salary Adjustments Modal -->
+    <div class="modal fade" id="salaryModal" tabindex="-1" aria-labelledby="salaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="salaryModalLabel"><i class="fas fa-money-bill-wave me-2"></i>Approved Salary Adjustments</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Overall Score</th><th>Current Level</th><th>Adjustment</th><th>Justification</th></tr></thead>
+                            <tbody id="salaryTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadApprovedSalaryAdjustments" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a> <!-- Corrected Action -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Promotions Modal -->
+    <div class="modal fade" id="pendingPromotionModal" tabindex="-1" aria-labelledby="pendingPromotionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pendingPromotionModalLabel"><i class="fas fa-star-half-alt me-2"></i>Pending Promotion Requests</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Title</th><th>Overall Score</th><th>Current Level</th><th>Next Promotion Level</th><th>Pending With</th></tr></thead>
+                            <tbody id="pendingPromotionTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadPendingPromotions" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a> <!-- Corrected Action -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Salary Adjustments Modal -->
+    <div class="modal fade" id="pendingSalaryModal" tabindex="-1" aria-labelledby="pendingSalaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pendingSalaryModalLabel"><i class="fas fa-money-check-alt me-2"></i>Pending Salary Adjustments</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Overall Score</th><th>Current Level</th><th>Adjustment</th><th>Justification</th><th>Pending With</th></tr></thead>
+                            <tbody id="pendingSalaryTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadPendingSalaryAdjustments" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejected Promotions Modal -->
+    <div class="modal fade" id="rejectedPromotionModal" tabindex="-1" aria-labelledby="rejectedPromotionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectedPromotionModalLabel"><i class="fas fa-ban me-2"></i>Rejected Promotion Requests</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Title</th><th>Overall Score</th><th>Level</th><th>Rejected By</th><th>Rejection Reason</th></tr></thead>
+                            <tbody id="rejectedPromotionTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadRejectedPromotions" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejected Salary Adjustments Modal -->
+    <div class="modal fade" id="rejectedSalaryModal" tabindex="-1" aria-labelledby="rejectedSalaryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectedSalaryModalLabel"><i class="fas fa-hand-holding-usd me-2 fa-flip-horizontal"></i>Rejected Salary Adjustments</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Overall Score</th><th>Current Level</th><th>Justification</th><th>Rejected By</th><th>Rejection Reason</th></tr></thead>
+                            <tbody id="rejectedSalaryTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadRejectedSalaryAdjustments" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- This is the new "Pending Appraisals" modal -->
+    <div class="modal fade" id="pendingAppraisalsModal" tabindex="-1" aria-labelledby="pendingAppraisalsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pendingAppraisalsModalLabel"><i class="fas fa-hourglass-half me-2"></i>Pending Appraisals</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>HR Code</th><th>Name</th><th>Department</th><th>Unit</th><th>Pending With</th></tr></thead>
+                            <tbody id="pendingAppraisalsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                    <!-- --- MODIFIED: Added asp-route-company --- -->
+                    <a asp-action="DownloadPendingAppraisals" asp-controller="HrTracking" asp-route-company="@Model.SelectedCompany" class="btn btn-primary"><i class="fas fa-download me-2"></i>Export to Excel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- This is the new "Manager Pending Items" modal -->
+    <div class="modal fade" id="managerPendingItemsModal" tabindex="-1" aria-labelledby="managerPendingItemsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="managerPendingItemsModalLabel">Pending Items</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-secondary" style="color: var(--text-tertiary) !important;">
+                        Showing all employees with at least one pending item (Appraisal, Promotion, or Salary) assigned to this manager.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table employee-table">
+                            <thead><tr><th>Employee Name</th><th>HR Code</th><th>Department</th><th>Unit</th> <th> Request Type </th> </tr></thead>
+                            <tbody id="managerPendingItemsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    @* <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+ *@    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            
+            // --- ADDED: Get the current company filter from the model ---
+            const currentCompany = '@(Model.SelectedCompany ?? "")';
+
+            // Common Chart.js options
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#333',
+                        borderWidth: 1,
+                        cornerRadius: 5,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#d1d6e0' // Light text for x-axis labels
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(162, 169, 184, 0.1)' // Faint grid lines
+                        },
+                        ticks: {
+                            color: '#d1d6e0' // Light text for y-axis labels
+                        }
+                    }
+                }
+            };
+
+            // --- ALL YOUR CHART RENDERING CODE HERE ---
+            // Bar Chart - Evaluation Status
+             var ctxBar = document.getElementById('statusChart').getContext('2d');
+             new Chart(ctxBar, { type: 'bar', data: { labels: ['Not Submitted', 'Pending Appraisals', 'Submitted & Not Confirmed', 'Submitted & Confirmed'], datasets: [{ label: 'Number of Employees', data: [@Model.NotSubmittedCount, @Model.PendingAppraisalsCount, @Model.SubmittedNotConfirmedCount, @Model.SubmittedAndConfirmedCount], backgroundColor: ['rgba(248, 113, 113, 0.8)', 'rgba(167, 139, 250, 0.8)', 'rgba(251, 146, 60, 0.8)', 'rgba(45, 212, 191, 0.8)'], borderColor: ['#f87171', '#a78bfa', '#fb923c', '#2dd4bf'], borderWidth: 1, borderRadius: 6, barPercentage: 0.6 }] }, options: chartOptions });
+            // Donut Chart - Form Completion
+             var donutCtx = document.getElementById('formsDonutChart').getContext('2d');
+             var employeesWithForms = @Model.TotalEmployees - @Model.EmployeesWithoutFormsCount;
+             new Chart(donutCtx, { type: 'doughnut', data: { labels: ['With Forms', 'Without Forms'], datasets: [{ data: [employeesWithForms, @Model.EmployeesWithoutFormsCount], backgroundColor: ['rgba(45, 212, 191, 0.8)', 'rgba(74, 123, 255, 0.8)'], borderColor: ['#2dd4bf', '#4a7bff'], borderWidth: 1, hoverOffset: 10 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (context) { let label = context.label || ''; let value = context.raw || 0; let total = context.dataset.data.reduce((a, b) => a + b, 0); let percentage = total > 0 ? Math.round((value / total) * 100) : 0; return `${label}: ${value} (${percentage}%)`; } } } } } });
+            // Line Chart - Score Distribution
+            var ctxKde = document.getElementById('scoreDistributionChart').getContext('2d');
+            var gradient = ctxKde.createLinearGradient(0, 0, 0, 300); gradient.addColorStop(0, 'rgba(45, 212, 191, 0.6)'); gradient.addColorStop(1, 'rgba(28, 36, 54, 0)');
+            new Chart(ctxKde, { type: 'line', data: { labels: @Html.Raw(Json.Serialize(Model.DepartmentAverageScores.Keys)), datasets: [{ label: 'Average Score', data: @Html.Raw(Json.Serialize(Model.DepartmentAverageScores.Values)), fill: true, backgroundColor: gradient, borderColor: 'rgba(45, 212, 191, 1)', borderWidth: 2, tension: 0.4, pointRadius: 5, pointBackgroundColor: 'rgba(45, 212, 191, 1)', pointBorderColor: '#1c2436', pointBorderWidth: 2 }] }, options: chartOptions });
+            // Bar Chart - Promotion Recommendations (APPROVED)
+             var ctxPromotion = document.getElementById('promotionChart').getContext('2d');
+             new Chart(ctxPromotion, { type: 'bar', data: { labels: ['Approved Promotions', 'Not Recommended'], datasets: [{ label: 'Employee Count', data: [@Model.RecommendedForPromotionCount, @Model.NotRecommendedForPromotionCount], backgroundColor: ['rgba(45, 212, 191, 0.8)', 'rgba(248, 113, 113, 0.8)'], borderColor: ['#2dd4bf', '#f87171'], borderWidth: 1, borderRadius: 6, barPercentage: 0.5 }] }, options: chartOptions });
+            // Bar Chart - Average Score Breakdown
+            const ctxBreakdown = document.getElementById('departmentScoreBreakdownChart').getContext('2d');
+            new Chart(ctxBreakdown, { type: 'bar', data: { labels: ['Company Average'], datasets: [{ label: 'Competency Score', data: [@Model.CompanyAverages.AverageCompetencyScore], backgroundColor: 'rgba(74, 123, 255, 0.8)' }, { label: 'KPI Score', data: [@Model.CompanyAverages.AverageKpiScore], backgroundColor: 'rgba(45, 212, 191, 0.8)' }, { label: 'Adherence Score', data: [@Model.CompanyAverages.AverageAdherenceScore], backgroundColor: 'rgba(251, 146, 60, 0.8)' }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { y: { grid: { display: false }, ticks: { color: '#d1d6e0' } }, x: { beginAtZero: true, grid: { display: false }, ticks: { color: '#d1d6e0' } } }, plugins: { legend: { display: true, position: 'top', labels: { color: '#d1d6e0' } } } } });
+            // Scatter Plot - Promotion vs Tenure
+             const ctxScatter = document.getElementById('promotionTenureChart').getContext('2d');
+             const tenureDataByLevel = @Html.Raw(Json.Serialize(Model.TenureDataByLevel));
+             const getColorForLevel = (level) => { if (!level) return 'rgba(156, 163, 175, 0.7)'; const levelLower = level.toLowerCase(); if (levelLower.includes('junior')) return 'rgba(248, 113, 113, 0.8)'; if (levelLower.includes('senior')) return 'rgba(45, 212, 191, 0.8)'; if (levelLower.includes('leader')) return 'rgba(251, 146, 60, 0.8)'; if (levelLower.includes('supervisory')) return 'rgba(250, 204, 21, 0.8)'; if (levelLower.includes('managerial')) return 'rgba(192, 132, 252, 0.8)'; if (levelLower.includes('director')) return 'rgba(59, 130, 246, 0.8)'; return 'rgba(156, 163, 175, 0.7)'; };
+             const scatterDatasets = []; let allPoints = []; for (const level in tenureDataByLevel) { const points = tenureDataByLevel[level]; scatterDatasets.push({ label: level, data: points, backgroundColor: getColorForLevel(level) }); allPoints = allPoints.concat(points); } const trendLineData = []; if (allPoints.length > 1) { allPoints.sort((a, b) => a.x - b.x); const minX = Math.floor(allPoints[0].x * 10) / 10; const maxX = Math.ceil(allPoints[allPoints.length - 1].x * 10) / 10; const step = 0.2; for (let x = minX; x <= maxX; x += step) { const binPoints = allPoints.filter(p => p.x >= x && p.x < x + step); if (binPoints.length > 0) { const sumY = binPoints.reduce((acc, p) => acc + p.y, 0); const avgY = sumY / binPoints.length; trendLineData.push({ x: x + (step / 2), y: avgY }); } } } const trendLineDataset = { type: 'line', label: 'Promotion Trend', data: trendLineData, borderColor: 'rgba(248, 113, 113, 0.8)', borderWidth: 3, fill: false, tension: 0.4, pointRadius: 0 }; scatterDatasets.push(trendLineDataset);
+             new Chart(ctxScatter, { type: 'scatter', data: { datasets: scatterDatasets }, options: { responsive: true, maintainAspectRatio: false, elements: { point: { radius: 8, hoverRadius: 12 } }, interaction: { mode: 'nearest', intersect: true, axis: 'xy' }, plugins: { legend: { position: 'top', labels: { color: '#d1d6e0', filter: (item) => item.text !== 'Promotion Trend' } }, tooltip: { filter: (item) => item.dataset.type !== 'line', callbacks: { title: (ctx) => ctx[0].raw.employeeName, label: (ctx) => `Readiness Score: ${ctx.raw.x.toFixed(2)} | Recommended: ${ctx.raw.y === 1 ? 'Yes' : 'No'}` } } }, scales: { x: { type: 'linear', position: 'bottom', grid: { color: 'rgba(162, 169, 184, 0.1)' }, ticks: { color: '#d1d6e0' }, title: { display: true, text: 'Tenure vs. Level Expectation (1.0 = On Track)', color: '#d1d6e0' } }, y: { grid: { color: 'rgba(162, 169, 184, 0.1)' }, min: -0.25, max: 1.25, ticks: { color: '#d1d6e0', stepSize: 1, callback: (v) => v === 1 ? 'Yes' : v === 0 ? 'No' : '' }, title: { display: true, text: 'Promotion Status', color: '#d1d6e0' } } } } });
+            // Heatmap styling
+             document.querySelectorAll('.heatmap-item').forEach(item => { const count = parseInt(item.getAttribute('data-count')); let intensity = Math.min(count / 10, 1); item.style.background = `linear-gradient(145deg, rgba(74, 123, 255, ${intensity * 0.7}), rgba(45, 212, 191, ${intensity * 0.5}))`; });
+            // Work Style Chart
+             const workStyleCtx = document.getElementById('workStyleChart').getContext('2d');
+             new Chart(workStyleCtx, { type: 'bar', data: { labels: @Html.Raw(Json.Serialize(Model.WorkStyleScoreCompositionChart.Labels)), datasets: [{ label: 'Median Adherence Score', data: @Html.Raw(Json.Serialize(Model.WorkStyleScoreCompositionChart.MedianAdherenceScores)), backgroundColor: 'rgba(251, 146, 60, 0.7)' }, { label: 'Median KPI Score', data: @Html.Raw(Json.Serialize(Model.WorkStyleScoreCompositionChart.MedianKpiScores)), backgroundColor: 'rgba(45, 212, 191, 0.7)' }, { label: 'Median Competency Score', data: @Html.Raw(Json.Serialize(Model.WorkStyleScoreCompositionChart.MedianCompetencyScores)), backgroundColor: 'rgba(74, 123, 255, 0.7)' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '#d1d6e0' } } }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: '#d1d6e0' } }, y: { stacked: true, grid: { color: 'rgba(162, 169, 184, 0.1)' }, ticks: { color: '#d1d6e0' }, title: { display: true, text: 'Median Score', color: '#d1d6e0' } } } } });
+            // Work Style Cocktail Chart
+             const cocktailCtx = document.getElementById('workStyleCocktailChart').getContext('2d');
+             const cocktailData = @Html.Raw(Json.Serialize(Model.WorkStyleCocktailChart)); const labels = cocktailData.labels; const medianScores = cocktailData.medianTotalScores; const wfhRatios = cocktailData.averageWfhRatios; const wfoRatios = cocktailData.averageWfoRatios; const employeeCounts = cocktailData.employeeCounts; const wfhDataScaled = []; const wfoDataScaled = []; for (let i = 0; i < medianScores.length; i++) { wfhDataScaled.push(medianScores[i] * (wfhRatios[i] / 100.0)); wfoDataScaled.push(medianScores[i] * (wfoRatios[i] / 100.0)); }
+             new Chart(cocktailCtx, { type: 'bar', data: { labels: labels, datasets: [{ label: 'WFO Ratio', data: wfoDataScaled, backgroundColor: 'rgba(74, 123, 255, 0.7)' }, { label: 'WFH Ratio', data: wfhDataScaled, backgroundColor: 'rgba(45, 212, 191, 0.7)' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '#d1d6e0' } }, tooltip: { callbacks: { title: (items) => `Employees: ${employeeCounts[items[0].dataIndex]}`, label: (ctx) => ctx.dataset.label === 'WFH Ratio' ? `Avg. WFH: ${wfhRatios[ctx.dataIndex].toFixed(1)}%` : `Avg. WFO: ${wfoRatios[ctx.dataIndex].toFixed(1)}%`, footer: (items) => `Total Median Score: ${medianScores[items[0].dataIndex]}` } } }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: '#d1d6e0' } }, y: { stacked: true, grid: { color: 'rgba(162, 169, 184, 0.1)' }, ticks: { color: '#d1d6e0' }, title: { display: true, text: 'Median Score', color: '#d1d6e0' } } } } });
+            // Hypothesis Test Chart
+             const hypothesisCtx = document.getElementById('hypothesisTestChart').getContext('2d');
+             const hypothesisData = @Html.Raw(Json.Serialize(Model.HypothesisTestData)); const anovaPValue = hypothesisData.anovaPValue; const chiPValue = hypothesisData.chiSquaredPValue; const confidenceIntervals = hypothesisData.confidenceIntervals; const chartData = { labels: confidenceIntervals.map(ci => ci.label), datasets: [{ label: 'Mean Total Score', data: confidenceIntervals.map(ci => ci.mean), errorBars: confidenceIntervals.reduce((acc, ci) => { acc[ci.label] = { plus: ci.upperBound - ci.mean, minus: ci.mean - ci.lowerBound }; return acc; }, {}), backgroundColor: ['rgba(45, 212, 191, 0.7)', 'rgba(74, 123, 255, 0.7)', 'rgba(248, 113, 113, 0.7)'], barPercentage: 0.5 }] };
+             new Chart(hypothesisCtx, { type: 'bar', data: chartData, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `Mean Score: ${confidenceIntervals[ctx.dataIndex].mean} (95% CI: ${confidenceIntervals[ctx.dataIndex].lowerBound} to ${confidenceIntervals[ctx.dataIndex].upperBound})` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Mean Performance Score', color: '#d1d6e0' } } } } });
+             const summaryDiv = document.getElementById('hypothesis-summary'); let summaryHtml = ''; summaryHtml += anovaPValue < 0.05 ? `<p class="stat-confirmed">✅ Difference in <strong>mean scores</strong> is <strong>significant</strong> (p=${anovaPValue.toFixed(4)}).</p>` : `<p class="text-secondary">⚠️ No significant difference in <strong>mean scores</strong> (p=${anovaPValue.toFixed(4)}).</p>`; summaryHtml += chiPValue < 0.05 ? `<p class="stat-confirmed">✅ <strong>Significant relationship</strong> between work style and <strong>promotion</strong> (p=${chiPValue.toFixed(4)}).</p>` : `<p class="text-secondary">⚠️ No significant evidence work style affects <strong>promotion</strong> (p=${chiPValue.toFixed(4)}).</p>`; summaryDiv.innerHTML = summaryHtml;
+
+
+            // --- MODAL FETCH LOGIC ---
+
+            // Helper function to populate table
+            function populateTable(tableBodyId, data, columns) {
+                const tableBody = document.getElementById(tableBodyId);
+                tableBody.innerHTML = ''; // Clear previous content
+                if (!data || data.length === 0) {
+                    const colspan = columns.length;
+                    tableBody.innerHTML = `<tr><td colspan="${colspan}" class="text-center">No data found.</td></tr>`;
+                    return;
+                }
+
+                data.forEach(item => {
+                    let rowHtml = '<tr>';
+                    columns.forEach(col => {
+                        // Use nullish coalescing (??) to provide a fallback for null/undefined values
+                        let value = item[col.prop] ?? col.fallback ?? 'N/A';
+                        // Apply formatting if specified
+                        if (col.formatter) {
+                             value = col.formatter(value);
+                        }
+                        rowHtml += `<td class="${col.class || ''}">${value}</td>`;
+                    });
+                    rowHtml += '</tr>';
+                    tableBody.insertAdjacentHTML('beforeend', rowHtml);
+                });
+            }
+
+            // Helper function to fetch data and populate modal table
+            function setupModalFetch(cardId, modalId, tableBodyId, fetchUrl, columns) {
+                 const cardElement = document.getElementById(cardId);
+                 const tableBody = document.getElementById(tableBodyId);
+
+                 if (!cardElement) {
+                     console.error(`Card element with ID '${cardId}' not found.`);
+                     return;
+                 }
+                 if (!tableBody) {
+                     console.error(`Table body element with ID '${tableBodyId}' not found.`);
+                     return;
+                 }
+
+
+                 cardElement.addEventListener('click', function() {
+                    tableBody.innerHTML = `<tr><td colspan="${columns.length}" class="text-center">Loading...</td></tr>`;
+                    fetch(fetchUrl)
+                        .then(response => {
+                            if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log(`Data received for ${cardId}:`, data); // Debug log
+                            populateTable(tableBodyId, data, columns);
+                        })
+                        .catch(error => {
+                            console.error(`Error fetching data for ${cardId}:`, error);
+                            tableBody.innerHTML = `<tr><td colspan="${columns.length}" class="text-center text-danger">Failed to load data. See console for details.</td></tr>`;
+                        });
+                });
+            }
+
+           // --- Define Columns for Each Modal ---
+           const approvedPromotionColumns = [
+                { prop: 'hrCode' }, { prop: 'fullName' }, { prop: 'department' }, { prop: 'title' },
+                { prop: 'overallScore' }, { prop: 'level', }, { prop: 'nextPromotionLevel' }
+           ];
+           const approvedSalaryColumns = [
+                { prop: 'employeeHrCode' }, { prop: 'employeeFullName' }, { prop: 'department' }, { prop: 'overallScore' },
+                { prop: 'currentLevel' }, { prop: 'requestedAdjustment', class:'fw-bold' }, { prop: 'justification' }
+           ];
+           const pendingPromotionColumns = [
+                { prop: 'hrCode' }, { prop: 'fullName' }, { prop: 'department' }, { prop: 'title' },
+                { prop: 'overallScore' }, { prop: 'level' }, { prop: 'nextPromotionLevel' },
+                { prop: 'pendingWith', class: 'fw-bold', fallback: 'N/A' }
+            ];
+           const pendingSalaryColumns = [
+                { prop: 'employeeHrCode' }, { prop: 'employeeFullName' }, { prop: 'department' }, { prop: 'overallScore' },
+                { prop: 'currentLevel' }, { prop: 'requestedAdjustment', class:'fw-bold' }, { prop: 'justification' },
+                { prop: 'pendingWith', class: 'fw-bold', fallback: 'N/A' }
+           ];
+            const rejectedPromotionColumns = [
+                 { prop: 'hrCode' }, { prop: 'fullName' }, { prop: 'department' }, { prop: 'title' },
+                 { prop: 'overallScore' }, { prop: 'level' }, { prop: 'rejectedBy', class: 'fw-bold', fallback: 'N/A' },
+                 { prop: 'rejectionReason', fallback: 'N/A' }
+            ];
+            const rejectedSalaryColumns = [
+                 { prop: 'employeeHrCode' }, { prop: 'employeeFullName' }, { prop: 'department' }, { prop: 'overallScore' },
+                 { prop: 'currentLevel' }, { prop: 'justification', fallback: 'N/A' },
+                 { prop: 'rejectedBy', class: 'fw-bold', fallback: 'N/A' }, { prop: 'rejectionReason', fallback: 'N/A' }
+            ];
+
+            const pendingAppraisalsColumns = [
+                 { prop: 'employeeHrCode' },
+                 { prop: 'employeeFullName' },
+                 { prop: 'department' },
+                 { prop: 'employeeUnit', fallback: 'N/A' },
+                 { prop: 'pendingWithManagerName', class: 'fw-bold', fallback: 'N/A' }
+            ];
+
+            const managerPendingItemsColumns = [
+                 { prop: 'employeeName' },
+                 { prop: 'hrCode' },
+                 { prop: 'department' },
+                 { prop: 'unit', fallback: 'N/A' },
+                 { prop: 'requestType', class: 'fw-bold text-primary' }
+            ];
+            // --- Setup Fetch for Each Modal ---
+            // --- MODIFIED: Added company parameter to all fetch URLs ---
+            setupModalFetch('recommendedForPromotionCard', 'promotionModal', 'promotionTableBody', `/HrTracking/GetRecommendedEmployeesJson?company=${currentCompany}`, approvedPromotionColumns);
+            setupModalFetch('salaryAdjustmentCard', 'salaryModal', 'salaryTableBody', `/HrTracking/GetApprovedSalaryAdjustmentsJson?company=${currentCompany}`, approvedSalaryColumns);
+            setupModalFetch('pendingPromotionCard', 'pendingPromotionModal', 'pendingPromotionTableBody', `/HrTracking/GetPendingPromotionsJson?company=${currentCompany}`, pendingPromotionColumns);
+            setupModalFetch('pendingSalaryCard', 'pendingSalaryModal', 'pendingSalaryTableBody', `/HrTracking/GetPendingSalaryAdjustmentsJson?company=${currentCompany}`, pendingSalaryColumns);
+            setupModalFetch('rejectedPromotionCard', 'rejectedPromotionModal', 'rejectedPromotionTableBody', `/HrTracking/GetRejectedPromotionsJson?company=${currentCompany}`, rejectedPromotionColumns);
+            setupModalFetch('rejectedSalaryCard', 'rejectedSalaryModal', 'rejectedSalaryTableBody', `/HrTracking/GetRejectedSalaryAdjustmentsJson?company=${currentCompany}`, rejectedSalaryColumns);
+            setupModalFetch('pendingAppraisalsCard', 'pendingAppraisalsModal', 'pendingAppraisalsTableBody', `/HrTracking/GetPendingAppraisalsJson?company=${currentCompany}`, pendingAppraisalsColumns);
+
+            // ADDED: Event listener for the new Manager Pending Items modal
+            const managerPendingItemsModal = document.getElementById('managerPendingItemsModal');
+            if (managerPendingItemsModal) {
+                managerPendingItemsModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget; // Link that triggered the modal
+                    const managerHrCode = button.getAttribute('data-manager-hrcode');
+                    const managerName = button.getAttribute('data-manager-name');
+
+                    // Set modal title
+                    const modalTitle = managerPendingItemsModal.querySelector('#managerPendingItemsModalLabel');
+                    modalTitle.textContent = 'Pending Items for ' + managerName;
+
+                    // Set table body to "Loading..."
+                    const tableBody = managerPendingItemsModal.querySelector('#managerPendingItemsTableBody');
+                    tableBody.innerHTML = `<tr><td colspan="4" class="text-center">Loading...</td></tr>`;
+
+                    // Fetch data
+                    // --- MODIFIED: Added company parameter to this fetch URL ---
+                    fetch(`/HrTracking/GetPendingEmployeesForManager?managerHrCode=${managerHrCode}&company=${currentCompany}`)
+                        .then(response => {
+                            if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                            return response.json();
+                        })
+                        .then(data => {
+                            // Use the existing populateTable helper to build the rows
+                            populateTable('managerPendingItemsTableBody', data, managerPendingItemsColumns);
+                        })
+                        .catch(error => {
+                            console.error('Error fetching manager pending items:', error);
+                            tableBody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Failed to load data.</td></tr>`;
+                        });
+                });
+            }
+        }); // END of document.addEventListener("DOMContentLoaded", ...)
+    </script>
+</body>
+</html>

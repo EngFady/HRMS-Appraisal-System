@@ -1,0 +1,33 @@
+﻿<!-- Views/Account/AccessDenied.cshtml -->
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card mt-5">
+            <div class="card-header bg-danger text-white">
+                <h3 class="text-center">Access Denied</h3>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-5x text-danger mb-3"></i>
+                <h4>You don't have permission to access this resource.</h4>
+                <p>Please contact your administrator if you believe this is an error.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Return to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .fa-exclamation-triangle {
+            font-size: 5rem;
+        }
+    </style>
+}
+
+@section Scripts {
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+}

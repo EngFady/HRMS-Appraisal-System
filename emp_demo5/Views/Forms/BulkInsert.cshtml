@@ -1,0 +1,514 @@
+﻿@{
+    ViewData["Title"] = "Bulk Insert Forms";
+}
+
+@section Styles {
+    <style>
+        /* Enhanced styles that work within the existing layout structure */
+        .bulk-insert-container {
+            max-width: 100%;
+            padding: 20px 0;
+        }
+
+        .bulk-insert-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+            .bulk-insert-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+                background-size: 200% 100%;
+                animation: gradientShift 3s ease-in-out infinite;
+            }
+
+        @@keyframes gradientShift {
+            0%, 100%
+
+        {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        }
+
+        .bulk-insert-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fc 100%);
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+            position: relative;
+        }
+
+            .bulk-insert-header::after {
+                content: '';
+                position: absolute;
+                top: -20%;
+                right: -5%;
+                width: 80px;
+                height: 80px;
+                background: radial-gradient(circle, rgba(118, 75, 162, 0.08) 0%, transparent 70%);
+                border-radius: 50%;
+            }
+
+            .bulk-insert-header h1 {
+                color: #495057;
+                font-size: 2.2rem;
+                margin-bottom: 10px;
+                font-weight: 700;
+                background: linear-gradient(135deg, #495057 0%, #667eea 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .bulk-insert-header p {
+                color: #6c757d;
+                font-size: 1.1rem;
+                margin-bottom: 0;
+                line-height: 1.5;
+            }
+
+        .bulk-insert-body {
+            padding: 30px;
+        }
+
+        .section-title {
+            color: #495057;
+            margin-bottom: 25px;
+            font-size: 1.7rem;
+            border-bottom: 3px solid transparent;
+            background: linear-gradient(90deg, #f8f9fc 0%, #f1f3f7 100%) padding-box, linear-gradient(90deg, #667eea 0%, #764ba2 100%) border-box;
+            border-image: linear-gradient(90deg, #667eea 0%, #764ba2 100%) 1;
+            padding-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #28a745;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.15);
+        }
+
+            .success-message::before {
+                content: '✅';
+                font-size: 1.2rem;
+                position: absolute;
+                top: 15px;
+                right: 18px;
+            }
+
+        .error-message {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #dc3545;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.15);
+        }
+
+            .error-message::before {
+                content: '⚠️';
+                font-size: 1.3rem;
+                position: absolute;
+                top: 15px;
+                right: 20px;
+            }
+
+            .error-message h4 {
+                margin-bottom: 12px;
+                color: #721c24;
+                font-size: 1.1rem;
+            }
+
+            .error-message ul {
+                list-style-type: disc;
+                margin-left: 20px;
+                line-height: 1.6;
+            }
+
+        .info-container {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #0d47a1;
+            border: 2px solid #2196f3;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.15);
+        }
+
+            .info-container::before {
+                content: '💡';
+                font-size: 1.3rem;
+                position: absolute;
+                top: 20px;
+                right: 25px;
+            }
+
+            .info-container p {
+                margin-bottom: 15px;
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+
+            .info-container ul,
+            .info-container ol {
+                margin-left: 20px;
+                line-height: 1.7;
+            }
+
+        .download-section {
+            margin-bottom: 25px;
+        }
+
+        .download-btn {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fc 0%, #f1f3f7 100%);
+            border: 2px solid #667eea;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+            .download-btn:hover {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                text-decoration: none;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+            }
+
+            .download-btn svg {
+                margin-right: 8px;
+                transition: transform 0.3s ease;
+            }
+
+            .download-btn:hover svg {
+                transform: translateY(2px);
+            }
+
+        .form-section {
+            margin-top: 20px;
+        }
+
+        .enhanced-form-group {
+            margin-bottom: 25px;
+        }
+
+            .enhanced-form-group label {
+                display: block;
+                margin-bottom: 10px;
+                color: #495057;
+                font-weight: 600;
+                font-size: 1.05rem;
+                position: relative;
+            }
+
+                .enhanced-form-group label::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -2px;
+                    left: 0;
+                    width: 0;
+                    height: 2px;
+                    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+                    transition: width 0.3s ease;
+                }
+
+            .enhanced-form-group:focus-within label::after {
+                width: 100%;
+            }
+
+        .enhanced-file-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #495057;
+            background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .enhanced-file-input:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15), 0 4px 12px rgba(102, 126, 234, 0.1);
+                outline: none;
+                transform: translateY(-1px);
+            }
+
+            .enhanced-file-input:hover {
+                border-color: #764ba2;
+                box-shadow: 0 4px 12px rgba(118, 75, 162, 0.1);
+                transform: translateY(-1px);
+            }
+
+        .form-buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn-primary-enhanced {
+            background: linear-gradient(135deg, #667eea 0%, #5a67d8 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.25), 0 2px 6px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-primary-enhanced::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: rgba(255, 255, 255, 0.2);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                transition: all 0.5s ease;
+            }
+
+            .btn-primary-enhanced:hover::before {
+                width: 300px;
+                height: 300px;
+            }
+
+            .btn-primary-enhanced:hover {
+                background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(118, 75, 162, 0.3), 0 3px 10px rgba(0, 0, 0, 0.15);
+                text-decoration: none;
+                color: white;
+            }
+
+        .btn-secondary-enhanced {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.25), 0 2px 6px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-weight: 600;
+        }
+
+            .btn-secondary-enhanced:hover {
+                background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(90, 98, 104, 0.3), 0 3px 10px rgba(0, 0, 0, 0.15);
+                text-decoration: none;
+                color: white;
+            }
+
+        /* Responsive design */
+        @@media (max-width: 768px) {
+            .bulk-insert-header, .bulk-insert-body
+
+        {
+            padding: 20px;
+        }
+
+        .bulk-insert-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .form-buttons {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary-enhanced,
+        .btn-secondary-enhanced {
+            width: 100%;
+        }
+
+        }
+
+        /* Loading state */
+        .btn-primary-enhanced:disabled {
+            background: linear-gradient(135deg, #dee2e6 0%, #adb5bd 100%);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+            .btn-primary-enhanced:disabled::after {
+                content: '';
+                width: 16px;
+                height: 16px;
+                border: 2px solid transparent;
+                border-top: 2px solid white;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin-left: 10px;
+            }
+
+        @@keyframes spin {
+            0%
+
+        {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+
+        }
+    </style>
+}
+
+<div class="bulk-insert-container">
+    <div class="bulk-insert-card">
+        <div class="bulk-insert-header">
+            <h1>Bulk Insert Forms</h1>
+            <p>Upload an Excel file to add multiple appraisal forms at once</p>
+        </div>
+
+        <div class="bulk-insert-body">
+            <h2 class="section-title">Upload Forms Data</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="success-message">
+                    <span>@TempData["SuccessMessage"]</span>
+                </div>
+            }
+
+            @if (ViewBag.ErrorMessages != null && ((List<string>)ViewBag.ErrorMessages).Any())
+            {
+                <div class="error-message">
+                    <h4>Errors encountered during upload:</h4>
+                    <ul>
+                        @foreach (var error in (List<string>)ViewBag.ErrorMessages)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="info-container">
+                <p><strong>Instructions:</strong></p>
+                <ul>
+                    <li>The Excel file must follow the template structure exactly.</li>
+                    <li><b>Required Fields:</b> `EmployeeHrCode` and `Score` must be provided for every row.</li>
+                    <li>
+                        <b>Question Matching:</b> To link a form to a question, provide one of the following (in order of priority):
+                        <ol style="margin-left: 20px; margin-top: 5px;">
+                            <li>A valid `DefinitionId`.</li>
+                            <li>A unique `Tag`.</li>
+                            <li>The combination of `Section`, `Competency`, `Level`, `Title`, and `DepartmentName`.</li>
+                        </ol>
+                    </li>
+                    <li>`EmployeeHrCode` and `EvaluationHrCode` must correspond to existing employees.</li>
+                </ul>
+            </div>
+
+            <div class="download-section">
+                <a href="@Url.Action("DownloadInsertSampleSheet", "Forms")" class="download-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                    </svg>
+                    Download Form Template (.xlsx)
+                </a>
+            </div>
+
+            <form asp-action="BulkInsert" method="post" enctype="multipart/form-data" class="form-section">
+                <div class="enhanced-form-group">
+                    <label for="file">Select Excel File:</label>
+                    <input type="file" id="file" name="file" accept=".xlsx" required class="enhanced-file-input" />
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn-primary-enhanced">Upload Forms</button>
+                    <a asp-action="Index" class="btn-secondary-enhanced">Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Enhanced form interaction
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const submitButton = form.querySelector('button[type="submit"]');
+        const fileInput = document.getElementById('file');
+
+        // File validation
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const fileSize = file.size / 1024 / 1024; // Convert to MB
+                if (fileSize > 10) {
+                    alert('File size should be less than 10MB');
+                    this.value = '';
+                    return;
+                }
+
+                const fileName = file.name.toLowerCase();
+                if (!fileName.endsWith('.xlsx')) {
+                    alert('Please select a valid Excel file (.xlsx)');
+                    this.value = '';
+                    return;
+                }
+            }
+        });
+
+        // Form submission handling
+        form.addEventListener('submit', function(e) {
+            if (!fileInput.files[0]) {
+                e.preventDefault();
+                alert('Please select a file to upload');
+                return;
+            }
+
+            // Disable submit button and show loading state
+            submitButton.disabled = true;
+            submitButton.textContent = 'Uploading...';
+        });
+    });
+</script>

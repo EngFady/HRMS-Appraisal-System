@@ -1,0 +1,72 @@
+﻿@model emp_demo5.ViewModels.PendingPromotionsViewModel
+
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">@Model.PageTitle</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.PendingPromotions.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>HR Code</th>
+                                <th>Department</th>
+                                <th>Unit</th>
+                                <th>Current Level</th>
+                                <th>Proposed Level</th>
+                                <th>Competency</th>
+                                <th>KPI</th>
+                                <th>Adherence</th>
+                                <th>Total Score</th>
+                                <th>Current Approver</th>
+                                <th>Recommended By</th>
+                                <th>Recommendation Date</th>
+                                <th>Justification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.PendingPromotions)
+                            {
+                                <tr>
+                                    <td>@item.EmployeeFullName</td>
+                                    <td>@item.EmployeeHrCode</td>
+                                    <td>@item.Department</td>
+                                    <td>@item.Unit</td>
+                                    <td><span class="badge bg-secondary">@item.CurrentLevel</span></td>
+                                    <td><span class="badge bg-success">@item.NextLevel</span></td>
+                                    <td>@item.CompetencyScore</td>
+                                    <td>@item.KpiScore</td>
+                                    <td>@item.AdherenceScore</td>
+                                    <td><span class="badge bg-primary">@item.TotalScore</span></td>
+                                    <td>@item.CurrentApprover</td>
+                                    <td>@item.RecommendedBy</td>
+                                    <td>@item.RecommendationDate?.ToString("yyyy-MM-dd")</td>
+                                    <td>@item.PromotionJustification</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>No pending promotions found.
+                </div>
+            }
+            <div class="mt-4">
+                <a href="@Url.Action("Index", "ManagersDashboard")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

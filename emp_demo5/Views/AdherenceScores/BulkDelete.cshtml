@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Bulk Delete Adherence Scores";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                    }
+
+                    @if (ViewBag.ErrorMessages != null && ViewBag.ErrorMessages.Count > 0)
+                    {
+                        <div class="alert alert-warning">
+                            <h5 class="alert-heading">Processing Notes</h5>
+                            <hr>
+                            <ul class="mb-0">
+                                @foreach (var error in ViewBag.ErrorMessages)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Upload File to Delete</h5>
+                                    <p class="card-text text-danger">
+                                        <strong>Warning:</strong> This action is irreversible. Records deleted cannot be recovered.
+                                    </p>
+
+                                    <form asp-controller="AdherenceScores" asp-action="BulkDelete" method="post" enctype="multipart/form-data">
+                                        <div class="mb-3">
+                                            <label for="file" class="form-label">Select Excel File</label>
+                                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                                            <div class="form-text">File format must be .xlsx.</div>
+                                        </div>
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="fas fa-trash-alt"></i> Upload and Delete Records
+                                        </button>
+                                        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Template & Instructions</h5>
+                                    <div class="mb-3">
+                                        <p><strong>File Format Requirements:</strong></p>
+                                        <ul>
+                                            <li>The Excel file must contain a single column with the header <strong>EmployeeHrCode</strong>.</li>
+                                            <li>List all the HR Codes for the adherence score records you wish to permanently delete.</li>
+                                            <li>Any other columns or data in the file will be ignored.</li>
+                                        </ul>
+                                    </div>
+
+                                    <a asp-controller="AdherenceScores" asp-action="DownloadDeleteSampleSheet"
+                                       class="btn btn-success">
+                                        <i class="fas fa-download"></i> Download Delete Template
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

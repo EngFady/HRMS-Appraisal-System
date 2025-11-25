@@ -1,0 +1,585 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Amc Appresial System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/emp_demo5.styles.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .offcanvas {
+            transition: transform 0.6s ease-in-out !important;
+        }
+
+        .offcanvas-header {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 70%, #FFC107 100%); /* More Green Gradient */
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+            .offcanvas-header .offcanvas-title {
+                font-weight: 600;
+                font-size: 1.25rem;
+            }
+
+            .offcanvas-header .btn-close {
+                filter: invert(1);
+            }
+
+        .navbar .container-fluid {
+            position: relative;
+        }
+
+        .navbar .navbar-brand {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .offcanvas-body {
+            background: #f8f9fa;
+            padding: 1.5rem;
+        }
+
+        .offcanvas .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .offcanvas .nav-link {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #495057 !important;
+            transition: all 0.4s ease;
+            border: 1px solid transparent;
+        }
+
+            .offcanvas .nav-link:hover {
+                background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 70%, #FFC107 100%); /* More Green Gradient */
+                color: white !important;
+                transform: translateX(5px);
+                box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); /* Updated Green Shadow */
+            }
+
+        .offcanvas .dropdown-menu {
+            border: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .offcanvas .dropdown-item {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.95rem;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            margin: 0.2rem 0.5rem;
+        }
+
+            .offcanvas .dropdown-item:hover {
+                background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 70%, #FFC107 100%); /* More Green Gradient */
+                color: white;
+                transform: translateX(3px);
+            }
+
+        .offcanvas .dropdown-divider {
+            margin: 0.8rem 0;
+            border-color: #e9ecef;
+        }
+
+
+        .navbar {
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+            .navbar .btn {
+                border-radius: 8px;
+                padding: 0.6rem 1rem;
+                transition: all 0.3s ease;
+                border: 1px solid #dee2e6;
+            }
+
+                .navbar .btn:hover {
+                    background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 70%, #FFC107 100%); /* More Green Gradient */
+                    border-color: #4CAF50; /* Updated Green Border */
+                    color: white;
+                    transform: translateY(-1px);
+                }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #495057 !important;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+            .navbar-brand:hover {
+                color: #4CAF50 !important; /* Updated Green Hover */
+                transform: scale(1.02);
+            }
+
+        .navbar .nav-link {
+            font-weight: 500;
+            color: #495057 !important;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+            .navbar .nav-link:hover {
+                background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 70%, #FFC107 100%); /* More Green Gradient */
+                color: white !important;
+                transform: translateY(-1px);
+            }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    @{
+        // Helper function to check if user has permission for a controller
+        bool HasPermission(string controllerName)
+        {
+            return User.HasClaim("Controller", controllerName) || User.IsInRole("Admin");
+        }
+    }
+    <header>
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="navigationSidebar" aria-labelledby="navigationSidebarLabel">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title" id="navigationSidebarLabel">Menu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+
+            <div class="offcanvas-body">
+                <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+
+                    @if (HasPermission("Employees"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="employeesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Manage Employees
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="employeesDropdown">
+                                <li><a class="dropdown-item" asp-controller="Employees" asp-action="Index">Employee List</a></li>
+                                <li><a class="dropdown-item" asp-controller="Employees" asp-action="Create">Add New Employee</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="Employees" asp-action="BulkInsert">Bulk Insert</a></li>
+                                <li><a class="dropdown-item" asp-controller="Employees" asp-action="BulkUpdate">Bulk Update</a></li>
+                                <li><a class="dropdown-item" asp-controller="Employees" asp-action="BulkDelete">Bulk Delete</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("BioDatas"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="bioDataDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                BioData Management
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="bioDataDropdown">
+                                <li><a class="dropdown-item" asp-controller="BioDatas" asp-action="Index">BioData List</a></li>
+                                <li><a class="dropdown-item" asp-controller="BioDatas" asp-action="Create">Add New BioData</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="BioDatas" asp-action="BulkInsert">Bulk Insert</a></li>
+                                <li><a class="dropdown-item" asp-controller="BioDatas" asp-action="BulkUpdate">Bulk Update</a></li>
+                                <li><a class="dropdown-item" asp-controller="BioDatas" asp-action="BulkDelete">Bulk Delete</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("PiriorAppresials"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="priorAppraisalsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Prior Appraisals Management
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="priorAppraisalsDropdown">
+                                <li><a class="dropdown-item" asp-controller="PiriorAppresials" asp-action="Index">Appraisals List</a></li>
+                                <li><a class="dropdown-item" asp-controller="PiriorAppresials" asp-action="Create">Add New Appraisal</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="PiriorAppresials" asp-action="BulkInsert">Bulk Insert</a></li>
+                                <li><a class="dropdown-item" asp-controller="PiriorAppresials" asp-action="BulkUpdate">Bulk Update</a></li>
+                                <li><a class="dropdown-item" asp-controller="PiriorAppresials" asp-action="BulkDelete">Bulk Delete</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    <!-- ===== START: ADDED SALARY UPLOAD DROPDOWN ===== -->
+                    @if (HasPermission("SalaryUploads"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="salaryUploadsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Salary Management
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="salaryUploadsDropdown">
+                                <li><a class="dropdown-item" asp-controller="SalaryUploads" asp-action="Index">Salary List</a></li>
+                                <li><a class="dropdown-item" asp-controller="SalaryUploads" asp-action="Create">Add New Salary</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="SalaryUploads" asp-action="BulkInsert">Bulk Insert</a></li>
+                                <li><a class="dropdown-item" asp-controller="SalaryUploads" asp-action="BulkUpdate">Bulk Update</a></li>
+                                <li><a class="dropdown-item" asp-controller="SalaryUploads" asp-action="BulkDelete">Bulk Delete</a></li>
+                            </ul>
+                        </li>
+                    }
+                    <!-- ===== END: ADDED SALARY UPLOAD DROPDOWN ===== -->
+                    @if (HasPermission("FormBuilder"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="priorAppraisalsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Form Builder
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="priorAppraisalsDropdown">
+                                <li><a class="dropdown-item" asp-controller="FormBuilder" asp-action="Index">Create Form</a></li>
+                                <li><a class="dropdown-item" asp-controller="FormBuilder" asp-action="UpdateForm">Update Form</a></li>
+                                <li><a class="dropdown-item" asp-controller="FormBuilder" asp-action="DeleteForm">Delete Form</a></li>
+
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("Questions"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="questionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Competency Questions
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="questionsDropdown">
+                                <li><a class="dropdown-item" asp-controller="Questions" asp-action="Index">Competency List</a></li>
+                                <li><a class="dropdown-item" asp-controller="Questions" asp-action="Create">Add New Sub Competency</a></li>
+                                <li><a class="dropdown-item" asp-controller="Questions" asp-action="UpdateByContent">Update Questions By Content</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="Questions" asp-action="BulkInsert">Bulk Insert</a></li>
+                                <li><a class="dropdown-item" asp-controller="Questions" asp-action="BulkUpdate">Bulk Update</a></li>
+                                <li><a class="dropdown-item" asp-controller="Questions" asp-action="BulkDelete">Bulk Delete</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("Forms"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="formsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Competency Forms
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="formsDropdown">
+                                <li><a class="dropdown-item" asp-controller="Forms" asp-action="Index">Form List</a></li>
+                                <li><a class="dropdown-item" asp-controller="Forms" asp-action="Create">Create New Form</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="Forms" asp-action="BulkInsert">Bulk Insert Forms</a></li>
+                                <li><a class="dropdown-item" asp-controller="Forms" asp-action="BulkUpdate">Bulk Update Forms</a></li>
+                                <li><a class="dropdown-item" asp-controller="Forms" asp-action="BulkDelete">Bulk Delete Forms</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Forms" asp-action="Report">Form Preview</a>
+                        </li>
+                    }
+
+                    @if (HasPermission("Kpis"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="kpisDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                KPIs Questions
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="kpisDropdown">
+                                <li><a class="dropdown-item" asp-controller="Kpis" asp-action="Index">KPI List</a></li>
+                                <li><a class="dropdown-item" asp-controller="Kpis" asp-action="Create">Add New KPI</a></li>
+                                <li><a class="dropdown-item" asp-controller="Kpis" asp-action="UpdateByContent">Update KPI Questions By Content</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="Kpis" asp-action="BulkInsert">Bulk Insert</a></li>
+                                <li><a class="dropdown-item" asp-controller="Kpis" asp-action="BulkUpdate">Bulk Update</a></li>
+                                <li><a class="dropdown-item" asp-controller="Kpis" asp-action="BulkDelete">Bulk Delete</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("KpiForms"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="kpiFormsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                KPIs Form
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="kpiFormsDropdown">
+                                <li><a class="dropdown-item" asp-controller="KpiForms" asp-action="Index">KPI Form List</a></li>
+                                <li><a class="dropdown-item" asp-controller="KpiForms" asp-action="Create">Create New KPI Form</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="KpiForms" asp-action="BulkInsert">Bulk Insert KPI Forms</a></li>
+                                <li><a class="dropdown-item" asp-controller="KpiForms" asp-action="BulkUpdate">Bulk Update KPI Forms</a></li>
+                                <li><a class="dropdown-item" asp-controller="KpiForms" asp-action="BulkDelete">Bulk Delete KPI Forms</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("FormAssignments"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="formAssignmentsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Unified Forms
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="formAssignmentsDropdown">
+                                <li><a class="dropdown-item" asp-controller="FormAssignments" asp-action="Index">Assignment List</a></li>
+                                <li><a class="dropdown-item" asp-controller="FormAssignments" asp-action="Create">Create New Assignment</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="FormAssignments" asp-action="BulkInsert">Bulk Insert Assignments</a></li>
+                                <li><a class="dropdown-item" asp-controller="FormAssignments" asp-action="BulkUpdate">Bulk Update Assignments</a></li>
+                                <li><a class="dropdown-item" asp-controller="FormAssignments" asp-action="BulkDelete">Bulk Delete Assignments</a></li>
+
+
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("Adherences"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="adherenceQuestionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Adherence Question
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="adherenceQuestionDropdown">
+                                <li><a class="dropdown-item" asp-controller="Adherences" asp-action="Index">Question List</a></li>
+                                <li><a class="dropdown-item" asp-controller="Adherences" asp-action="Create">Add New Question</a></li>
+                                <li><a class="dropdown-item" asp-controller="Adherences" asp-action="Edit" asp-route-id="2">Edit Current Question</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("AdherenceScores"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="adherenceScoresDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Adherence Scores
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="adherenceScoresDropdown">
+                                <li><a class="dropdown-item" asp-controller="AdherenceScores" asp-action="Index">Scores List</a></li>
+                                <li><a class="dropdown-item" asp-controller="AdherenceScores" asp-action="Create">Add New Score</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="AdherenceScores" asp-action="BulkInsert">Bulk Insert Scores</a></li>
+                                <li><a class="dropdown-item" asp-controller="AdherenceScores" asp-action="BulkUpdate">Bulk Update Scores</a></li>
+                                <li><a class="dropdown-item" asp-controller="AdherenceScores" asp-action="BulkDelete">Bulk Delete Scores</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("Evaluations") || HasPermission("EmpConfirm"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="evaluationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Manage Evaluations
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="evaluationsDropdown">
+                                @if (HasPermission("Evaluations"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Evaluations" asp-action="StartEvaluation">Start Evaluation</a></li>
+                                }
+                                @if (HasPermission("EmpConfirm"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="EmpConfirm" asp-action="Index">Own Apprasial Confirmation</a></li>
+                                }
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Evaluations" asp-action="Delete">Delete Evaluations</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("Employees") || HasPermission("Questions") || HasPermission("Kpis") ||
+                                        HasPermission("Forms") || HasPermission("KpiForms"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Operational Reports
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
+                                @if (HasPermission("Employees"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Employees" asp-action="EmployeesReport">Employee Report</a></li>
+                                }
+                                @if (HasPermission("Questions"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Questions" asp-action="CompetencyReport">Competency Questions Report</a></li>
+                                }
+                                @if (HasPermission("Kpis"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Kpis" asp-action="KpiQuestionsReport">Kpi Questions Report</a></li>
+                                }
+                                @if (HasPermission("Forms"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Forms" asp-action="CompetencyFormReport">Competency Form Report</a></li>
+                                }
+                                @if (HasPermission("KpiForms"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="KpiForms" asp-action="KpiQuestionsFormsReport">Kpi Questions Form Report</a></li>
+                                }
+
+
+                                @if (HasPermission("FormAssignments"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="FormAssignments" asp-action="Report">Unified Assignments Report</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+
+                    @if (HasPermission("ManagersDashboard") || HasPermission("CompetencyReports") || HasPermission("CompetencyFormDashboard") ||
+                                        HasPermission("KpiReports") || HasPermission("KpiQuestionFormsDashboard") ||
+                                        HasPermission("HrTracking"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="analyticalReportsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Analytical Reports
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="analyticalReportsDropdown">
+
+                                @if (HasPermission("CeoDashboard"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="CeoDashboard" asp-action="Index">Ceo Dashboard</a></li>
+                                }
+                                @if (HasPermission("ManagersDashboard"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="ManagersDashboard" asp-action="Index">Manager's Dashboard</a></li>
+                                }
+                                @if (HasPermission("CompetencyReports"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="CompetencyReports" asp-action="Index">Competency Questions Dashboard</a></li>
+                                }
+                                @if (HasPermission("CompetencyFormDashboard"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="CompetencyFormDashboard" asp-action="Index">Competency Form Report</a></li>
+                                }
+                                @if (HasPermission("KpiReports"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="KpiReports" asp-action="Index">Kpi Questions Dashboard</a></li>
+                                }
+                                @if (HasPermission("KpiQuestionFormsDashboard"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="KpiQuestionFormsDashboard" asp-action="Index">Kpi Questions Forms Dashboard</a></li>
+                                }
+                                @if (HasPermission("FormAssignmentDashboard"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="FormAssignmentDashboard" asp-action="Index">CompetencyKpiFormsQuestionsEvaluation Dashboard</a></li>
+                                }
+                                @*
+                                @if (HasPermission("ManageRS"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="HrTracking" asp-action="Index">Hr Tracking</a></li>
+                                } *@
+
+
+                                @if (HasPermission("HrTracking"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="HrTracking" asp-action="Index">Hr Tracking</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="analyticalReportsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Admin Configuration
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="analyticalReportsDropdown">
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Users</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="CreateUser">Create New User</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="BulkCreateUsers">Bulk Create Users</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Settings">timer deadline</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <nav class="navbar navbar-light bg-white border-bottom box-shadow">
+            <div class="container-fluid">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+
+                    <button class="btn btn-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigationSidebar" aria-controls="navigationSidebar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                }
+                @* // <a class="navbar-brand mx-auto" asp-area="" asp-controller="Home" asp-action="Index">AMC HRMS Appraisal System</a>
+ *@
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AMC HRMS Appraisal System</a>
+                <ul class="navbar-nav ms-auto d-flex flex-row align-items-center">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item me-2">
+                            <span class="nav-link text-dark">
+                                <i class="fas fa-user"></i>
+                                <span class="ms-1">
+                                    @* @User.FindFirst("FullName")?.Value (@User.Identity.Name)*@
+                                    @User.FindFirst("FullName")?.Value (@User.FindFirst("HrCode")?.Value)
+                                </span>
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item ms-2">
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="btn nav-link text-dark">Logout</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @RenderBody()
+
+        </main>
+    </div>
+
+    @* <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy;
+ 2025 - AMC Application - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer> *@
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

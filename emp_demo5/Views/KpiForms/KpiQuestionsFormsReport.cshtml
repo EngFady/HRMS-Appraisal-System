@@ -1,0 +1,141 @@
+﻿@model emp_demo5.Models.KpiForm
+
+@{
+    ViewData["Title"] = "KPI Forms Report";
+}
+
+<div class="container mt-4">
+    <h2>KPI Forms Report</h2>
+    <p>Generate a report of KPI form entries filtered by various criteria. The report will be downloaded as an Excel file.</p>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="KpiQuestionsFormsReport" method="post" id="reportForm">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Filter Options</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="departmentFilter">Department</label>
+                                    <select class="form-control" id="departmentFilter" name="departmentFilter">
+                                        <option value="">All Departments</option>
+                                        @if (ViewBag.Departments != null)
+                                        {
+                                            foreach (var department in ViewBag.Departments as List<string>)
+                                            {
+                                                <option value="@department">@department</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="HrCodeFilter">Employee HR Code</label>
+                                    <select class="form-control" id="HrCodeFilter" name="HrCodeFilter">
+                                        <option value="">All HR Codes</option>
+                                        @if (ViewBag.EmployeeHrCodes != null)
+                                        {
+                                            foreach (var hrCode in ViewBag.EmployeeHrCodes as List<int?>)
+                                            {
+                                                if (hrCode.HasValue)
+                                                {
+                                                    <option value="@hrCode.Value">@hrCode.Value</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="titleFilter">Title</label>
+                                    <select class="form-control" id="titleFilter" name="titleFilter">
+                                        <option value="">All Titles</option>
+                                        @if (ViewBag.Titles != null)
+                                        {
+                                            foreach (var title in ViewBag.Titles as List<string>)
+                                            {
+                                                <option value="@title">@title</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-file-excel"></i> Generate Report
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Report Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>This report will generate an Excel spreadsheet containing all KPI form entries that match your selected filters.</p>
+                    <p>If no filters are selected, the report will include all KPI form entries in the database.</p>
+                    <p class="text-muted">The Excel file will include the following columns:</p>
+                    <ul class="small">
+                        <li>Form Name</li>
+                        <li>Employee HR Code</li>
+                        <li>Department Name</li>
+                        <li>Title</li>
+                        <li>Section</li>
+                        <li>KPI Text</li>
+                        <li>KPI ID</li>
+                        <li>Tag</li>
+                        <li>Evaluator HR Code</li>
+                        <li>Min UnAcceptable</li>
+                        <li>Max UnAcceptable</li>
+                        <li>Min Acceptable</li>
+                        <li>Max Acceptable</li>
+                        <li>Min Good</li>
+                        <li>Max Good</li>
+                        <li>Min V.Good</li>
+                        <li>Max V.Good</li>
+                        <li>Min OutStanding</li>
+                        <li>Max OutStanding</li>
+                        <li>KPI Form Identifier</li>
+                    </ul>
+                </div>
+            </div>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success mt-3">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Optional: Add form validation or enhanced UI features here
+            $('#reportForm').on('submit', function() {
+                // Show loading indicator
+                $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin"></i> Generating...').prop('disabled', true);
+            });
+        });
+    </script>
+}

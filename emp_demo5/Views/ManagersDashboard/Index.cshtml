@@ -1,0 +1,1291 @@
+﻿@* Views/ManagersDashboard/Index.cshtml *@
+@model emp_demo5.ViewModels.ManagersDashboardViewModel
+
+@{
+    ViewData["Title"] = "Managers Dashboard";
+}
+
+<style>
+    /* Scoped CSS for Managers Dashboard Only */
+    .managers-dashboard {
+        padding-top: 1.5rem;
+        /* --- NEW: Color Palette Definition --- */
+        --theme-primary: #00897b; /* rich teal/green */
+        --theme-primary-dark: #00695f;
+        --theme-primary-darker: #004d40;
+        --theme-primary-shadow: rgba(0, 137, 123, 0.25);
+        --theme-success: #4caf50; /* bright green */
+        --theme-success-dark: #388e3c;
+        --theme-success-darker: #2e7d32;
+        --theme-success-shadow: rgba(76, 175, 80, 0.3);
+        --theme-warning: #fb8c00; /* solid orange */
+        --theme-warning-dark: #f57c00;
+        --theme-warning-darker: #ef6c00;
+        --theme-warning-shadow: rgba(251, 140, 0, 0.3);
+        --theme-info: #ffb74d; /* light orange */
+        --theme-info-dark: #ffa726;
+        --theme-info-darker: #ff9800;
+        --theme-info-shadow: rgba(255, 183, 77, 0.3);
+        --theme-danger: #e65100; /* orange-red */
+        --theme-danger-dark: #d84315;
+        --theme-danger-darker: #bf360c;
+        --theme-danger-shadow: rgba(230, 81, 0, 0.3);
+    }
+
+        /* <CHANGE> Enhanced card styling with better shadows, depth, and modern appearance */
+        .managers-dashboard .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            background: #e9ecef;
+            position: relative;
+        }
+
+            .managers-dashboard .card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, currentColor, transparent);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .managers-dashboard .card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12);
+            }
+
+                .managers-dashboard .card:hover::before {
+                    opacity: 1;
+                }
+
+        /* <CHANGE> Improved card header styling */
+        .managers-dashboard .card-header {
+            background: linear-gradient(135deg, #f8f9fc 0%, #f0f2f7 100%);
+            border-bottom: 1px solid #e8eaed;
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+        }
+
+            .managers-dashboard .card-header h5,
+            .managers-dashboard .card-header h6 {
+                margin: 0;
+                font-size: 0.95rem;
+                font-weight: 600;
+                color: #2e3338;
+            }
+
+        /* <CHANGE> Enhanced border-start colors with better contrast */
+        .managers-dashboard .border-start-primary {
+            border-left: 4px solid var(--theme-primary) !important;
+        }
+
+        .managers-dashboard .border-start-success {
+            border-left: 4px solid var(--theme-success) !important;
+        }
+
+        .managers-dashboard .border-start-warning {
+            border-left: 4px solid var(--theme-warning) !important;
+        }
+
+        .managers-dashboard .border-start-info {
+            border-left: 4px solid var(--theme-info) !important;
+        }
+
+        .managers-dashboard .border-start-danger {
+            border-left: 4px solid var(--theme-danger) !important;
+        }
+
+        /* <CHANGE> Improved card body styling */
+        .managers-dashboard .card-body {
+            padding: 1rem;
+        }
+
+            .managers-dashboard .card-body .row {
+                align-items: center;
+            }
+
+        /* <CHANGE> Enhanced text styling for card titles and values */
+        .managers-dashboard .text-xs {
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .managers-dashboard .h5 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .managers-dashboard .text-gray-800 {
+            color: #2e3338 !important;
+        }
+
+        .managers-dashboard .text-gray-300 {
+            color: #adb5bd !important;
+        }
+
+        /* <CHANGE> Improved icon styling */
+        .managers-dashboard .card-body .col-auto i {
+            opacity: 0.3;
+            transition: all 0.3s ease;
+        }
+
+        .managers-dashboard .card:hover .col-auto i {
+            opacity: 1.3;
+            transform: scale(1.05);
+        }
+
+        /* <CHANGE> Enhanced button styling */
+        .managers-dashboard .btn-download {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 0.35rem;
+            transition: all 0.2s ease;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .managers-dashboard .btn-primary.btn-download {
+            background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-primary-dark) 100%);
+            color: white;
+        }
+
+            .managers-dashboard .btn-primary.btn-download:hover {
+                background: linear-gradient(135deg, var(--theme-primary-dark) 0%, var(--theme-primary-darker) 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 0.25rem 0.75rem var(--theme-primary-shadow);
+            }
+
+        .managers-dashboard .btn-success.btn-download {
+            background: linear-gradient(135deg, var(--theme-success) 0%, var(--theme-success-dark) 100%);
+            color: white;
+        }
+
+            .managers-dashboard .btn-success.btn-download:hover {
+                background: linear-gradient(135deg, var(--theme-success-dark) 0%, var(--theme-success-darker) 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 0.25rem 0.75rem var(--theme-success-shadow);
+            }
+
+        .managers-dashboard .btn-warning.btn-download {
+            background: linear-gradient(135deg, var(--theme-warning) 0%, var(--theme-warning-dark) 100%);
+            color: white;
+        }
+
+            .managers-dashboard .btn-warning.btn-download:hover {
+                background: linear-gradient(135deg, var(--theme-warning-dark) 0%, var(--theme-warning-darker) 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 0.25rem 0.75rem var(--theme-warning-shadow);
+            }
+
+        .managers-dashboard .btn-info.btn-download {
+            background: linear-gradient(135deg, var(--theme-info) 0%, var(--theme-info-dark) 100%);
+            color: #212529; /* Dark text on light orange */
+        }
+
+            .managers-dashboard .btn-info.btn-download:hover {
+                background: linear-gradient(135deg, var(--theme-info-dark) 0%, var(--theme-info-darker) 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 0.25rem 0.75rem var(--theme-info-shadow);
+            }
+
+        .managers-dashboard .btn-danger.btn-download {
+            background: linear-gradient(135deg, var(--theme-danger) 0%, var(--theme-danger-dark) 100%);
+            color: white;
+        }
+
+            .managers-dashboard .btn-danger.btn-download:hover {
+                background: linear-gradient(135deg, var(--theme-danger-dark) 0%, var(--theme-danger-darker) 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 0.25rem 0.75rem var(--theme-danger-shadow);
+            }
+
+        /* <CHANGE> Improved table styling */
+        .managers-dashboard .table thead th {
+            border-top: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            background-color: #f8f9fc;
+            color: #5a5c69;
+            border-bottom: 2px solid #e3e6f0;
+        }
+
+        .managers-dashboard .table-responsive {
+            border-radius: 0.35rem;
+        }
+
+        .managers-dashboard .badge {
+            font-size: 0.75em;
+            padding: 0.35rem 0.65rem;
+            font-weight: 600;
+        }
+
+        .managers-dashboard .sticky-top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* <CHANGE> Enhanced chart container */
+        .managers-dashboard .chart-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+        }
+
+        /* <CHANGE> Improved table row hover effects */
+        .managers-dashboard .table-hover tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .managers-dashboard .table-hover tbody tr:hover {
+                background-color: rgba(0, 137, 123, 0.05); /* Primary theme hover */
+                transform: translateX(2px);
+            }
+
+    /* <CHANGE> Enhanced responsive adjustments */
+    @@media (max-width: 768px) {
+        .managers-dashboard .card-body {
+            padding: 1.25rem;
+        }
+
+        .managers-dashboard .btn-download {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+        }
+
+        .managers-dashboard .h5 {
+            font-size: 1.5rem;
+        }
+
+        .managers-dashboard .card {
+            margin-bottom: 0.5rem;
+        }
+    }
+
+    /* <CHANGE> Small text styling */
+    .managers-dashboard small.text-muted {
+        color: #858796 !important;
+        font-size: 0.8rem;
+    }
+
+    /* <CHANGE> Improved form styling */
+    .managers-dashboard .form-select,
+    .managers-dashboard .form-control {
+        border: 1px solid #d8dce6;
+        border-radius: 0.35rem;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+        .managers-dashboard .form-select:focus,
+        .managers-dashboard .form-control:focus {
+            border-color: var(--theme-primary);
+            box-shadow: 0 0 0 0.2rem var(--theme-primary-shadow);
+        }
+
+    .managers-dashboard .form-label {
+        font-weight: 600;
+        color: #2e3338;
+        margin-bottom: 0.5rem;
+    }
+
+    /* <CHANGE> Override default Bootstrap colors for this page */
+    .managers-dashboard .text-primary,
+    .managers-dashboard .card-header h6.text-primary {
+        color: var(--theme-primary) !important;
+    }
+
+    .managers-dashboard .text-success {
+        color: var(--theme-success) !important;
+    }
+
+    .managers-dashboard .text-warning {
+        color: var(--theme-warning) !important;
+    }
+
+    .managers-dashboard .text-info {
+        color: var(--theme-info) !important;
+    }
+
+    .managers-dashboard .text-danger {
+        color: var(--theme-danger) !important;
+    }
+
+    .managers-dashboard .bg-primary {
+        background-color: var(--theme-primary) !important;
+    }
+
+    .managers-dashboard .bg-success {
+        background-color: var(--theme-success) !important;
+    }
+
+    .managers-dashboard .bg-warning {
+        background-color: var(--theme-warning) !important;
+    }
+
+    .managers-dashboard .bg-info {
+        background-color: var(--theme-info) !important;
+    }
+
+    .managers-dashboard .bg-danger {
+        background-color: var(--theme-danger) !important;
+    }
+
+    /* Override for the main 'Load Dashboard' button */
+    .managers-dashboard .btn-primary {
+        background-color: var(--theme-primary);
+        border-color: var(--theme-primary);
+        color: white;
+    }
+
+        .managers-dashboard .btn-primary:hover {
+            background-color: var(--theme-primary-dark);
+            border-color: var(--theme-primary-darker);
+        }
+
+    /* Specific fix for badge text color */
+    .managers-dashboard .badge.bg-primary,
+    .managers-dashboard .badge.bg-success,
+    .managers-dashboard .badge.bg-danger {
+        color: #ffffff !important;
+    }
+
+    .managers-dashboard .badge.bg-warning,
+    .managers-dashboard .badge.bg-info {
+        color: #212529 !important; /* Dark text on light orange */
+    }
+
+</style>
+<div class="managers-dashboard">
+    <div class="container-fluid">
+
+        @{
+            var canAccessApprovals = Model.IsUserAdmin ||
+            (ViewBag.IsDepartmentManager ?? false) ||
+            (ViewBag.IsTopLevelManager ?? false) ||
+            (ViewBag.IsSecondTopLevelManager ?? false);
+        }
+
+        <!-- Requests Cards Section -->
+        @if ((canAccessApprovals && Model.PendingApprovalRequestsCount > 0) || (ViewBag.PendingPromotionCount ?? 0) > 0 || (ViewBag.PendingSalaryAdjustmentCount ?? 0) > 0)
+        {
+            <div class="row mb-4">
+                <!-- Approval Requests Card -->
+                @if (canAccessApprovals && Model.PendingApprovalRequestsCount > 0)
+                {
+                    <div class="col-xl-4 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-primary h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">
+                                            Approval Requests
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@Model.PendingApprovalRequestsCount</div>
+                                        <small class="text-muted">Review and process in batch</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-tasks fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("ApprovalRequests", "ManagersDashboard")"
+                                       class="btn btn-primary btn-sm btn-download w-100">
+                                        <i class="fas fa-tasks me-1"></i>Process
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Promotion Requests Card -->
+                @if ((ViewBag.PendingPromotionCount ?? 0) > 0)
+                {
+                    <div class="col-xl-4 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-warning h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-warning text-uppercase mb-1">
+                                            Promotion Requests
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@ViewBag.PendingPromotionCount</div>
+                                        <small class="text-muted">Review promotion requests</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-award fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("PromotionRequests", "ManagersDashboard")"
+                                       class="btn btn-warning btn-sm btn-download w-100">
+                                        <i class="fas fa-award me-1"></i>Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Salary Adjustment Card -->
+                @if ((ViewBag.PendingSalaryAdjustmentCount ?? 0) > 0)
+                {
+                    <div class="col-xl-4 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-info h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-info text-uppercase mb-1">
+                                            Salary Adjustments
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@ViewBag.PendingSalaryAdjustmentCount</div>
+                                        <small class="text-muted">Review salary adjustments</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("SalaryAdjustmentRequests", "ManagersDashboard")"
+                                       class="btn btn-info btn-sm btn-download w-100">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Department Selection -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-filter me-2"></i>Department Selection
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="get" class="row g-3">
+                            <div class="col-md-6">
+                                <label for="department" class="form-label">Select Department</label>
+                                @if (Model.ShouldDisableDepartmentDropdown)
+                                {
+                                    <select id="department" name="department" class="form-select" disabled>
+                                        @foreach (var dept in Model.AvailableDepartments)
+                                        {
+                                            <option value="@dept.Value" selected>@dept.Text</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <select id="department" name="department" class="form-select" onchange="this.form.submit()">
+                                        <option value="">-- Select Department --</option>
+                                        @foreach (var dept in Model.AvailableDepartments)
+                                        {
+                                            <option value="@dept.Value" selected="@dept.Selected">@dept.Text</option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                @if (!Model.ShouldDisableDepartmentDropdown)
+                                {
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-2"></i>Load Dashboard
+                                    </button>
+                                }
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DepartmentEmployeesCount > 0)
+        {
+            <div class="row mb-4">
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-primary h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-primary text-uppercase mb-1">
+                                        Total Employees
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.DepartmentEmployeesCount</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-users fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-danger h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-danger text-uppercase mb-1">
+                                        Unhandled
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.UnhandledEmployeesCount</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-inbox fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewUnhandledEmployees", new { department = Model.CurrentDepartment })"
+                                   class="btn btn-sm btn-danger btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-warning h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-warning text-uppercase mb-1">
+                                        Pending Promotions
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.PendingPromotionsCount</div>
+                                    <small class="text-muted">Awaiting approval</small>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-award fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewPendingPromotions", new { department = Model.CurrentDepartment })"
+                                   class="btn btn-sm btn-warning btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-info h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-info text-uppercase mb-1">
+                                        Pending Salary Adjustments
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.PendingSalaryAdjustmentsCount</div>
+                                    <small class="text-muted">Awaiting approval</small>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewPendingSalaryAdjustments", new { department = Model.CurrentDepartment })"
+                                   class="btn btn-sm btn-info btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-warning h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-warning text-uppercase mb-1">
+                                        Pending Approval
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.PendingAppraisalsCount</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-hourglass-half fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewPendingAppraisals")"
+                                   class="btn btn-sm btn-warning btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-success h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-success text-uppercase mb-1">
+                                        Submitted
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.SubmittedEmployeesCount</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewSubmittedEmployees", new { department = Model.CurrentDepartment })"
+                                   class="btn btn-sm btn-success btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-info h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-info text-uppercase mb-1">
+                                        Confirmed
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.ConfirmedEmployeesCount</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewConfirmedEmployees", new { department = Model.CurrentDepartment })"
+                                   class="btn btn-sm btn-info btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="card border-start-danger h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="text-xs fw-bold text-danger text-uppercase mb-1">
+                                        Not Confirmed
+                                    </div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800">@Model.NotConfirmedEmployeesCount</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-exclamation-circle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="@Url.Action("ViewNotConfirmedEmployees", new { department = Model.CurrentDepartment })"
+                                   class="btn btn-sm btn-danger btn-download">
+                                    <i class="fas fa-search me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if ((ViewBag.AcceptedPromotionCount ?? 0) > 0)
+                {
+                    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-success h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-success text-uppercase mb-1">
+                                            Accepted Promotions
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@ViewBag.AcceptedPromotionCount</div>
+                                        <small class="text-muted">View accepted promotions</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("AcceptedPromotions", "ManagersDashboard")"
+                                       class="btn btn-success btn-sm btn-download w-100">
+                                        <i class="fas fa-search me-1"></i>Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if ((ViewBag.AcceptedSalaryAdjustmentCount ?? 0) > 0)
+                {
+                    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-success h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-success text-uppercase mb-1">
+                                            Accepted Salary
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@ViewBag.AcceptedSalaryAdjustmentCount</div>
+                                        <small class="text-muted">View accepted adjustments</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-thumbs-up fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("AcceptedSalaryAdjustments", "ManagersDashboard")"
+                                       class="btn btn-success btn-sm btn-download w-100">
+                                        <i class="fas fa-search me-1"></i>Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if ((ViewBag.RejectedPromotionCount ?? 0) > 0)
+                {
+                    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-danger h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">
+                                            Rejected Promotions
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@ViewBag.RejectedPromotionCount</div>
+                                        <small class="text-muted">View rejected promotions</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-ban fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("RejectedPromotions", "ManagersDashboard")"
+                                       class="btn btn-danger btn-sm btn-download w-100">
+                                        <i class="fas fa-search me-1"></i>Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if ((ViewBag.RejectedSalaryAdjustmentCount ?? 0) > 0)
+                {
+                    <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                        <div class="card border-start-danger h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="row align-items-center flex-grow-1">
+                                    <div class="col">
+                                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">
+                                            Rejected Salary
+                                        </div>
+                                        <div class="h5 mb-0 fw-bold text-gray-800">@ViewBag.RejectedSalaryAdjustmentCount</div>
+                                        <small class="text-muted">View rejected adjustments</small>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-auto pt-2">
+                                    <a href="@Url.Action("RejectedSalaryAdjustments", "ManagersDashboard")"
+                                       class="btn btn-danger btn-sm btn-download w-100">
+                                        <i class="fas fa-search me-1"></i>Review
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+        </div>
+                
+
+            <!-- Charts Section -->
+            <div class="row mb-4">
+                <!-- Submitted vs Not Submitted Donut Chart -->
+                <div class="col-xl-6 col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-chart-pie me-2"></i>Submission Status
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="submittedDonutChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirmed vs Not Confirmed Pie Chart -->
+                <div class="col-xl-6 col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-chart-pie me-2"></i>Confirmation Status
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="confirmedPieChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <!-- Employees by Unit Bar Chart -->
+                <div class="col-xl-8 col-lg-7 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-chart-bar me-2"></i>Employees by Unit
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="unitBarChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top 10 Employees -->
+                <div class="col-xl-4 col-lg-5 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-trophy me-2"></i>Top 10 Employees
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Score</th>
+                                            <th>Promotion</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var employee in Model.TopEmployees)
+                                        {
+                                            <tr>
+                                                <td>@employee.FullName</td>
+                                                <td>
+                                                    <span class="badge bg-primary">@employee.TotalScore</span>
+                                                </td>
+                                                <td>
+                                                    @if (employee.IsRecommendedForPromotion)
+                                                    {
+                                                        <span class="badge bg-success">@employee.NextPromotion</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">-</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="row">
+                <!-- Units Table -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-sitemap me-2"></i>Units
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Unit Name</th>
+                                            <th>Employees</th>
+                                            <th>Avg Score</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var unit in Model.UnitsTable)
+                                        {
+                                            <tr>
+                                                <td>@unit.UnitName</td>
+                                                <td>
+                                                    <span class="badge bg-primary rounded-pill">@unit.EmployeeCount</span>
+                                                </td>
+                                                <td>@unit.AverageScore.ToString("F2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employees Table -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-users me-2"></i>Employees
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>HR Code</th>
+                                            <th>Name</th>
+                                            <th>Unit</th>
+                                            <th>Title</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var employee in Model.EmployeesTable)
+                                        {
+                                            <tr>
+                                                <td>@employee.HrCode</td>
+                                                <td>@employee.FullName</td>
+                                                <td>@employee.Unit</td>
+                                                <td>@employee.Title</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold text-primary">
+                                    <i class="fas fa-star-half-alt me-2"></i>Employee Scores by Unit
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive" style="max-height: 400px;">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="table-light sticky-top">
+                                            <tr>
+                                                <th>Unit</th>
+                                                <th>Employee Name</th>
+                                                <th>HR Code</th>
+                                                <th>Competency</th>
+                                                <th>KPI</th>
+                                                <th>Adherence</th>
+                                                <th>Total Score</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var employee in Model.UnitScoresTable)
+                                            {
+                                                <tr>
+                                                    <td>@employee.Unit</td>
+                                                    <td>@employee.FullName</td>
+                                                    <td>@employee.HrCode</td>
+                                                    <td>@employee.CompetencyScore</td>
+                                                    <td>@employee.KpiScore</td>
+                                                    <td>@employee.AdherenceScore</td>
+                                                    <td><span class="badge bg-primary">@employee.TotalScore</span></td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Prior Appraisals Table -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-chart-line me-2"></i>Last Year Appraisals
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>HR Code</th>
+                                            <th>1st Year</th>
+                                            <th>2nd Year</th>
+                                            <th>3rd Year</th>
+                                            <th>4th Year</th>
+                                            <th>5th Year</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var appraisal in Model.PriorAppraisalsTable)
+                                        {
+                                            <tr>
+                                                <td>@appraisal.HrCode</td>
+                                                <td>@(appraisal.FirstYear?.ToString("F2") ?? "N/A")</td>
+                                                <td>@(appraisal.SecondYear?.ToString("F2") ?? "N/A")</td>
+                                                <td>@(appraisal.ThirdYear?.ToString("F2") ?? "N/A")</td>
+                                                <td>@(appraisal.FourthYear?.ToString("F2") ?? "N/A")</td>
+                                                <td>@(appraisal.FifthYear?.ToString("F2") ?? "N/A")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bio Data Table -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-heartbeat me-2"></i>Bio Data
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>HR Code</th>
+                                            <th>WFH</th>
+                                            <th>WFO</th>
+                                            <th>Sick</th>
+                                            <th>Leave</th>
+                                            <th>Other</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var bio in Model.BioDataTable)
+                                        {
+                                            <tr>
+                                                <td>@bio.HrCode</td>
+                                                <td>@bio.WorkingFromHome.ToString("F1")</td>
+                                                <td>@bio.WorkingFromOffice.ToString("F1")</td>
+                                                <td>@bio.SickLeave.ToString("F1")</td>
+                                                <td>@bio.AnnualCasualLeave.ToString("F1")</td>
+                                                <td>@bio.Other.ToString("F1")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <i class="fas fa-chart-bar fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">No Data Available</h4>
+                            <p class="text-muted">Please select a department to view the dashboard data.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Wait for the page to load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Chart colors
+        const chartColors = {
+            primary: '#4e73df',
+            success: '#1cc88a',
+            warning: '#f6c23e',
+            danger: '#e74a3b',
+            info: '#36b9cc',
+            secondary: '#858796',
+            light: '#f8f9fc'
+        };
+
+        // Submitted Donut Chart
+        @if (Model.SubmittedDonutChart != null)
+        {
+                    <text>
+                    try {
+                        new Chart(document.getElementById('submittedDonutChart'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: @Html.Raw(Json.Serialize(Model.SubmittedDonutChart.Labels)),
+                                datasets: [{
+                                    data: @Html.Raw(Json.Serialize(Model.SubmittedDonutChart.Data)),
+                                    backgroundColor: [chartColors.success, chartColors.warning],
+                                    hoverBackgroundColor: [chartColors.success, chartColors.warning],
+                                    hoverBorderColor: "rgba(234, 236, 244, 1)",
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom'
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                const label = context.label || '';
+                                                const value = context.raw || 0;
+                                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                                const percentage = Math.round((value / total) * 100);
+                                                return `${label}: ${value} (${percentage}%)`;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    } catch (error) {
+                        console.error('Error creating submitted chart:', error);
+                    }
+                    </text>
+        }
+
+        // Confirmed Pie Chart
+        @if (Model.ConfirmedPieChart != null)
+        {
+                    <text>
+                    try {
+                        new Chart(document.getElementById('confirmedPieChart'), {
+                            type: 'pie',
+                            data: {
+                                labels: @Html.Raw(Json.Serialize(Model.ConfirmedPieChart.Labels)),
+                                datasets: [{
+                                    data: @Html.Raw(Json.Serialize(Model.ConfirmedPieChart.Data)),
+                                    backgroundColor: [chartColors.info, chartColors.danger],
+                                    hoverBackgroundColor: [chartColors.info, chartColors.danger],
+                                    hoverBorderColor: "rgba(234, 236, 244, 1)",
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom'
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                const label = context.label || '';
+                                                const value = context.raw || 0;
+                                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                                const percentage = Math.round((value / total) * 100);
+                                                return `${label}: ${value} (${percentage}%)`;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    } catch (error) {
+                        console.error('Error creating confirmed chart:', error);
+                    }
+                    </text>
+        }
+
+        // Unit Bar Chart
+        @if (Model.UnitBarChart != null)
+        {
+                    <text>
+                    try {
+                        new Chart(document.getElementById('unitBarChart'), {
+                            type: 'bar',
+                            data: {
+                                labels: @Html.Raw(Json.Serialize(Model.UnitBarChart.Labels)),
+                                datasets: [{
+                                    label: "Employees",
+                                    data: @Html.Raw(Json.Serialize(Model.UnitBarChart.Data)),
+                                    backgroundColor: chartColors.primary,
+                                    hoverBackgroundColor: chartColors.info,
+                                    borderColor: chartColors.primary,
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            precision: 0
+                                        }
+                                    }
+                                },
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        });
+                    } catch (error) {
+                        console.error('Error creating unit bar chart:', error);
+                    }
+                    </text>
+        }
+
+        // Auto-submit form when department is selected (for non-disabled dropdowns)
+        const departmentSelect = document.getElementById('department');
+        if (departmentSelect && !departmentSelect.disabled) {
+            departmentSelect.addEventListener('change', function() {
+                this.form.submit();
+            });
+        }
+    });
+</script>

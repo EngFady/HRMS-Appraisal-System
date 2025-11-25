@@ -1,0 +1,491 @@
+﻿@*
+  DeleteForm.cshtml - Form Deletion Interface
+  This view allows deleting existing form groups for an employee.
+*@
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+
+<style>
+    /* Copied styles from UpdateForm.cshtml */
+    :root {
+        --fb-bg-color: #f8f8f8;
+        --fb-primary-color: #059669;
+        --fb-secondary-color: #f97316;
+        --fb-text-dark: #1f2937;
+        --fb-text-light: #6b7280;
+        --fb-border-color: #e5e7eb;
+        --fb-white: #ffffff;
+        --fb-danger: #ef4444;
+        --fb-light-accent: #f0fdf4;
+        --fb-warning: #f59e0b;
+    }
+
+    #deleteFormWrapper {
+        width: 100%;
+        height: 100vh;
+        display: grid;
+        /* Single column layout */
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .fb-header {
+        grid-column: 1 / -1;
+        background: linear-gradient(135deg, var(--fb-danger), var(--fb-secondary-color)); /* Delete theme */
+        color: var(--fb-white);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+        .fb-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+    .fb-header-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-left: auto;
+    }
+
+    .fb-hrcode-input {
+        padding: 0.5rem 0.75rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        width: 200px;
+    }
+
+    /* Wrapper for search results */
+    .fb-search-results {
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid var(--fb-border-color);
+        border-radius: 6px;
+        margin-top: 0.5rem;
+        background: var(--fb-white);
+        color: var(--fb-text-dark);
+    }
+
+    .fb-search-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid #f3f4f6;
+        cursor: pointer;
+    }
+
+        .fb-search-item:hover {
+            background: #f9fafb;
+        }
+
+    .fb-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--fb-light-accent);
+    }
+
+    .fb-panel-header {
+        background: var(--fb-text-dark);
+        color: var(--fb-white);
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .fb-panel-content {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex-grow: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .fb-employee-info {
+        background: var(--fb-white);
+        border: 1px solid var(--fb-border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+        .fb-employee-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--fb-primary-color);
+        }
+
+    .fb-btn {
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .fb-btn-primary {
+        background: var(--fb-primary-color);
+        color: var(--fb-white);
+    }
+
+    .fb-btn-danger {
+        background: var(--fb-danger);
+        color: var(--fb-white);
+    }
+
+        .fb-btn-danger:hover {
+            background: #b91c1c;
+        }
+
+    .fb-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .fb-hidden {
+        display: none !important;
+    }
+
+    .fb-alert {
+        padding: 1rem;
+        border-radius: 6px;
+        margin-top: 1rem;
+        font-weight: 500;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .fb-alert-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .fb-alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .fb-empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--fb-text-light);
+    }
+
+        .fb-empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--fb-border-color);
+        }
+
+    /* New styles for Form Group card */
+    .fb-form-group-card {
+        background: var(--fb-white);
+        border: 1px solid var(--fb-border-color);
+        border-left: 5px solid var(--fb-danger); /* Delete theme */
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .fb-form-group-info h5 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.2rem;
+        color: var(--fb-text-dark);
+    }
+
+    .fb-form-group-info span {
+        font-size: 0.85rem;
+        color: var(--fb-text-light);
+        margin-right: 1rem;
+    }
+
+</style>
+
+<div id="deleteFormWrapper">
+    <div class="fb-header">
+        <i class="fas fa-trash-alt"></i>
+        <h2>Delete Employee Forms</h2>
+        <div class="fb-header-controls">
+            <div style="position: relative; width: 300px;">
+                <input type="text" id="employeeSearchInput" class="fb-hrcode-input" placeholder="Search by name or HR code..." style="width: 100%;">
+                <div id="employeeSearchResults"
+                     class="fb-search-results fb-hidden"
+                     style="position: absolute; top: 100%; left: 0; z-index: 1001; width: 100%; background: white; margin-top: 2px;">
+                </div>
+            </div>
+            <input type="hidden" id="selectedHrCode">
+            <button id="loadEmployeeForms" class="fb-btn fb-btn-primary" title="Load forms for selected employee">
+                <i class="fas fa-search"></i> Load
+            </button>
+        </div>
+    </div>
+
+    <div class="fb-panel">
+        <div class="fb-panel-header">
+            <i class="fas fa-list-alt"></i> Existing Form Groups
+        </div>
+        <div class="fb-panel-content">
+            <div id="employeeInfo" class="fb-hidden">
+                <div class="fb-employee-info">
+                    <h4 id="employeeName">Employee Name</h4>
+                    <div id="employeeDetails"></div>
+                </div>
+            </div>
+
+            <div id="existingFormsContainer">
+                <div class="fb-empty-state">
+                    <i class="fas fa-user-search"></i>
+                    <p>Enter an HR Code to load existing forms</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="statusContainer"></div>
+
+@section Scripts {
+    <script>
+        // NEW: We wrap everything in a DOMContentLoaded listener
+        document.addEventListener('DOMContentLoaded', function () {
+
+            class FormDeleter {
+                constructor() {
+                    this.currentEmployee = null;
+                    this.existingForms = [];
+                    this.init();
+                }
+
+                init() {
+                    this.bindEvents();
+                }
+
+                // Helper method to prevent searching on every keystroke
+                debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                }
+
+                bindEvents() {
+                    document.getElementById('loadEmployeeForms').addEventListener('click', this.loadEmployeeForms.bind(this));
+                    // Autocomplete search listener
+                    document.getElementById('employeeSearchInput').addEventListener('input', this.debounce(this.searchEmployee, 300).bind(this));
+                }
+
+                async searchEmployee() {
+                    const term = document.getElementById('employeeSearchInput').value;
+                    const resultsDiv = document.getElementById('employeeSearchResults');
+
+                    if (term.length < 2) {
+                        resultsDiv.classList.add('fb-hidden');
+                        return;
+                    }
+
+                    try {
+                        const response = await axios.get('/FormBuilder/SearchEmployee', { params: { term } });
+                        resultsDiv.innerHTML = '';
+                        response.data.forEach(emp => {
+                            const item = document.createElement('div');
+                            item.className = 'fb-search-item';
+                            item.innerHTML = `<div>${emp.name} (${emp.hrCode})</div><small>${emp.title}</small>`;
+                            item.addEventListener('click', () => this.selectEmployee(emp));
+
+                            resultsDiv.appendChild(item);
+                        });
+                        resultsDiv.classList.toggle('fb-hidden', response.data.length === 0);
+                    } catch (error) {
+                        console.error('Error searching employee:', error);
+                    }
+                }
+
+                selectEmployee(emp) {
+                    document.getElementById('employeeSearchInput').value = `${emp.name} (${emp.hrCode})`;
+                    document.getElementById('selectedHrCode').value = emp.hrCode;
+                    document.getElementById('employeeSearchResults').classList.add('fb-hidden');
+
+                    // Automatically load forms for the selected employee
+                    this.loadEmployeeForms();
+                }
+
+                async loadEmployeeForms() {
+                    const hrCode = document.getElementById('selectedHrCode').value; // Read from hidden input
+                    if (!hrCode || hrCode <= 0) {
+                        this.showStatus('Please select an employee to load forms', 'error');
+                        return;
+                    }
+
+                    const loadBtn = document.getElementById('loadEmployeeForms');
+                    loadBtn.disabled = true;
+                    loadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+                    try {
+                        const response = await axios.get(`/FormBuilder/GetEmployeeExistingForms?hrCode=${hrCode}`);
+                        if (response.data.success) {
+                            this.currentEmployee = response.data.employee;
+                            this.existingForms = response.data.forms;
+                            this.displayEmployeeInfo(response.data.employee);
+                            this.displayExistingForms(response.data.forms);
+                        } else {
+                            this.showStatus(response.data.error || 'Employee not found', 'error');
+                            this.clearEmployeeData();
+                        }
+                    } catch (error) {
+                        console.error('Error loading employee forms:', error);
+                        this.showStatus('Error loading employee forms: ' + error.message, 'error');
+                        this.clearEmployeeData();
+                    } finally {
+                        loadBtn.disabled = false;
+                        loadBtn.innerHTML = '<i class="fas fa-search"></i> Load';
+                    }
+                }
+
+                displayEmployeeInfo(employee) {
+                    document.getElementById('employeeName').textContent = employee.name;
+                    document.getElementById('employeeDetails').innerHTML = `
+                        <div><strong>HR Code:</strong> ${employee.hrCode}</div>
+                        <div><strong>Department:</strong> ${employee.department}</div>
+                        <div><strong>Title:</strong> ${employee.title}</div>
+                        <div><strong>Level:</strong> ${employee.level}</div>
+                    `;
+                    document.getElementById('employeeInfo').classList.remove('fb-hidden');
+                }
+
+                displayExistingForms(forms) {
+                    const container = document.getElementById('existingFormsContainer');
+                    if (forms.length === 0) {
+                        container.innerHTML = `
+                            <div class="fb-empty-state">
+                                <i class="fas fa-file-excel"></i>
+                                <p>No existing form groups found for this employee</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // Loop through the GROUPS, not the individual items
+                    container.innerHTML = forms.map(formGroup => this.renderFormGroup(formGroup)).join('');
+                }
+
+                renderFormGroup(formGroup) {
+                    const formName = formGroup.formName || 'Untitled Form';
+                    const formIdentifier = formGroup.formIdentifier;
+                    const itemCount = formGroup.items.length;
+
+                    // ** TYPO FIX #2 WAS HERE **
+                    // It was "class.fb-form-group-card"
+                    return `
+                        <div class="fb-form-group-card" id="form-group-${formIdentifier}">
+                            <div class="fb-form-group-info">
+                                <h5>${formName}</h5>
+                                <span>ID: ${formIdentifier}</span>
+                                <span>Items: ${itemCount}</span>
+                            </div>
+                            <button class="fb-btn fb-btn-danger"
+                                    onclick="formDeleter.deleteFormGroup(${formIdentifier}, '${formName}')">
+                                <i class="fas fa-trash-alt"></i> Delete Group
+                            </button>
+                        </div>
+                    `;
+                }
+
+                async deleteFormGroup(formIdentifier, formName) {
+                    if (!this.currentEmployee) return;
+
+                    const confirmDelete = confirm(`Are you sure you want to permanently delete the form group:
+                        \nForm: "${formName}" (ID: ${formIdentifier})
+                        \nEmployee: ${this.currentEmployee.name}
+                        \nThis will delete all associated competencies and KPIs for this user. This action cannot be undone.`);
+
+                    if (!confirmDelete) return;
+
+                    const card = document.getElementById(`form-group-${formIdentifier}`);
+                    const deleteBtn = card.querySelector('button');
+                    deleteBtn.disabled = true;
+                    deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+
+                    try {
+                        const payload = {
+                            hrCode: this.currentEmployee.hrCode,
+                            formIdentifier: formIdentifier,
+                            formName: formName
+                        };
+
+                        const response = await axios.post('/FormBuilder/DeleteFormGroup', payload);
+                        if (response.data.success) {
+                            this.showStatus(response.data.message, 'success');
+                            // Reload the forms list to show it's gone
+                            await this.loadEmployeeForms();
+                        } else {
+                            throw new Error(response.data.error || 'Failed to delete form group.');
+                        }
+                    } catch (error) {
+                        console.error('Error deleting form group:', error);
+                        this.showStatus(`Error: ${error.message}`, 'error');
+                        deleteBtn.disabled = false;
+                        deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete Group';
+                    }
+                }
+
+                clearEmployeeData() {
+                    // Clear the search inputs
+                    document.getElementById('employeeSearchInput').value = '';
+                    document.getElementById('selectedHrCode').value = '';
+
+                    document.getElementById('employeeInfo').classList.add('fb-hidden');
+                    document.getElementById('existingFormsContainer').innerHTML = `
+                        <div class="fb-empty-state">
+                            <i class="fas fa-user-search"></i>
+                            <p>Enter an HR Code to load existing forms</p>
+                        </div>
+                    `;
+                    this.currentEmployee = null;
+                    this.existingForms = [];
+                }
+
+                showStatus(message, type = 'info') {
+                    const container = document.getElementById('statusContainer');
+                    const statusDiv = document.createElement('div');
+                    statusDiv.className = `fb-alert fb-alert-${type}`;
+                    statusDiv.textContent = message;
+
+                    container.appendChild(statusDiv);
+                    setTimeout(() => {
+                        statusDiv.remove();
+                    }, 5000);
+                }
+            }
+
+            // NEW: This line now runs AFTER the DOM is loaded
+            const formDeleter = new FormDeleter();
+
+        }); // NEW: Closes the DOMContentLoaded listener
+    </script>
+}

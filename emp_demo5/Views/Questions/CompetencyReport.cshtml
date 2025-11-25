@@ -1,0 +1,121 @@
+﻿@model emp_demo5.Models.Question
+
+@{
+    ViewData["Title"] = "Competency Report";
+}
+
+<div class="container mt-4">
+    <h2>Competency Report</h2>
+    <p>Generate a report of questions filtered by various criteria. The report will be downloaded as an Excel file.</p>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="GenerateCompetencyReport" method="post" id="reportForm">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Filter Options</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="departmentFilter">Department</label>
+                                    <select class="form-control" id="departmentFilter" name="departmentFilter">
+                                        <option value="All">All Departments</option>
+                                        @foreach (var department in ViewBag.Departments as List<string>)
+                                        {
+                                            <option value="@department">@department</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="levelFilter">Level</label>
+                                    <select class="form-control" id="levelFilter" name="levelFilter">
+                                        <option value="All">All Levels</option>
+                                        @foreach (var level in ViewBag.Levels as List<string>)
+                                        {
+                                            <option value="@level">@level</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="titleFilter">Title</label>
+                                    <select class="form-control" id="titleFilter" name="titleFilter">
+                                        <option value="All">All Titles</option>
+                                        @foreach (var title in ViewBag.Titles as List<string>)
+                                        {
+                                            <option value="@title">@title</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="competencyFilter">Competency Type</label>
+                                    <select class="form-control" id="competencyFilter" name="competencyFilter">
+                                        <option value="All">All Competencies</option>
+                                        @foreach (var competency in ViewBag.Competencies as List<string>)
+                                        {
+                                            <option value="@competency">@competency</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-file-excel"></i> Generate Report
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Report Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>This report will generate an Excel spreadsheet containing all questions that match your selected filters.</p>
+                    <p>If no filters are selected, the report will include all questions in the database.</p>
+                    <p class="text-muted">The Excel file will include the following columns:</p>
+                    <ul class="small">
+                        <li>Department</li>
+                        <li>Level</li>
+                        <li>Competency</li>
+                        <li>Title</li>
+                        <li>Definition</li>
+                        <li>Tag</li>
+                        <li>Section</li>
+                        <li>Definition ID</li>
+                    </ul>
+                </div>
+            </div>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Optional: Add form validation or enhanced UI features here
+            $('#reportForm').on('submit', function() {
+                // Show loading indicator
+                $('button[type="submit"]').html('<i class="fas fa-spinner fa-spin"></i> Generating...').prop('disabled', true);
+            });
+        });
+    </script>
+}

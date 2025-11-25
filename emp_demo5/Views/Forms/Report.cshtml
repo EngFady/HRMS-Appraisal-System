@@ -1,0 +1,690 @@
+﻿@using emp_demo5.ViewModels
+@model emp_demo5.ViewModels.FormReportViewModel
+
+@{
+    ViewData["Title"] = "Form View - AMC";
+}
+
+<style>
+    /* AMC Color Palette */
+    :root {
+        --amc-dark-blue: #003087; /* Primary brand color */
+        --amc-light-blue: #0070BA; /* Secondary brand color */
+        --amc-gold: #FFB81C; /* Accent color */
+        --amc-white: #FFFFFF;
+        --amc-light-gray: #F5F5F5;
+        --amc-medium-gray: #E0E0E0;
+        --amc-dark-gray: #333333;
+        --amc-success: #28a745;
+        --amc-warning: #ffc107;
+        --amc-danger: #dc3545;
+    }
+
+    /* General Body & Font Styling */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--amc-light-gray);
+        color: var(--amc-dark-gray);
+    }
+
+    .report-container {
+        background-color: var(--amc-light-gray);
+        min-height: 100vh;
+        padding: 1.5rem;
+    }
+
+    .report-content {
+        max-width: 90rem;
+        margin: auto;
+    }
+
+    /* Typography */
+    .report-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--amc-dark-blue) 0%, var(--amc-light-blue) 100%);
+        border-radius: 0.5rem;
+        color: var(--amc-white);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .report-title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .report-subtitle {
+        font-size: 1.125rem;
+        opacity: 0.9;
+        margin-bottom: 1rem;
+    }
+
+    .amc-note {
+        background-color: rgba(255, 255, 255, 0.2);
+        padding: 0.75rem;
+        border-radius: 0.25rem;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--amc-gold);
+    }
+
+    /* Cards and Panels */
+    .card {
+        background-color: var(--amc-white);
+        padding: 1.75rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+        margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--amc-medium-gray);
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+
+    @@media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-select, .form-input, .form-textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        background-color: var(--amc-white);
+    }
+
+        .form-select:focus, .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--amc-light-blue);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.2);
+        }
+
+    .employee-info-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.25rem;
+        font-size: 1.1rem;
+    }
+
+    @@media (min-width: 768px) {
+        .employee-info-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .employee-info-label {
+        color: var(--amc-dark-blue);
+        font-weight: 600;
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .employee-info-value {
+        color: var(--amc-dark-gray);
+        font-weight: 500;
+        font-size: 1.1rem;
+        padding: 0.5rem;
+        background-color: rgba(0, 112, 186, 0.05);
+        border-radius: 0.25rem;
+    }
+
+    /* Enhanced Question/Answer Cards */
+    .question-card {
+        background-color: var(--amc-white);
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .question-header {
+        background-color: rgba(0, 112, 186, 0.1);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--amc-medium-gray);
+    }
+
+    .question-text {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 0.25rem;
+    }
+
+    .question-subtext {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .answer-section {
+        padding: 1.5rem;
+    }
+
+    .answer-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    @@media (min-width: 1024px) {
+        .answer-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .answer-comment {
+            grid-column: span 2 / span 2;
+        }
+    }
+
+    .rating-container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .rating-input {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-align: center;
+        color: var(--amc-dark-blue);
+        background-color: var(--amc-white);
+        transition: all 0.2s ease;
+    }
+
+        .rating-input:focus {
+            outline: none;
+            border-color: var(--amc-light-blue);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.2);
+        }
+
+    .rating-scale {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    .comment-container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .comment-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 1rem;
+        border: 2px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        font-size: 1rem;
+        resize: vertical;
+        transition: all 0.2s ease;
+    }
+
+        .comment-textarea:focus {
+            outline: none;
+            border-color: var(--amc-light-blue);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.2);
+        }
+
+    .action-button {
+        background-color: var(--amc-dark-blue);
+        color: var(--amc-white);
+        font-weight: 600;
+        font-size: 1.1rem;
+        padding: 0.875rem 2.5rem;
+        border-radius: 0.35rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+        .action-button:hover {
+            background-color: var(--amc-light-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    .alert-success {
+        background-color: rgba(40, 167, 69, 0.1);
+        border-left: 4px solid var(--amc-success);
+        color: var(--amc-success);
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 0.25rem;
+    }
+
+    .alert-title {
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin-bottom: 0.25rem;
+    }
+
+    /* Enhanced KPI Cards */
+    .kpi-card {
+        background-color: var(--amc-white);
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--amc-medium-gray);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .kpi-header {
+        background-color: rgba(0, 112, 186, 0.1);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--amc-medium-gray);
+    }
+
+    .kpi-text {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        margin-bottom: 0.25rem;
+    }
+
+    .kpi-bands-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 1rem 1.5rem;
+        background-color: rgba(0, 112, 186, 0.05);
+    }
+
+    .kpi-band {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--amc-dark-gray);
+        padding: 0.4rem 0.75rem;
+        background-color: var(--amc-white);
+        border-radius: 0.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--amc-medium-gray);
+    }
+
+        .kpi-band strong {
+            color: var(--amc-dark-blue);
+        }
+
+    .kpi-evaluation {
+        padding: 1.5rem;
+    }
+
+    .kpi-evaluation-grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 1.25rem;
+    }
+
+    @@media (min-width: 1024px) {
+        .kpi-evaluation-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .kpi-score-container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpi-score-input {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid var(--amc-medium-gray);
+        border-radius: 0.35rem;
+        text-align: center;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        background-color: var(--amc-white);
+        transition: all 0.2s ease;
+    }
+
+        .kpi-score-input:focus {
+            outline: none;
+            border-color: var(--amc-light-blue);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.2);
+        }
+
+    .kpi-rank-container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpi-rank-box {
+        background-color: var(--amc-light-gray);
+        border-radius: 0.35rem;
+        padding: 1rem;
+        text-align: center;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--amc-dark-blue);
+        transition: all 0.3s;
+        border: 2px solid var(--amc-medium-gray);
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .kpi-comment-container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* AMC Logo Styling */
+    .amc-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .logo-circle {
+        width: 60px;
+        height: 60px;
+        background-color: var(--amc-gold);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--amc-dark-blue);
+    }
+
+    .logo-text {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--amc-white);
+    }
+
+    /* Additional styling for visual hierarchy */
+    .evaluation-section {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--amc-medium-gray);
+    }
+
+    .form-actions {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--amc-medium-gray);
+        text-align: right;
+    }
+</style>
+
+<div class="report-container">
+    <div class="report-content">
+
+        <div class="report-header">
+            <div class="amc-logo">
+                <div class="logo-circle">AMC</div>
+                <div class="logo-text">Alahly Medical Company</div>
+            </div>
+            <h1 class="report-title">Form Evaluation For Mnaagers And it's dependent employees'</h1>
+            <p class="report-subtitle">Form View For Managers and Employees</p>
+            <div class="amc-note">
+                <b style="color: red;">Note:</b> This report is for viewing purposes only. Managers will submit evaluations through the dedicated Evaluation module.
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert-success" role="alert">
+                <p class="alert-title">Success</p>
+                <p>@TempData["SuccessMessage"]</p>
+            </div>
+        }
+
+        <div class="card">
+            <h2 class="card-header">Report Filters</h2>
+            <form asp-action="Report" asp-controller="Forms" method="get" id="reportForm">
+                <div class="form-grid">
+                    <div>
+                        <label asp-for="SelectedManagerId" class="form-label">Direct Manager</label>
+                        <select asp-for="SelectedManagerId" asp-items="Model.Managers" id="managerDropdown" class="form-select">
+                            <option value="">Select Manager...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label asp-for="SelectedEmployeeId" class="form-label">Employee</label>
+                        <select asp-for="SelectedEmployeeId" asp-items="Model.Employees" id="employeeDropdown" class="form-select">
+                            <option value="">Select Employee...</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.EmployeeDetails != null)
+        {
+            <form asp-action="Report" asp-controller="Forms" method="post">
+                <input type="hidden" asp-for="SelectedManagerId" />
+                <input type="hidden" asp-for="SelectedEmployeeId" />
+
+                <div class="card">
+                    <h3 class="card-header">Employee Information</h3>
+                    <div class="employee-info-grid">
+                        <div>
+                            <span class="employee-info-label">Name:</span>
+                            <span class="employee-info-value">@Model.EmployeeDetails.Name</span>
+                        </div>
+                        <div>
+                            <span class="employee-info-label">Level:</span>
+                            <span class="employee-info-value">@Model.EmployeeDetails.Level</span>
+                        </div>
+                        <div>
+                            <span class="employee-info-label">Title:</span>
+                            <span class="employee-info-value">@Model.EmployeeDetails.Title</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="evaluation-section">
+                    <h3 class="section-title">Evaluation Items</h3>
+                    <div style="display: grid; gap: 1.5rem;">
+                        @for (int i = 0; i < Model.EvaluationItems.Count; i++)
+                        {
+                            var item = Model.EvaluationItems[i];
+                            <input type="hidden" asp-for="@Model.EvaluationItems[i].RecordId" />
+                            <input type="hidden" asp-for="@Model.EvaluationItems[i].ItemType" />
+
+                            @if (item.ItemType == "Competency")
+                            {
+                                var competency = (CompetencyItemViewModel)item;
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <p class="question-text">@competency.QuestionText</p>
+                                        <p class="question-subtext">Score between 0 and @competency.MaxScore</p>
+                                    </div>
+                                    <div class="answer-section">
+                                        <div class="answer-grid">
+                                            <div class="answer-comment comment-container">
+                                                <label class="form-label">Manager's Comment</label>
+                                                <textarea asp-for="@((CompetencyItemViewModel)Model.EvaluationItems[i]).Comment" class="comment-textarea" rows="4"></textarea>
+                                            </div>
+                                            <div class="rating-container">
+                                                <label class="form-label">Rating</label>
+                                                <input type="number" min="0" max="@competency.MaxScore" asp-for="@((CompetencyItemViewModel)Model.EvaluationItems[i]).Rating" class="rating-input" />
+                                                <div class="rating-scale">
+                                                    <span>0 (Lowest)</span>
+                                                    <span>@competency.MaxScore (Highest)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (item.ItemType == "KPI")
+                            {
+                                var kpi = (KpiItemViewModel)item;
+                                <div class="kpi-card">
+                                    <div class="kpi-header">
+                                        <p class="kpi-text">@kpi.KpiText</p>
+                                    </div>
+                                    <div class="kpi-bands-container">
+                                        <span class="kpi-band"><strong>Unacceptable:</strong> @kpi.MinUnAcceptable - @kpi.MaxUnAcceptable</span>
+                                        <span class="kpi-band"><strong>Acceptable:</strong> @kpi.MinAcceptable - @kpi.MaxAcceptable</span>
+                                        <span class="kpi-band"><strong>Good:</strong> @kpi.MinGood - @kpi.MaxGood</span>
+                                        <span class="kpi-band"><strong>V.Good:</strong> @kpi.MinVGood - @kpi.MaxVGood</span>
+                                        <span class="kpi-band"><strong>Outstanding:</strong> @kpi.MinOutStanding - @kpi.MaxOutStanding</span>
+                                    </div>
+                                    <div class="kpi-evaluation">
+                                        <div class="kpi-evaluation-grid">
+                                            <div class="kpi-rank-container">
+                                                <label class="form-label">Rank</label>
+                                                <div id="rank-box-@kpi.RecordId" class="kpi-rank-box">-</div>
+                                            </div>
+                                            <div class="kpi-score-container">
+                                                <label class="form-label">Actual Score</label>
+                                                <input type="number" asp-for="@((KpiItemViewModel)Model.EvaluationItems[i]).ActualScore" class="kpi-score-input kpi-score"
+                                                       data-record-id="@kpi.RecordId"
+                                                       data-unacceptable="@kpi.MinUnAcceptable-@kpi.MaxUnAcceptable"
+                                                       data-acceptable="@kpi.MinAcceptable-@kpi.MaxAcceptable"
+                                                       data-good="@kpi.MinGood-@kpi.MaxGood"
+                                                       data-vgood="@kpi.MinVGood-@kpi.MaxVGood"
+                                                       data-outstanding="@kpi.MinOutStanding-@kpi.MaxOutStanding" />
+                                            </div>
+                                            <div class="kpi-comment-container">
+                                                <label class="form-label">Comment</label>
+                                                <textarea asp-for="@((KpiItemViewModel)Model.EvaluationItems[i]).Comment" class="comment-textarea" rows="4"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="action-button">Finalize & Save Report</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#managerDropdown').change(function () {
+                var managerId = $(this).val();
+                var employeeDropdown = $('#employeeDropdown');
+                employeeDropdown.empty();
+                employeeDropdown.append($('<option/>', { value: '', text: 'Select Employee...' }));
+
+                if (managerId) {
+                    $.ajax({
+                        url: '@Url.Action("GetEmployeesForManager", "Forms")',
+                        type: 'GET',
+                        data: { managerId: managerId },
+                        success: function (data) {
+                            $.each(data, function (i, item) {
+                                employeeDropdown.append($('<option/>', { value: item.id, text: item.name }));
+                            });
+                        }
+                    });
+                }
+            });
+
+            $('#employeeDropdown').change(function () {
+                var managerId = $('#managerDropdown').val();
+                var employeeHrCode = $(this).val();
+                if (employeeHrCode) {
+                    window.location.href = '@Url.Action("Report", "Forms")?managerId=' + managerId + '&employeeHrCode=' + employeeHrCode;
+                }
+            });
+
+            $('.kpi-score').on('input', function () {
+                var score = $(this).val();
+                var recordId = $(this).data('record-id');
+                var rankBox = $('#rank-box-' + recordId);
+
+                var bands = {
+                    'Unacceptable': $(this).data('unacceptable').split('-'),
+                    'Acceptable': $(this).data('acceptable').split('-'),
+                    'Good': $(this).data('good').split('-'),
+                    'V.Good': $(this).data('vgood').split('-'),
+                    'Outstanding': $(this).data('outstanding').split('-')
+                };
+
+                var rank = '-';
+                var scoreNum = parseInt(score);
+
+                if (!isNaN(scoreNum)) {
+                    for (const [key, value] of Object.entries(bands)) {
+                        if (scoreNum >= parseInt(value[0]) && scoreNum <= parseInt(value[1])) {
+                            rank = key;
+                            break;
+                        }
+                    }
+                }
+                rankBox.text(rank);
+
+                // Add color coding based on rank
+                if (rank === 'Unacceptable') {
+                    rankBox.css('background-color', '#ffebee');
+                    rankBox.css('color', '#c62828');
+                } else if (rank === 'Acceptable') {
+                    rankBox.css('background-color', '#fff8e1');
+                    rankBox.css('color', '#f57f17');
+                } else if (rank === 'Good') {
+                    rankBox.css('background-color', '#e8f5e9');
+                    rankBox.css('color', '#2e7d32');
+                } else if (rank === 'V.Good') {
+                    rankBox.css('background-color', '#e3f2fd');
+                    rankBox.css('color', '#1565c0');
+                } else if (rank === 'Outstanding') {
+                    rankBox.css('background-color', '#f3e5f5');
+                    rankBox.css('color', '#7b1fa2');
+                } else {
+                    rankBox.css('background-color', '#f5f5f5');
+                    rankBox.css('color', '#333333');
+                }
+            });
+        });
+    </script>
+}

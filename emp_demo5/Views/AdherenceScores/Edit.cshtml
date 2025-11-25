@@ -1,0 +1,176 @@
+﻿@model emp_demo5.Models.AdherenceScore
+
+@{
+    ViewData["Title"] = "Edit Adherence Score";
+}
+
+@section Styles {
+    <style>
+        /* Teal & Gray theme to match the Create/Index pages */
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #00796b, #004d40); /* Teal Theme */
+            border-radius: 8px;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .form-card {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #00796b; /* Teal Accent */
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #00796b; /* Teal Focus */
+                box-shadow: 0 0 0 4px rgba(0, 121, 107, 0.15);
+            }
+
+        .text-danger {
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 1.5rem;
+        }
+
+        .btn-save {
+            background-color: #00796b; /* Teal */
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .btn-save:hover {
+                background-color: #004d40; /* Darker Teal */
+                transform: translateY(-2px);
+            }
+
+        .back-link {
+            display: inline-block;
+            color: #00796b;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid #00796b;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+            .back-link:hover {
+                background-color: #e0f2f1; /* Light Teal */
+                color: #004d40;
+            }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    </style>
+}
+
+<div class="form-container">
+    <div class="page-header">
+        <h1 class="page-title">Edit Adherence Score</h1>
+        <p class="page-subtitle">Update score for @Model.Employee?.FullName</p>
+    </div>
+
+    <div class="form-card">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="EmployeeHrCode" class="form-label">Employee</label>
+                    <select asp-for="EmployeeHrCode" class="form-control" asp-items="ViewBag.EmployeeHrCode" readonly></select>
+                    <span asp-validation-for="EmployeeHrCode" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Score" class="form-label"></label>
+                    <input asp-for="Score" class="form-control" type="number" min="0" max="10" placeholder="Enter score (0-10)" />
+                    <span asp-validation-for="Score" class="text-danger"></span>
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="Comment" class="form-label"></label>
+                    <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Update relevant comments..."></textarea>
+                    <span asp-validation-for="Comment" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <input type="submit" value="Save Changes" class="btn-save" />
+                <a asp-action="Index" class="back-link">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

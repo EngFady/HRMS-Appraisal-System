@@ -1,0 +1,30 @@
+﻿<!-- Views/KpiReports/Index.cshtml -->
+@model IEnumerable<emp_demo5.ViewModels.DepartmentReportViewModel>
+
+@{
+    ViewData["Title"] = "KPI Analytical Report";
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">@item.DepartmentName Department</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total KPIs:</strong> @item.QuestionCount</p>
+                    <p><strong>Unique Tags:</strong> @item.UniqueCompetencyCount</p>
+                    <p><strong>Unique Job Titles:</strong> @item.UniqueTitleCount</p>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-action="Dashboard" asp-route-department="@item.DepartmentName" class="btn btn-info">View KPI Dashboard</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

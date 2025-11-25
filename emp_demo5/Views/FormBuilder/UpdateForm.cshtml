@@ -1,0 +1,1022 @@
+﻿@*
+  UpdateForm.cshtml - Form Update Interface
+  This view allows updating existing forms for employees by HrCode
+*@
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+
+<style>
+    :root {
+        /* Green/Orange Theme */
+        --fb-bg-color: #f8f8f8;
+        --fb-primary-color: #059669;
+        --fb-secondary-color: #f97316;
+        --fb-text-dark: #1f2937;
+        --fb-text-light: #6b7280;
+        --fb-border-color: #e5e7eb;
+        --fb-white: #ffffff;
+        --fb-danger: #ef4444;
+        --fb-light-accent: #f0fdf4;
+        --fb-warning: #f59e0b;
+    }
+
+    #updateFormWrapper {
+        width: 100%;
+        height: 100vh;
+        display: grid;
+        /* Increased width of the left panel */
+        grid-template-columns: 550px 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .fb-header {
+        grid-column: 1 / -1;
+        background: linear-gradient(135deg, var(--fb-primary-color), var(--fb-secondary-color));
+        color: var(--fb-white);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+        .fb-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+    .fb-header-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-left: auto;
+    }
+
+    .fb-hrcode-input {
+        padding: 0.5rem 0.75rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        width: 200px;
+    }
+
+    .fb-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .fb-existing-panel {
+        background-color: var(--fb-light-accent);
+        border-right: 1px solid var(--fb-border-color);
+    }
+
+    .fb-update-panel {
+        background-color: var(--fb-white);
+    }
+
+    .fb-panel-header {
+        background: var(--fb-text-dark);
+        color: var(--fb-white);
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .fb-panel-content {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex-grow: 1;
+    }
+
+    .fb-employee-info {
+        background: var(--fb-white);
+        border: 1px solid var(--fb-border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+        .fb-employee-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--fb-primary-color);
+        }
+
+    .fb-form-group {
+        margin-bottom: 1rem;
+    }
+
+        .fb-form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--fb-text-dark);
+        }
+
+    .fb-form-control {
+        width: 100%;
+        padding: 0.6rem;
+        border: 1px solid var(--fb-border-color);
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+
+    .fb-btn {
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .fb-btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .fb-btn-primary {
+        background: var(--fb-primary-color);
+        color: var(--fb-white);
+    }
+
+        .fb-btn-primary:hover {
+            background: #047857;
+        }
+
+    .fb-btn-danger {
+        background: var(--fb-danger);
+        color: var(--fb-white);
+    }
+
+    .fb-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .fb-form-items {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .fb-form-item {
+        background: var(--fb-white);
+        border: 1px solid var(--fb-border-color);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .fb-item-content {
+        flex: 1;
+    }
+
+    .fb-score-updater {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .fb-score-updater .fb-score-input {
+            width: 75px;
+            padding: 0.25rem 0.5rem;
+            text-align: center;
+        }
+
+    .fb-kpi-ranges {
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 0.5rem;
+        padding-top: 0.75rem;
+        border-top: 1px dashed var(--fb-border-color);
+    }
+
+    .fb-kpi-range-item {
+        background-color: #f9fafb;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        display: flex;
+        justify-content: space-between;
+        border-left: 3px solid var(--fb-primary-color);
+    }
+
+        .fb-kpi-range-item span {
+            color: var(--fb-text-light);
+            margin-right: 0.5rem;
+        }
+
+    .fb-delete-item-btn {
+        color: var(--fb-danger);
+        cursor: pointer;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+        .fb-delete-item-btn:hover {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+    .fb-competency-item {
+        border-left: 4px solid var(--fb-secondary-color);
+    }
+
+    .fb-kpi-item {
+        border-left: 4px solid var(--fb-primary-color);
+    }
+
+    .fb-item-type-badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .fb-competency-badge {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .fb-kpi-badge {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .fb-content-tabs {
+        display: flex;
+        margin-bottom: 1rem;
+        background: #f3f4f6;
+        border-radius: 6px;
+        padding: 4px;
+    }
+
+    .fb-content-tab {
+        flex: 1;
+        padding: 0.5rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        background: transparent;
+    }
+
+        .fb-content-tab.active {
+            background: var(--fb-white);
+            color: var(--fb-primary-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+    .fb-filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .fb-search-results {
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid var(--fb-border-color);
+        border-radius: 6px;
+        margin-top: 0.5rem;
+    }
+
+    .fb-search-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid #f3f4f6;
+        cursor: pointer;
+    }
+
+        .fb-search-item:hover {
+            background: #f9fafb;
+        }
+
+    .fb-hidden {
+        display: none !important;
+    }
+
+    .fb-alert {
+        padding: 1rem;
+        border-radius: 6px;
+        margin-top: 1rem;
+        font-weight: 500;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .fb-alert-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .fb-alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .fb-action-buttons {
+        display: flex;
+        flex-direction: column; /* Changed to column */
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--fb-border-color);
+    }
+
+    .fb-empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--fb-text-light);
+    }
+
+        .fb-empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--fb-border-color);
+        }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        #updateFormWrapper {
+            grid-template-columns: 1fr;
+            height: auto;
+            display: block;
+        }
+
+        .fb-header {
+            position: relative;
+        }
+
+        .fb-existing-panel {
+            order: 2;
+            margin-top: 1rem;
+        }
+
+        .fb-update-panel {
+            order: 1;
+        }
+    }
+</style>
+
+<div id="updateFormWrapper">
+    <div class="fb-header">
+        <i class="fas fa-edit"></i>
+        <h2>Update Employee Forms</h2>
+        <div class="fb-header-controls">
+            <input type="number" id="hrCodeInput" class="fb-hrcode-input" placeholder="Enter HR Code" min="1">
+            <button id="loadEmployeeForms" class="fb-btn fb-btn-primary">
+                <i class="fas fa-search"></i> Load Forms
+            </button>
+        </div>
+    </div>
+
+    <div class="fb-panel fb-existing-panel">
+        <div class="fb-panel-header">
+            <i class="fas fa-list-alt"></i> Existing Forms
+        </div>
+        <div class="fb-panel-content">
+            <div id="employeeInfo" class="fb-hidden">
+                <div class="fb-employee-info">
+                    <h4 id="employeeName">Employee Name</h4>
+                    <div id="employeeDetails"></div>
+                </div>
+            </div>
+
+            <div id="existingFormsContainer">
+                <div class="fb-empty-state">
+                    <i class="fas fa-user-search"></i>
+                    <p>Enter an HR Code to load existing forms</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fb-panel fb-update-panel">
+        <div class="fb-panel-header">
+            <i class="fas fa-plus-circle"></i> Add New Content
+        </div>
+        <div class="fb-panel-content">
+            <div id="addContentSection" class="fb-hidden">
+                <div class="fb-form-group">
+                    <label for="formName">Form Name (for new additions)</label>
+                    <input type="text" id="formName" class="fb-form-control" placeholder="e.g., Additional Performance Items">
+                </div>
+
+                <div class="fb-content-tabs">
+                    <button class="fb-content-tab active" data-content="competency">
+                        <i class="fas fa-brain"></i> Competency
+                    </button>
+                    <button class="fb-content-tab" data-content="kpi">
+                        <i class="fas fa-chart-line"></i> KPI
+                    </button>
+                </div>
+
+                <div id="competencyTab">
+                    <div class="fb-filters">
+                        <div class="fb-form-group">
+                            <label for="compDepartment">Department</label>
+                            <select id="compDepartment" class="fb-form-control"></select>
+                        </div>
+                        <div class="fb-form-group">
+                            <label for="compTitle">Title</label>
+                            <select id="compTitle" class="fb-form-control"></select>
+                        </div>
+                        <div class="fb-form-group">
+                            <label for="compLevel">Level</label>
+                            <select id="compLevel" class="fb-form-control"></select>
+                        </div>
+                        <div class="fb-form-group">
+                            <label for="compCompetency">Competency</label>
+                            <select id="compCompetency" class="fb-form-control"></select>
+                        </div>
+                    </div>
+                    <div class="fb-form-group">
+                        <label for="compSearch">Search by Keyword</label>
+                        <input type="text" id="compSearch" class="fb-form-control" placeholder="Search questions...">
+                    </div>
+                    <button id="searchCompetencies" class="fb-btn fb-btn-primary">
+                        <i class="fas fa-search"></i> Search Questions
+                    </button>
+                    <div id="competencyResults" class="fb-search-results fb-hidden"></div>
+                </div>
+
+                <div id="kpiTab" class="fb-hidden">
+                    <div class="fb-filters">
+                        <div class="fb-form-group">
+                            <label for="kpiDepartment">Department</label>
+                            <select id="kpiDepartment" class="fb-form-control"></select>
+                        </div>
+                        <div class="fb-form-group">
+                            <label for="kpiTitle">Title</label>
+                            <select id="kpiTitle" class="fb-form-control"></select>
+                        </div>
+                    </div>
+                    <div class="fb-form-group">
+                        <label for="kpiSearch">Search by Keyword</label>
+                        <input type="text" id="kpiSearch" class="fb-form-control" placeholder="Search KPIs...">
+                    </div>
+                    <button id="searchKpis" class="fb-btn fb-btn-primary">
+                        <i class="fas fa-search"></i> Search KPIs
+                    </button>
+                    <div id="kpiResults" class="fb-search-results fb-hidden"></div>
+                </div>
+
+                <div class="fb-action-buttons">
+                    <button id="addNewItems" class="fb-btn fb-btn-primary" disabled>
+                        <i class="fas fa-plus"></i> Add Selected Items
+                    </button>
+                    <div id="scoreValidation" class="fb-alert fb-alert-error fb-hidden" style="margin-top: 0; position: static;"></div>
+                </div>
+            </div>
+
+            <div id="noEmployeeMessage" class="fb-empty-state">
+                <i class="fas fa-info-circle"></i>
+                <p>Load an employee's forms to start updating</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="statusContainer"></div>
+
+
+<script>
+    class FormUpdater {
+        constructor() {
+            this.currentEmployee = null;
+            this.selectedCompetencies = [];
+            this.selectedKpis = [];
+            this.existingForms = [];
+            this.init();
+        }
+
+        init() {
+            this.bindEvents();
+            this.loadInitialFilters();
+        }
+
+        bindEvents() {
+            document.getElementById('loadEmployeeForms').addEventListener('click', this.loadEmployeeForms.bind(this));
+            document.getElementById('hrCodeInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.loadEmployeeForms();
+            });
+            document.querySelectorAll('.fb-content-tab').forEach(tab =>
+                tab.addEventListener('click', e => this.switchContentTab(e.currentTarget.dataset.content))
+            );
+            document.getElementById('searchCompetencies').addEventListener('click', this.searchCompetencies.bind(this));
+            document.getElementById('searchKpis').addEventListener('click', this.searchKpis.bind(this));
+            document.getElementById('addNewItems').addEventListener('click', this.addNewItems.bind(this));
+
+            // Add event listeners for cascading filters
+            document.getElementById('compDepartment').addEventListener('change', () => this.handleFilterChange('competency'));
+            document.getElementById('compTitle').addEventListener('change', () => this.handleFilterChange('competency'));
+            document.getElementById('compLevel').addEventListener('change', () => this.handleFilterChange('competency'));
+
+            document.getElementById('kpiDepartment').addEventListener('change', () => this.handleFilterChange('kpi'));
+            document.getElementById('kpiTitle').addEventListener('change', () => this.handleFilterChange('kpi'));
+        }
+
+        async loadInitialFilters() {
+            try {
+                const [depts, titles, levels, comps] = await Promise.all([
+                    axios.get('/FormBuilder/GetDepartments'),
+                    axios.get('/FormBuilder/GetTitles'),
+                    axios.get('/FormBuilder/GetLevels'),
+                    axios.get('/FormBuilder/GetCompetencies')
+                ]);
+                this.populateSelect('compDepartment', depts.data, 'All Departments');
+                this.populateSelect('kpiDepartment', depts.data, 'All Departments');
+                this.populateSelect('compTitle', titles.data, 'All Titles');
+                this.populateSelect('kpiTitle', titles.data, 'All Titles');
+                this.populateSelect('compLevel', levels.data, 'All Levels');
+                this.populateSelect('compCompetency', comps.data, 'All Competencies');
+            } catch (error) {
+                console.error('Error loading initial filters:', error);
+                this.showStatus('Could not load initial filters.', 'error');
+            }
+        }
+
+        populateSelect(elementId, options, placeholder, selectedValue = null) {
+            const select = document.getElementById(elementId);
+            const currentValue = selectedValue !== null ? selectedValue : select.value;
+
+            select.innerHTML = `<option value="">${placeholder}</option>`;
+            options.forEach(opt => {
+                const isSelected = opt === currentValue;
+                select.innerHTML += `<option value="${opt}" ${isSelected ? 'selected' : ''}>${opt}</option>`;
+            });
+        }
+
+        async loadEmployeeForms() {
+            const hrCode = document.getElementById('hrCodeInput').value;
+            if (!hrCode || hrCode <= 0) {
+                this.showStatus('Please enter a valid HR Code', 'error');
+                return;
+            }
+
+            const loadBtn = document.getElementById('loadEmployeeForms');
+            loadBtn.disabled = true;
+            loadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+            try {
+                const response = await axios.get(`/FormBuilder/GetEmployeeExistingForms?hrCode=${hrCode}`);
+                if (response.data.success) {
+                    this.currentEmployee = response.data.employee;
+                    this.existingForms = response.data.forms;
+                    this.displayEmployeeInfo(response.data.employee);
+                    this.displayExistingForms(response.data.forms);
+                    this.showAddContentSection();
+                    this.validateAndUpdateButtons();
+                } else {
+                    this.showStatus(response.data.error || 'Employee not found', 'error');
+                    this.clearEmployeeData();
+                }
+            } catch (error) {
+                console.error('Error loading employee forms:', error);
+                this.showStatus('Error loading employee forms: ' + error.message, 'error');
+                this.clearEmployeeData();
+            } finally {
+                loadBtn.disabled = false;
+                loadBtn.innerHTML = '<i class="fas fa-search"></i> Load Forms';
+            }
+        }
+
+        displayEmployeeInfo(employee) {
+            document.getElementById('employeeName').textContent = employee.name;
+            document.getElementById('employeeDetails').innerHTML = `
+                <div><strong>HR Code:</strong> ${employee.hrCode}</div>
+                <div><strong>Department:</strong> ${employee.department}</div>
+                <div><strong>Title:</strong> ${employee.title}</div>
+                <div><strong>Level:</strong> ${employee.level}</div>
+            `;
+            document.getElementById('employeeInfo').classList.remove('fb-hidden');
+        }
+
+        displayExistingForms(forms) {
+            const container = document.getElementById('existingFormsContainer');
+            const allItems = forms.flatMap(form => form.items);
+            if (allItems.length === 0) {
+                container.innerHTML = `
+                    <div class="fb-empty-state">
+                        <i class="fas fa-file-excel"></i>
+                        <p>No existing forms found for this employee</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = allItems.map(item => this.renderFormItem(item)).join('');
+        }
+
+        renderFormItem(item) {
+            const isCompetency = item.itemType === 'Competency';
+            const badgeClass = isCompetency ? 'fb-competency-badge' : 'fb-kpi-badge';
+            const itemClass = isCompetency ? 'fb-competency-item' : 'fb-kpi-item';
+
+            const contentHtml = `
+                <span class="fb-item-type-badge ${badgeClass}">${item.itemType}</span>
+                ${isCompetency ?
+                `
+                    <div><strong>${item.competency}</strong></div>
+                    <div style="font-size: 0.85rem; color: var(--fb-text-light);">${item.definition}</div>
+                    <div style="font-size: 0.8rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span>${item.department} | ${item.title} | ${item.level}</span>
+                        <div class="fb-score-updater">
+                            <label for="score-input-${item.id}" class="form-label mb-0"><strong>Score:</strong></label>
+                            <input type="number" id="score-input-${item.id}" class="fb-form-control fb-score-input" value="${item.score}" min="0" onchange="formUpdater.validateAndUpdateButtons()">
+                            <button class="fb-btn fb-btn-sm fb-btn-primary" onclick="formUpdater.updateScore(${item.id}, '${item.source}')" title="Update Score">
+                                <i class="fas fa-save"></i>
+                            </button>
+                        </div>
+                    </div>
+                ` : `
+                    <div><strong>KPI:</strong> ${item.kpiText}</div>
+                    <div style="font-size: 0.8rem; margin-top: 0.25rem; color: var(--fb-text-light);">
+                        ${item.department} | ${item.title}
+                    </div>
+                    <div class="fb-kpi-ranges">
+                        <div class="fb-kpi-range-item"><span>Unacceptable:</span><strong>${item.minUnAcceptable} - ${item.maxUnAcceptable}</strong></div>
+                        <div class="fb-kpi-range-item"><span>Acceptable:</span><strong>${item.minAcceptable} - ${item.maxAcceptable}</strong></div>
+                        <div class="fb-kpi-range-item"><span>Good:</span><strong>${item.minGood} - ${item.maxGood}</strong></div>
+                        <div class="fb-kpi-range-item"><span>V.Good:</span><strong>${item.minVGood} - ${item.maxVGood}</strong></div>
+                        <div class="fb-kpi-range-item"><span>Outstanding:</span><strong>${item.minOutStanding} - ${item.maxOutStanding}</strong></div>
+                    </div>
+                `}
+            `;
+
+            return `
+                <div class="fb-form-item ${itemClass}">
+                    <div class="fb-item-content">
+                        ${contentHtml}
+                    </div>
+                    <i class="fas fa-trash-alt fb-delete-item-btn"
+                       onclick="formUpdater.removeItem(${item.id}, '${item.itemType}')"
+                       title="Remove Item">
+                    </i>
+                </div>
+            `;
+        }
+
+        async updateScore(formId, source) {
+            const scoreInput = document.getElementById(`score-input-${formId}`);
+            if (!scoreInput) return;
+
+            const newScore = parseInt(scoreInput.value, 10);
+            if (isNaN(newScore) || newScore < 0) {
+                this.showStatus('Invalid score. Please enter a non-negative number.', 'error');
+                return;
+            }
+
+            // Pre-flight validation check using the new, more precise method
+            if (!this.validateTotalScore(formId, newScore)) {
+                this.showStatus('Update failed: Total score cannot exceed 90.', 'error');
+                scoreInput.style.borderColor = 'var(--fb-danger)';
+
+                // Revert to the last known good score from our data store
+                const allItems = this.existingForms.flatMap(f => f.items);
+                const itemToUpdate = allItems.find(i => i.id === formId && i.source === source);
+                if (itemToUpdate) {
+                    scoreInput.value = itemToUpdate.score;
+                }
+
+                this.validateTotalScore(); // Recalculate to hide the error message if the revert fixed it
+                return; // Stop execution
+            }
+
+            const updateBtn = scoreInput.nextElementSibling;
+            updateBtn.disabled = true;
+            updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            try {
+                const payload = { formId, newScore, source };
+                const response = await axios.post('/FormBuilder/UpdateCompetencyScore', payload);
+
+                if (response.data.success) {
+                    this.showStatus('Score updated successfully!', 'success');
+                    scoreInput.style.borderColor = 'var(--fb-primary-color)';
+
+                    // Update local data store AFTER successful save
+                    const allItems = this.existingForms.flatMap(f => f.items);
+                    const itemToUpdate = allItems.find(i => i.id === formId && i.source === source);
+                    if (itemToUpdate) itemToUpdate.score = newScore;
+
+                    this.validateAndUpdateButtons();
+                    setTimeout(() => { scoreInput.style.borderColor = 'var(--fb-border-color)'; }, 2000);
+                } else {
+                    throw new Error(response.data.error || 'Failed to update score.');
+                }
+            } catch (error) {
+                console.error('Error updating score:', error);
+                this.showStatus(`Error: ${error.message}`, 'error');
+                scoreInput.style.borderColor = 'var(--fb-danger)';
+
+                // Revert on API failure
+                const allItems = this.existingForms.flatMap(f => f.items);
+                const itemToUpdate = allItems.find(i => i.id === formId && i.source === source);
+                if (itemToUpdate) {
+                    scoreInput.value = itemToUpdate.score;
+                }
+            } finally {
+                updateBtn.disabled = false;
+                updateBtn.innerHTML = '<i class="fas fa-save"></i>';
+            }
+        }
+
+        async removeItem(itemId, itemType) {
+            if (!confirm(`Are you sure you want to remove this ${itemType}? This action cannot be undone.`)) return;
+            try {
+                const payload = {
+                    itemsToRemove: [{ id: itemId, itemType: itemType }]
+                };
+                const response = await axios.post('/FormBuilder/RemoveFormItems', payload);
+
+                if (response.data.success) {
+                    this.showStatus(response.data.message, 'success');
+                    await this.loadEmployeeForms();
+                } else {
+                    throw new Error(response.data.error || 'Unknown error while removing item.');
+                }
+            } catch (error) {
+                console.error('Error removing item:', error);
+                this.showStatus(`Error removing item: ${error.message}`, 'error');
+            }
+        }
+
+        showAddContentSection() {
+            document.getElementById('addContentSection').classList.remove('fb-hidden');
+            document.getElementById('noEmployeeMessage').classList.add('fb-hidden');
+        }
+
+        clearEmployeeData() {
+            document.getElementById('employeeInfo').classList.add('fb-hidden');
+            document.getElementById('existingFormsContainer').innerHTML = `
+                <div class="fb-empty-state">
+                    <i class="fas fa-user-search"></i>
+                    <p>Enter an HR Code to load existing forms</p>
+                </div>
+            `;
+            document.getElementById('addContentSection').classList.add('fb-hidden');
+            document.getElementById('noEmployeeMessage').classList.remove('fb-hidden');
+            this.currentEmployee = null;
+            this.existingForms = [];
+        }
+
+        switchContentTab(type) {
+            document.querySelectorAll('.fb-content-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[data-content="${type}"]`).classList.add('active');
+            document.getElementById('competencyTab').classList.toggle('fb-hidden', type !== 'competency');
+            document.getElementById('kpiTab').classList.toggle('fb-hidden', type !== 'kpi');
+        }
+
+        async searchCompetencies() {
+            const params = {
+                department: document.getElementById('compDepartment').value,
+                title: document.getElementById('compTitle').value,
+                level: document.getElementById('compLevel').value,
+                competency: document.getElementById('compCompetency').value,
+                searchTerm: document.getElementById('compSearch').value
+            };
+            try {
+                const response = await axios.get('/FormBuilder/SearchCompetencyQuestions', { params });
+                this.renderSearchResults('competencyResults', response.data, 'competency', this.addCompetency.bind(this));
+            } catch (error) {
+                console.error('Error searching competencies:', error);
+            }
+        }
+
+        async searchKpis() {
+            const params = {
+                department: document.getElementById('kpiDepartment').value,
+                title: document.getElementById('kpiTitle').value,
+                searchTerm: document.getElementById('kpiSearch').value
+            };
+            try {
+                const response = await axios.get('/FormBuilder/SearchKpiItems', { params });
+                this.renderSearchResults('kpiResults', response.data, 'kpi', this.addKpi.bind(this));
+            } catch (error) {
+                console.error('Error searching KPIs:', error);
+            }
+        }
+
+        renderSearchResults(elementId, items, type, addCallback) {
+            const resultsDiv = document.getElementById(elementId);
+            resultsDiv.innerHTML = '';
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'fb-search-item';
+                div.innerHTML = type === 'competency' ?
+                    `<div><strong>${item.competency}</strong></div><small>${item.definition}</small>` :
+                    `<div><strong>KPI:</strong> ${item.kbis}</div>`;
+                div.addEventListener('click', () => {
+                    addCallback(item);
+                });
+                resultsDiv.appendChild(div);
+            });
+
+            resultsDiv.classList.toggle('fb-hidden', items.length === 0);
+        }
+
+        addCompetency(question) {
+            if (this.selectedCompetencies.some(c => c.definitionId === question.definitionId)) {
+                this.showStatus('This competency is already in the list to be added.', 'warning');
+                return;
+            }
+
+            const scoreInput = prompt(`Enter score for:\n"${question.definition}"`, "5");
+            if (scoreInput === null) return;
+
+            const score = parseInt(scoreInput, 10);
+            if (isNaN(score) || score < 0) {
+                this.showStatus('Invalid score. Please enter a non-negative number.', 'error');
+                return;
+            }
+
+            this.selectedCompetencies.push({ ...question, score: score });
+            this.validateAndUpdateButtons();
+            this.showStatus(`Added "${question.competency}" with score ${score}. Ready to be saved.`, 'success');
+        }
+
+
+        addKpi(kpi) {
+            if (!this.selectedKpis.some(k => k.id === kpi.id)) {
+                this.selectedKpis.push(kpi);
+                this.validateAndUpdateButtons();
+            }
+        }
+
+        validateAndUpdateButtons() {
+            this.validateTotalScore();
+            this.updateAddButton();
+        }
+
+        validateTotalScore(updatedItemId = null, updatedItemScore = null) {
+            const maxAllowedScore = 90;
+            const scoreDiv = document.getElementById('scoreValidation');
+
+            // 1. Calculate score from EXISTING items
+            let existingCompetencyScore = 0;
+            let existingKpiScore = 0;
+            const allItems = this.existingForms.flatMap(form => form.items);
+
+            allItems.forEach(item => {
+                if (item.itemType === 'Competency') {
+                    if (item.id === updatedItemId) {
+                        existingCompetencyScore += updatedItemScore;
+                    } else {
+                        const scoreInput = document.getElementById(`score-input-${item.id}`);
+                        existingCompetencyScore += parseInt(scoreInput ? scoreInput.value : item.score, 10) || 0;
+                    }
+                } else { // KPI
+                    existingKpiScore += parseInt(item.maxOutStanding, 10) || 0;
+                }
+            });
+
+            // 2. Calculate score from NEWLY SELECTED items to be added
+            const newCompetencyScore = this.selectedCompetencies.reduce((sum, comp) => sum + (parseInt(comp.score, 10) || 0), 0);
+            const newKpiScore = this.selectedKpis.reduce((sum, kpi) => sum + (parseInt(kpi.maxOutStanding, 10) || 0), 0);
+
+            const totalCompetencyScore = existingCompetencyScore + newCompetencyScore;
+            const totalKpiScore = existingKpiScore + newKpiScore;
+            const totalScore = totalCompetencyScore + totalKpiScore;
+
+            if (totalScore > maxAllowedScore) {
+                scoreDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Total score cannot exceed 90.
+                    <br>Current total is <strong>${totalScore}</strong> (KPIs: ${totalKpiScore} + Competencies: ${totalCompetencyScore}).
+                    <br>Please adjust scores.`;
+                scoreDiv.classList.remove('fb-hidden');
+                return false; // Invalid
+            } else {
+                scoreDiv.classList.add('fb-hidden');
+                return true; // Valid
+            }
+        }
+
+        updateAddButton() {
+            const isScoreValid = this.validateTotalScore();
+            const hasItems = this.selectedCompetencies.length > 0 || this.selectedKpis.length > 0;
+            const addBtn = document.getElementById('addNewItems');
+            addBtn.disabled = !hasItems || !isScoreValid;
+            addBtn.innerHTML = hasItems ?
+                `<i class="fas fa-plus"></i> Add ${this.selectedCompetencies.length + this.selectedKpis.length} Item(s)` :
+                `<i class="fas fa-plus"></i> Add Selected Items`;
+        }
+
+        async addNewItems() {
+            if (!this.validateTotalScore()) {
+                this.showStatus('Cannot add items. Total score exceeds 90.', 'error');
+                return;
+            }
+
+            const formName = document.getElementById('formName').value.trim();
+            if (!formName) {
+                this.showStatus('Please provide a name for the new form additions.', 'error');
+                return;
+            }
+            if (!this.currentEmployee) return;
+
+            const addBtn = document.getElementById('addNewItems');
+            addBtn.disabled = true;
+            addBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+            const payload = {
+                hrCode: this.currentEmployee.hrCode,
+                formName: formName,
+                competencyQuestions: this.selectedCompetencies,
+                kpiItems: this.selectedKpis
+            };
+            try {
+                const response = await axios.post('/FormBuilder/AddFormItems', payload);
+                if (response.data.success) {
+                    this.showStatus(response.data.message, 'success');
+                    this.selectedCompetencies = [];
+                    this.selectedKpis = [];
+                    document.getElementById('formName').value = '';
+                    this.updateAddButton();
+                    await this.loadEmployeeForms();
+                } else {
+                    throw new Error(response.data.error || 'Failed to add items.');
+                }
+            } catch (error) {
+                console.error('Error adding new items:', error);
+                this.showStatus('Error adding items: ' + error.message, 'error');
+            } finally {
+                this.validateAndUpdateButtons();
+            }
+        }
+
+        showStatus(message, type = 'info') {
+            const container = document.getElementById('statusContainer');
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `fb-alert fb-alert-${type}`;
+            statusDiv.textContent = message;
+
+            container.appendChild(statusDiv);
+            setTimeout(() => {
+                statusDiv.remove();
+            }, 5000);
+        }
+
+        async handleFilterChange(type) {
+            let params = {};
+            let titleSelectId, levelSelectId, competencySelectId;
+
+            if (type === 'competency') {
+                params = {
+                    department: document.getElementById('compDepartment').value,
+                    title: document.getElementById('compTitle').value,
+                    level: document.getElementById('compLevel').value
+                };
+                titleSelectId = 'compTitle';
+                levelSelectId = 'compLevel';
+                competencySelectId = 'compCompetency';
+            } else { // kpi
+                params = {
+                    department: document.getElementById('kpiDepartment').value,
+                    title: document.getElementById('kpiTitle').value
+                };
+                titleSelectId = 'kpiTitle';
+            }
+
+            try {
+                const response = await axios.get('/FormBuilder/GetFilteredData', { params });
+                const data = response.data;
+
+                this.populateSelect(titleSelectId, data.titles, 'All Titles');
+
+                if (type === 'competency') {
+                    this.populateSelect(levelSelectId, data.levels, 'All Levels');
+                    this.populateSelect(competencySelectId, data.competencies, 'All Competencies');
+                }
+
+            } catch (error) {
+                console.error('Error updating filters:', error);
+                this.showStatus('Could not update filters.', 'error');
+            }
+        }
+    }
+
+    const formUpdater = new FormUpdater();
+</script>
+
